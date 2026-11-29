@@ -369,21 +369,6 @@ jobs:
           echo "apk_dir=$APK_DIR" >> "$GITHUB_OUTPUT"
           echo "Verified Universal, ARM64, ARMv7, x86 and x86_64 APKs."
 
-      - name: Upload signed APK artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: KirinYT-${{ steps.channel.outputs.channel }}-${{ steps.version.outputs.version_name }}-${{ github.run_number }}
-          path: |
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-universal-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86_64-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 7
-          compression-level: 0
-
       - name: Publish KirinYT GitHub Release
         if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
