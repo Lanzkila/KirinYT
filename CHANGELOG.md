@@ -5,6 +5,20 @@
 
 _Generated: 29 Nov 2026 • 23:47 MYT_
 
+## 29 Nov 2026 • 23:47 MYT — `7ff514a`
+
+**Fix Changelog adapter independent release model types**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/7ff514a8a4a815b2d8f84501ad1c4c9b9b0039f0)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
+
+## 29 Nov 2026 • 23:47 MYT — `8a6966c`
+
+**Fix Changelog repository release model types**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/8a6966c02b03e388e5149f0019127de434b7725d)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRepository.kt`
+
 ## 29 Nov 2026 • 23:47 MYT — `f38e05d`
 
 **Bind Changelog cards to independent release model**  
@@ -96,21 +110,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
 
-## 29 Nov 2026 • 23:40 MYT — `27e0f52`
-
-**Changelog: remove unrequested controls and keep release notes focused**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/27e0f52a24d479f2b7f7a1d7abad1f7649f30a50)
-
-- ✏️ Updated: `app/src/main/res/layout/changelog_item.xml`
-
-## 29 Nov 2026 • 23:40 MYT — `c8aa3e6`
-
-**Changelog: remove unrequested controls and keep release notes focused**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/c8aa3e64ccc18e187a032f012f2ee0152f3377b1)
-
-- ✏️ Updated: `app/src/main/res/layout/fragment_changelog.xml`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
