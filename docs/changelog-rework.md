@@ -7,18 +7,18 @@
 
 ## Current implementation audit
 
-The current screen obtains published releases from the GitHub Releases API using
-`BuildConfig.KIRINYT_UPDATE_REPOSITORY`.
+The Changelog screen obtains published releases from the GitHub Releases API using
+`BuildConfig.KIRINYT_UPDATE_REPOSITORY`, through its own dedicated repository.
 
 The relevant flow is:
 
-`UpdateSettingsModule → ChangeLogFragment → UpdateUtil → GithubRelease → ChangelogAdapter`
+`ChangeLogFragment → ChangelogRepository → GithubRelease → ChangelogAdapter`
 
 Main files:
 
 - `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
 - `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
-- `app/src/main/java/com/deniscerri/ytdl/util/UpdateUtil.kt`
+- `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRepository.kt`
 - `app/src/main/java/com/deniscerri/ytdl/database/models/GithubRelease.kt`
 - `app/src/main/res/layout/fragment_changelog.xml`
 - `app/src/main/res/layout/changelog_item.xml`
@@ -44,7 +44,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Keep GitHub Releases as the source of truth.
 - Request up to 100 published releases per API page.
 - Expose request success and failure separately to the screen.
-- Preserve the existing updater-facing implementation of `getGithubReleases()` and `tryGetNewVersion()` without changing their request URL, timeout, ordering, or result handling. Changelog must use its own dedicated release-fetch function.
+- Keep the updater's `UpdateUtil.kt` outside this feature. Changelog uses `ChangelogRepository.kt` so its release request cannot alter the update popup or version-selection flow.
 - Carry the GitHub prerelease flag in the release model.
 - Keep release ordering from GitHub so the newest published release is first.
 
@@ -94,9 +94,9 @@ The repository currently exposes both stable and beta releases through GitHub Re
 
 - [x] Recorded this audit and rework plan before touching the Changelog implementation.
 - [x] Added the GitHub `prerelease` and `draft` fields to the release model.
-- [x] Added a changelog-specific suspend API that returns network/API failures separately from an empty result.
-- [x] Increased the GitHub Releases request page size to 100 and sorts returned releases by publish date.
-- [x] Restored and isolated the updater's original `getGithubReleases()` implementation; the app-update popup continues to use the original method while Changelog uses `fetchGithubReleases()`.
+- [x] Added a dedicated Changelog repository that returns network/API failures separately from an empty result.
+- [x] Increased the Changelog-only GitHub Releases request page size to 100 and sorts returned releases by publish date.
+- [x] Restored `UpdateUtil.kt` to its original updater-only implementation; Changelog no longer depends on it.
 - [x] Rebuilt the Changelog page as a direct release list with loading, empty, and error states only.
 - [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, and full Markdown notes.
 - [x] Kept the Changelog free of new filter, retry, expand/collapse, and separate GitHub action buttons; the pre-existing APK asset links remain available.
@@ -110,7 +110,7 @@ The first implementation included extra filters and actions that were not wanted
 ### Verification
 
 - The `KirinYT Changelog Tracker` successfully generated the changelog content, but two later automatic pushes were rejected because concurrent commits moved `main` forward (non-fast-forward). The latest failed run was queued for a retry after the code changes stopped.
-- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt` and `UpdateSettingsFragment.kt` remain unchanged; `getGithubReleases()` has its original request and handling, and only Changelog calls the new dedicated fetch method.
+- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt`, `UpdateSettingsFragment.kt`, and `UpdateUtil.kt` remain on their original updater path. Changelog reads release history only through `ChangelogRepository.kt`.
 - Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
 
 ### Remaining checks
