@@ -139,8 +139,8 @@ class ChangelogAdapter(
             ): Boolean = oldItem.html_url == newItem.html_url
 
             override fun areContentsTheSame(
-                oldItem: GithubRelease,
-                newItem: GithubRelease
+                oldItem: ChangelogRelease,
+                newItem: ChangelogRelease
             ): Boolean = oldItem == newItem
         }
     }
