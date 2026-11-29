@@ -90,11 +90,6 @@ class UpdateUtil(var context: Context) {
         }
     }
 
-    /**
-     * Backward-compatible synchronous release lookup used by the app updater.
-     * Changelog UI should use [fetchGithubReleases] so it can distinguish an
-     * empty release list from a failed network/API request.
-     */
     fun getGithubReleases(): List<GithubRelease> {
         val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
         if (repository.isBlank()) {
