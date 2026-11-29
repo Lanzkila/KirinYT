@@ -153,7 +153,7 @@ jobs:
           gradle_text = Path("app/build.gradle").read_text(encoding="utf-8")
 
           def configured_int(name):
-              match = re.search(rf"(?m)^def {name} = (\\d+)", gradle_text)
+              match = re.search(rf"(?m)^def {name} = (\d+)", gradle_text)
               if not match:
                   raise SystemExit(f"Could not read {name} from app/build.gradle")
               return int(match.group(1))
@@ -299,7 +299,7 @@ jobs:
 
           for name, value in replacements.items():
               source, count = re.subn(
-                  rf"(?m)^def {name} = \\d+",
+                  rf"(?m)^def {name} = \d+",
                   f"def {name} = {value}",
                   source,
                   count=1,
@@ -479,7 +479,7 @@ jobs:
           else:
               lines.append("- No additional user-facing source changes were detected.")
 
-          notes_path = Path(os.environ["RUNNER_TEMP"]) / "kirindl-prerelease-notes.md"
+          notes_path = Path(os.environ["RUNNER_TEMP"]) / "kirinyt-prerelease-notes.md"
           # Use a curated app-only release note when it exists. Fallback to the
           # filtered app-only git changes for versions without a prepared note.
           curated = Path("release-notes") / f"v{version}.md"
