@@ -2,7 +2,6 @@ package com.kirinyt.app.ui.more.settings.updating
 
 import android.util.Log
 import com.kirinyt.app.BuildConfig
-import com.kirinyt.app.database.models.GithubRelease
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +16,7 @@ import java.net.URL
  * and version selection remain untouched.
  */
 class ChangelogRepository {
-    suspend fun fetchReleases(): Result<List<GithubRelease>> =
+    suspend fun fetchReleases(): Result<List<ChangelogRelease>> =
         withContext(Dispatchers.IO) {
             requestReleases()
         }
@@ -56,9 +55,9 @@ class ChangelogRepository {
                 }
                 Result.failure(IOException(message))
             } else {
-                val type = object : TypeToken<List<GithubRelease>>() {}.type
+                val type = object : TypeToken<List<ChangelogRelease>> {}.type
                 val releases = connection.inputStream.bufferedReader().use { reader ->
-                    Gson().fromJson<List<GithubRelease>>(reader, type) ?: emptyList()
+                    Gson().fromJson<List<ChangelogRelease>>(reader, type) ?: emptyList()
                 }
                 Result.success(
                     releases
