@@ -11,8 +11,8 @@ plugins {
 def properties = new Properties()
 def versionMajor = 1
 def versionMinor = 9
-def versionPatch = 4
-def versionBuild = 0 // stable release train; CI derives the next patch from the latest Stable tag
+def versionPatch = 6
+def versionBuild = 0 // next configured release train; CI never goes below this version floor
 //WHEN RELEASING BETA KEEP THE SAME VERSION AS LATEST STABLE, SO USERS CAN DOWNGRADE
 def isBeta = false
 def kirinYTUpdateRepository = System.getenv("GITHUB_REPOSITORY") ?: (project.findProperty("KIRINYT_GITHUB_REPOSITORY") ?: "Lanzkila/KirinYT")
