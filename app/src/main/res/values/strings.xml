@@ -583,4 +583,24 @@
     <plurals name="every_days"><item quantity="one">Every day</item><item quantity="other">Every %d days</item></plurals>
     <plurals name="every_weeks"><item quantity="one">Every week</item><item quantity="other">Every %d weeks</item></plurals>
     <plurals name="every_months"><item quantity="one">Every month</item><item quantity="other">Every %d months</item></plurals>
+
+    <!-- Changelog screen -->
+    <string name="changelog_all">All</string>
+    <string name="changelog_stable">Stable</string>
+    <string name="changelog_beta">Beta</string>
+    <string name="changelog_latest">LATEST</string>
+    <string name="changelog_loading">Loading releases…</string>
+    <string name="changelog_load_error">Unable to load release history. Check your connection and try again.</string>
+    <string name="changelog_retry">Retry</string>
+    <string name="changelog_empty">No published releases found.</string>
+    <string name="changelog_no_matching_releases">No releases in this category.</string>
+    <string name="changelog_release_count">%1$d releases</string>
+    <string name="changelog_show_more">Show more</string>
+    <string name="changelog_show_less">Show less</string>
+    <string name="changelog_downloads">Downloads</string>
+    <string name="changelog_open_release">View on GitHub</string>
+    <string name="changelog_asset_checksums">Checksums</string>
+    <string name="changelog_release_stable">STABLE</string>
+    <string name="changelog_release_beta">BETA</string>
+
 </resources>
