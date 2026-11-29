@@ -16,17 +16,17 @@
             android:orientation="vertical"
             tools:ignore="MissingConstraints">
 
-            <com.google.android.material.imageview.ShapeableImageView
+            <ImageView
                 android:id="@+id/app_icon"
                 android:layout_width="96dp"
                 android:layout_height="96dp"
                 android:layout_gravity="center"
                 android:layout_marginTop="16dp"
                 android:layout_marginBottom="12dp"
-                android:src="@drawable/ic_launcher_kirin_foreground"
-                android:scaleType="centerCrop"
-                app:shapeAppearance="@style/CircleImageView"
-                app:strokeWidth="0dp" />
+                android:src="@drawable/kirinyt_readme_logo"
+                android:scaleType="fitCenter"
+                android:background="@android:color/transparent"
+                android:contentDescription="@string/app_name" />
 
             <TextView
                 android:id="@+id/terminal"
