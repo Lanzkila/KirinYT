@@ -6,7 +6,7 @@ KirinYT uses one manual release workflow, following the menu-driven pattern in t
 
 Open **Actions → KirinYT Release → Run workflow**.
 
-- **Publish Release**: enabled publishes a GitHub Release after tests, APK build, signature verification and checksum generation. Disabled still builds and uploads signed APKs as a workflow artifact, but does not publish a release.
+- **Publish Release**: enabled publishes the signed APKs and checksums directly to GitHub Releases after tests and verification. Disabled runs the test/build/signature/checksum validation only; it does not publish or upload APKs to Actions Artifacts.
 - **Release Channel**: choose `Pre-release` for beta testing or `Stable` for the normal release channel.
 - **Run Title**: optional text used only to label the workflow run in the Actions list.
 
@@ -44,8 +44,7 @@ The workflow:
 3. Builds all GitHub Release APK variants with `./gradlew assembleGithubRelease --warning-mode all`.
 4. Checks that Universal, ARM64, ARMv7, x86 and x86_64 APKs exist and contain the expected package ID and version name.
 5. Verifies each APK signature and generates `SHA256SUMS.txt`.
-6. Uploads the signed APKs and checksums as a seven-day workflow artifact.
-7. Publishes the GitHub Release only when **Publish Release** is enabled and the target tag does not already exist.
+6. Publishes the signed APKs and checksums directly to GitHub Releases only when **Publish Release** is enabled and the target tag does not already exist.
 
 ## Curated release notes
 
