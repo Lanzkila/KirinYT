@@ -109,8 +109,8 @@ The first implementation included filters, a retry button, expand/collapse contr
 
 ### Verification
 
-- The repository's `KirinYT Changelog Tracker` workflow completed successfully after the app-file changes and updated the root `CHANGELOG.md`.
-- Source and resource references were reviewed against the current repository tree.
+- The `KirinYT Changelog Tracker` successfully generated the changelog content, but two later automatic pushes were rejected because concurrent commits moved `main` forward (non-fast-forward). The latest failed run was queued for a retry after the code changes stopped.
+- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no filter, retry, expand/collapse, or separate GitHub action buttons remain.
 - Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
 
 ### Remaining checks
