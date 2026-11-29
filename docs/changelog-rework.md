@@ -2,7 +2,7 @@
 
 **Project:** KirinYT  
 **Area:** Settings → Updating → Changelog  
-**Status:** Focused Changelog rework implemented; build/device verification pending  
+**Status:** Changelog-only visual rework implemented; updater popup preserved; build/device verification pending  
 **Audit date:** 29 November 2026
 
 ## Current implementation audit
@@ -44,7 +44,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Keep GitHub Releases as the source of truth.
 - Request up to 100 published releases per API page.
 - Expose request success and failure separately to the screen.
-- Preserve the existing updater-facing behavior of `getGithubReleases()` and `tryGetNewVersion()`; the changelog-specific result API must not change the app-update decision logic.
+- Preserve the existing updater-facing implementation of `getGithubReleases()` and `tryGetNewVersion()` without changing their request URL, timeout, ordering, or result handling. Changelog must use its own dedicated release-fetch function.
 - Carry the GitHub prerelease flag in the release model.
 - Keep release ordering from GitHub so the newest published release is first.
 
@@ -53,7 +53,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Keep the existing Settings navigation and toolbar title behavior.
 - Show the release list directly, with no additional category/filter controls.
 - Show a loading state, an empty state, or an API/network error state as appropriate.
-- Do not add new retry, expand/collapse, or external-release action buttons.
+- Do not add filter, retry, expand/collapse, or separate external-release action buttons.
 
 ### 3. Release cards
 
@@ -96,21 +96,21 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - [x] Added the GitHub `prerelease` and `draft` fields to the release model.
 - [x] Added a changelog-specific suspend API that returns network/API failures separately from an empty result.
 - [x] Increased the GitHub Releases request page size to 100 and sorts returned releases by publish date.
-- [x] Preserved the updater's existing synchronous `getGithubReleases()` contract.
+- [x] Restored and isolated the updater's original `getGithubReleases()` implementation; the app-update popup continues to use the original method while Changelog uses `fetchGithubReleases()`.
 - [x] Rebuilt the Changelog page as a direct release list with loading, empty, and error states only.
 - [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, and full Markdown notes.
-- [x] Removed unrequested filter, retry, expand/collapse, and separate GitHub action buttons; existing APK asset links remain as in the original changelog.
+- [x] Kept the Changelog free of new filter, retry, expand/collapse, and separate GitHub action buttons; the pre-existing APK asset links remain available.
 - [x] Replaced long raw APK filenames with short architecture labels and retained the original asset URLs.
 - [x] Reused one Markwon renderer per adapter and corrected DiffUtil content comparison.
 
 ### Scope correction
 
-The first implementation included filters, a retry button, expand/collapse controls, and a separate View on GitHub button. Those controls were not requested and have been removed. The Changelog is now limited to release information and its original APK asset links. No Settings navigation or unrelated buttons were changed.
+The first implementation included extra filters and actions that were not wanted. Those controls were removed. The Changelog is limited to release information and its existing APK asset links. The shared update lookup was also restored to its original implementation, with a separate fetch path used only by Changelog. The update popup UI and its settings/navigation files were not changed.
 
 ### Verification
 
 - The `KirinYT Changelog Tracker` successfully generated the changelog content, but two later automatic pushes were rejected because concurrent commits moved `main` forward (non-fast-forward). The latest failed run was queued for a retry after the code changes stopped.
-- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no filter, retry, expand/collapse, or separate GitHub action buttons remain.
+- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt` and `UpdateSettingsFragment.kt` remain unchanged; `getGithubReleases()` has its original request and handling, and only Changelog calls the new dedicated fetch method.
 - Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
 
 ### Remaining checks
