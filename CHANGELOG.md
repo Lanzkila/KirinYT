@@ -5,6 +5,13 @@
 
 _Generated: 29 Nov 2026 • 23:32 MYT_
 
+## 29 Nov 2026 • 23:32 MYT — `247a387`
+
+**Changelog: mark latest release within selected filter**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/247a387cd49fea571dd35efbeda45729b8dbf568)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
+
 ## 29 Nov 2026 • 23:31 MYT — `def7edc`
 
 **Clean up changelog fragment imports**  
@@ -117,14 +124,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/build.gradle`
 
-## 15 Nov 2026 • 02:18 MYT — `5bfc7a4`
-
-**fix(bilibili): point yt-dlp at the installed plugin package**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/5bfc7a4de12f2d34818929bfce1a0d51a8294749)
-
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliPlugin.kt`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
