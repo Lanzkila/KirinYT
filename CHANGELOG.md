@@ -5,6 +5,13 @@
 
 _Generated: 29 Nov 2026 • 23:48 MYT_
 
+## 29 Nov 2026 • 23:48 MYT — `bf5d751`
+
+**Restore updater release model exactly to original blob**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/bf5d75131dad14ed13aaa4e9b9d81ceb46e69d81)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/database/models/GithubRelease.kt`
+
 ## 29 Nov 2026 • 23:47 MYT — `7ff514a`
 
 **Fix Changelog adapter independent release model types**  
@@ -103,14 +110,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
 
-## 29 Nov 2026 • 23:40 MYT — `1a82335`
-
-**Changelog: remove unrequested controls and keep release notes focused**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/1a82335982cc33fdfc6c8feb04c54c34daf9a313)
-
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
