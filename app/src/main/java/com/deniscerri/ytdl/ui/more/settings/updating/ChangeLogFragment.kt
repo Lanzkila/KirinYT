@@ -14,7 +14,6 @@ import com.kirinyt.app.R
 import com.kirinyt.app.ui.adapter.ChangelogAdapter
 import com.kirinyt.app.ui.more.settings.SettingsActivity
 import com.kirinyt.app.util.Extensions.enableFastScroll
-import com.kirinyt.app.util.UpdateUtil
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
