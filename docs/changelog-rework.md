@@ -2,7 +2,7 @@
 
 **Project:** KirinYT  
 **Area:** Settings → Updating → Changelog  
-**Status:** Changelog-only rework implemented; updater popup preserved; Stable release train 1.9.6 prepared; build/device verification pending  
+**Status:** Changelog-only rework implemented; updater popup preserved; release 1.9.6 prepared for Pre-release testing and in-place Stable promotion; build/device verification pending  
 **Audit date:** 30 November 2026
 
 ## Current implementation audit
@@ -113,9 +113,10 @@ The first implementation included extra filters and actions that were not wanted
 - Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt`, `UpdateSettingsFragment.kt`, `UpdateUtil.kt`, and the shared `GithubRelease.kt` model are restored to their original versions. Changelog reads history only through `ChangelogRepository.kt` and its independent `ChangelogRelease.kt` model.
 - Android unit tests and APK builds have **not** been run in this task. The unified KirinDL-style release workflow is manual-only and includes a build-only option, but it was not triggered during this documentation/code change.
 - Replaced the separate Stable and Pre-release publishing workflows with one **KirinYT Release** menu containing Publish Release, Release Channel (Stable/Pre-release), and optional Run Title. The workflow now derives the next version from the latest Stable release only, ignores newer beta tags, tests/builds all five APK variants, verifies package/version/signatures and checksums, and publishes only when selected. Existing tags are protected from replacement. See `docs/release-workflow.md`.
-- Added `release-notes/v1.9.6.md` and `release-notes/v1.9.6-beta.md` to record the Changelog rework for the requested `1.9.6` release train. Existing published beta tags, including `v1.9.5.9-beta`, are preserved.
-- Aligned `app/build.gradle` to `1.9.6` with build component `0`. Stable reserves base Android `versionCode` suffix `99` (`1090699`); beta builds use suffixes `0`–`98` (`1090600` onward) so Stable remains installable over beta builds of the same train.
-- Updated the unified KirinDL-style workflow to use the higher of (a) the patch after the latest published Stable and (b) the explicitly configured version floor in `app/build.gradle`. The latest published Stable remains `1.9.3`, but the requested floor selects `1.9.6`; historical beta versions never move Stable forward. Once Stable `1.9.6` is published, the next Stable version resolves to `1.9.7`.
+- Added one curated release note at `release-notes/v1.9.6.md`. The same file supplies the initial Pre-release description and the final Stable description; no separate `-beta` release-note file or tag is used.
+- Aligned `app/build.gradle` to `1.9.6` with build component `0` and base Android `versionCode` `1090699`.
+- Replaced the discarded custom release logic with the flow from the actual forked repository `Lanzkila/KirinDL`: publish the built APKs once as a GitHub Pre-release, test that APK, then run the same menu with Stable selected. If the configured version matches the existing Pre-release, the workflow promotes that exact release in place and skips APK rebuilding, signing and asset upload. No second tag or duplicate Stable release is created.
+- The release menu remains a single workflow with Publish Release, Release Channel (Pre-release/Stable), and optional Run Title. GitHub Releases are the only APK distribution location; there is no Actions Artifact duplicate.
 
 ### Remaining checks
 
@@ -123,4 +124,4 @@ The first implementation included extra filters and actions that were not wanted
 - [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
 - [ ] Verify release ordering, Markdown links, and existing APK asset links on device.
 
-Stable release train 1.9.6 is prepared above the currently published Stable 1.9.3 by the explicit version floor. No new release tag has been published and no APK has been produced.
+Version `1.9.6` is prepared from the current Stable baseline `1.9.3`. The first run will publish `v1.9.6` as Pre-release; after testing, a second run with Stable selected will promote the same release and same APK in place. No `v1.9.6` release has been published and no APK has been produced yet.
