@@ -19,7 +19,7 @@ Main files:
 - `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
 - `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
 - `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRepository.kt`
-- `app/src/main/java/com/deniscerri/ytdl/database/models/GithubRelease.kt`
+- `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRelease.kt`
 - `app/src/main/res/layout/fragment_changelog.xml`
 - `app/src/main/res/layout/changelog_item.xml`
 - `app/src/main/res/xml/updating_preferences.xml`
@@ -96,7 +96,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - [x] Added the GitHub `prerelease` and `draft` fields to the release model.
 - [x] Added a dedicated Changelog repository that returns network/API failures separately from an empty result.
 - [x] Increased the Changelog-only GitHub Releases request page size to 100 and sorts returned releases by publish date.
-- [x] Restored `UpdateUtil.kt` to its original updater-only implementation; Changelog no longer depends on it.
+- [x] Restored `UpdateUtil.kt` and `database/models/GithubRelease.kt` to their original versions; Changelog uses its own `ChangelogRelease` model and no longer depends on updater code.
 - [x] Rebuilt the Changelog page as a direct release list with loading, empty, and error states only.
 - [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, and full Markdown notes.
 - [x] Kept the Changelog free of new filter, retry, expand/collapse, and separate GitHub action buttons; the pre-existing APK asset links remain available.
@@ -110,7 +110,7 @@ The first implementation included extra filters and actions that were not wanted
 ### Verification
 
 - The `KirinYT Changelog Tracker` successfully generated the changelog content, but two later automatic pushes were rejected because concurrent commits moved `main` forward (non-fast-forward). The latest failed run was queued for a retry after the code changes stopped.
-- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt`, `UpdateSettingsFragment.kt`, and `UpdateUtil.kt` remain on their original updater path. Changelog reads release history only through `ChangelogRepository.kt`.
+- Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt`, `UpdateSettingsFragment.kt`, `UpdateUtil.kt`, and the shared `GithubRelease.kt` model are restored to their original versions. Changelog reads history only through `ChangelogRepository.kt` and its independent `ChangelogRelease.kt` model.
 - Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
 
 ### Remaining checks
