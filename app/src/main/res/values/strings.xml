@@ -603,4 +603,5 @@
     <string name="changelog_release_stable">STABLE</string>
     <string name="changelog_release_beta">BETA</string>
 
+    <string name="no_browser_found">No app available to open this link.</string>
 </resources>
