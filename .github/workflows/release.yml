@@ -1,16 +1,16 @@
 name: KirinYT Release
-run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'Build KirinYT Pre-release' || 'Build KirinYT Stable') }}
+run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'Publish KirinYT Pre-release' || (inputs.release_channel == 'stable' && 'Publish KirinYT Stable' || github.event.head_commit.message || 'Publish KirinYT Release')) }}
 
 on:
   workflow_dispatch:
     inputs:
       publish_release:
-        description: "Publish the signed APKs as a GitHub Release after all checks pass"
+        description: "Publish the signed build as a GitHub Release after all checks pass"
         required: true
         default: true
         type: boolean
       release_channel:
-        description: "Choose Pre-release for testing or Stable for normal users"
+        description: "Choose Pre-release for testing, then manually mark it as latest when ready"
         required: true
         default: "prerelease"
         type: choice
@@ -23,6 +23,7 @@ on:
         default: ""
         type: string
 
+
 permissions:
   contents: write
 
@@ -32,7 +33,6 @@ concurrency:
 
 jobs:
   release:
-    name: Build, test and optionally publish
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -43,11 +43,11 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - name: Set up JDK 17
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: "17"
+          java-version: "21"
+          distribution: "temurin"
           cache: gradle
 
       - name: Setup Android SDK
@@ -55,81 +55,61 @@ jobs:
         with:
           packages: "platform-tools"
 
+      - name: Install KirinYT Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
       - name: Grant execute permission
         run: chmod +x gradlew
 
-      - name: Prepare KirinYT release signing
-        shell: bash
-        env:
-          KIRIN_KEYSTORE_BASE64: ${{ secrets.KIRIN_KEYSTORE_BASE64 }}
-          KIRIN_KEYSTORE_PASSWORD: ${{ secrets.KIRIN_KEYSTORE_PASSWORD }}
-          KIRIN_KEY_ALIAS: ${{ secrets.KIRIN_KEY_ALIAS }}
-          KIRIN_KEY_PASSWORD: ${{ secrets.KIRIN_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-
-          for name in KIRIN_KEYSTORE_BASE64 KIRIN_KEYSTORE_PASSWORD KIRIN_KEY_ALIAS KIRIN_KEY_PASSWORD; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Missing secret: $name"
-              exit 1
-            fi
-          done
-
-          printf '%s' "$KIRIN_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/kirin-release.jks"
-          chmod 600 "$GITHUB_WORKSPACE/kirin-release.jks"
-
-          printf 'keyAlias=%s\nkeyPassword=%s\nstoreFile=../kirin-release.jks\nstorePassword=%s\n' \
-            "$KIRIN_KEY_ALIAS" "$KIRIN_KEY_PASSWORD" "$KIRIN_KEYSTORE_PASSWORD" \
-            > "$GITHUB_WORKSPACE/keystore.properties"
-
-          touch "$GITHUB_WORKSPACE/local.properties"
-          keytool -list \
-            -keystore "$GITHUB_WORKSPACE/kirin-release.jks" \
-            -storepass "$KIRIN_KEYSTORE_PASSWORD" \
-            -alias "$KIRIN_KEY_ALIAS" >/dev/null
-
-          echo "KirinYT release keystore is valid."
-
       - name: Resolve release channel
         id: channel
-        shell: bash
+        shell: python
         env:
           INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel }}
         run: |
-          set -euo pipefail
-          CHANNEL="${INPUT_RELEASE_CHANNEL:-prerelease}"
+          import os
+          import subprocess
 
-          if [[ "$CHANNEL" != "stable" && "$CHANNEL" != "prerelease" ]]; then
-            echo "::error::Unsupported release channel: $CHANNEL"
-            exit 1
-          fi
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          channel = (os.environ.get("INPUT_RELEASE_CHANNEL") or "stable").strip().lower()
 
-          if [[ "$CHANNEL" == "prerelease" ]]; then
-            IS_BETA=true
-            IS_PRERELEASE=true
-            MAKE_LATEST=false
-            CHANNEL_LABEL="Beta"
-          else
-            IS_BETA=false
-            IS_PRERELEASE=false
-            MAKE_LATEST=true
-            CHANNEL_LABEL="Stable"
-          fi
+          if event_name == "push":
+              changed = set(
+                  subprocess.check_output(
+                      ["git", "diff-tree", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]],
+                      text=True,
+                  ).splitlines()
+              )
+              stable_trigger = ".github/triggers/release.trigger" in changed
+              prerelease_trigger = ".github/triggers/prerelease.trigger" in changed
 
-          {
-            echo "channel=$CHANNEL"
-            echo "is_beta=$IS_BETA"
-            echo "prerelease=$IS_PRERELEASE"
-            echo "make_latest=$MAKE_LATEST"
-            echo "channel_label=$CHANNEL_LABEL"
-          } >> "$GITHUB_OUTPUT"
+              if stable_trigger and prerelease_trigger:
+                  raise SystemExit("Stable and Pre-release trigger files changed in the same push")
+              if prerelease_trigger:
+                  channel = "prerelease"
+              elif stable_trigger:
+                  channel = "stable"
 
-          echo "KirinYT release channel: $CHANNEL"
+          if channel not in {"stable", "prerelease"}:
+              raise SystemExit(f"Unsupported release channel: {channel}")
 
-      - name: Resolve next KirinYT version from latest Stable
+          prerelease = channel == "prerelease"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"channel={channel}\n")
+              out.write(f"prerelease={'true' if prerelease else 'false'}\n")
+              out.write(f"make_latest={'false' if prerelease else 'true'}\n")
+
+          print(f"KirinYT release channel: {channel}")
+
+      - name: Resolve next release version
         id: version
         shell: python
         env:
@@ -141,6 +121,7 @@ jobs:
           import os
           import re
           import subprocess
+          from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
           raw = subprocess.check_output(
@@ -149,146 +130,166 @@ jobs:
           )
           releases = json.loads(raw)
 
-          release_pattern = re.compile(
-              r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(-beta)?$",
-              re.IGNORECASE,
-          )
-
-          stable_versions = []
-          parsed_releases = []
+          release_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
+          channel = os.environ["RELEASE_CHANNEL"]
+          published = []
           for release in releases:
               if release.get("draft"):
                   continue
-
-              tag = release.get("tag_name", "")
-              match = release_pattern.fullmatch(tag)
+              match = release_re.fullmatch(release.get("tag_name", ""))
               if not match:
                   continue
-
               major, minor, patch = map(int, match.groups()[:3])
               build = int(match.group(4) or 0)
-              tag_has_beta = bool(match.group(5))
-              is_beta_release = bool(release.get("prerelease")) or tag_has_beta
-              parsed = {
-                  "base": (major, minor, patch),
-                  "build": build,
-                  "is_beta": is_beta_release,
-                  "tag": tag,
-              }
-              parsed_releases.append(parsed)
-
-              if not is_beta_release and build == 0:
-                  stable_versions.append((major, minor, patch))
-
-          if not stable_versions:
-              raise SystemExit(
-                  "No published Stable KirinYT version was found; refusing to guess the next version."
+              published.append(
+                  {
+                      "version": (major, minor, patch, build),
+                      "id": release.get("id"),
+                      "prerelease": bool(release.get("prerelease")),
+                      "tag": release.get("tag_name", ""),
+                  }
               )
 
-          latest_stable = max(stable_versions)
-          stable_next = (
-              latest_stable[0],
-              latest_stable[1],
-              latest_stable[2] + 1,
-          )
+          gradle_text = Path("app/build.gradle").read_text(encoding="utf-8")
 
-          # app/build.gradle provides an intentional minimum release train.
-          # This permits an explicit version jump while beta tags never move
-          # the Stable baseline or cause a future Stable version to regress.
-          gradle_source = open("app/build.gradle", encoding="utf-8").read()
-
-          def configured_version(name):
-              match = re.search(rf"(?m)^def {name} = (\d+)", gradle_source)
+          def configured_int(name):
+              match = re.search(rf"(?m)^def {name} = (\\d+)", gradle_text)
               if not match:
-                  raise SystemExit(f"Unable to read {name} from app/build.gradle")
+                  raise SystemExit(f"Could not read {name} from app/build.gradle")
               return int(match.group(1))
 
-          configured_floor = (
-              configured_version("versionMajor"),
-              configured_version("versionMinor"),
-              configured_version("versionPatch"),
-          )
-          target_train = max(stable_next, configured_floor)
-          major, minor, patch = target_train
-          channel = os.environ["RELEASE_CHANNEL"]
+          source_major = configured_int("versionMajor")
+          source_minor = configured_int("versionMinor")
+          source_patch = configured_int("versionPatch")
+          source_build = configured_int("versionBuild")
+          source_version = (source_major, source_minor, source_patch, source_build)
+
+          # If the exact source version already exists in the opposite channel, switch
+          # only the GitHub release metadata. Never rebuild or replace APK assets under the
+          # same Android versionCode.
+          promote_release = None
+          demote_release = None
+          fallback_stable_release = None
 
           if channel == "stable":
-              build = 0
-              is_beta = False
+              promote_release = next(
+                  (
+                      release
+                      for release in published
+                      if release["version"] == source_version and release["prerelease"]
+                  ),
+                  None,
+              )
           else:
-              beta_builds = [
-                  item["build"]
-                  for item in parsed_releases
-                  if item["is_beta"] and item["base"] == target_train
-              ]
-              build = max(beta_builds) + 1 if beta_builds else 0
-              if build >= 99:
-                  raise SystemExit(
-                      "The next Stable version reserves build code 99; publish Stable before creating more beta builds."
+              demote_release = next(
+                  (
+                      release
+                      for release in published
+                      if release["version"] == source_version and not release["prerelease"]
+                  ),
+                  None,
+              )
+              if demote_release is not None:
+                  stable_candidates = [
+                      release
+                      for release in published
+                      if not release["prerelease"] and release["version"] < source_version
+                  ]
+                  fallback_stable_release = (
+                      max(stable_candidates, key=lambda item: item["version"])
+                      if stable_candidates
+                      else None
                   )
-              is_beta = True
 
-          base_version = f"{major}.{minor}.{patch}"
-          version_parts = [major, minor, patch]
-          if build > 0:
-              version_parts.append(build)
-          version_core = ".".join(str(part) for part in version_parts)
-          version_name = f"{version_core}-beta" if is_beta else base_version
-          tag = f"v{version_name}"
-          title = f"KirinYT {version_core} Beta" if is_beta else f"KirinYT {base_version}"
-          notes_path = f"release-notes/{tag}.md"
+          promote_only = promote_release is not None
+          demote_only = demote_release is not None
+          metadata_only = promote_only or demote_only
+          transition_release = promote_release or demote_release
+          release_id = str(transition_release["id"]) if transition_release else ""
+          fallback_stable_release_id = (
+              str(fallback_stable_release["id"]) if fallback_stable_release else ""
+          )
 
-          # Reserve version-code suffix 99 for Stable. Beta builds use 0..98.
-          # This keeps Stable installable over every beta build of the same release train.
+          if metadata_only:
+              major, minor, patch, build = source_version
+          else:
+              # Both channels consider every published numeric release. This guarantees
+              # that a newly built Stable remains newer than every earlier Pre-release.
+              published_versions = [release["version"] for release in published]
+              if published_versions:
+                  latest_version = max(published_versions)
+                  if source_version > latest_version:
+                      major, minor, patch, build = source_version
+                  else:
+                      major, minor, patch, build = latest_version
+                      build += 1
+              else:
+                  major, minor, patch, build = source_version
+
+          version = (
+              f"{major}.{minor}.{patch}.{build}"
+              if build > 0
+              else f"{major}.{minor}.{patch}"
+          )
+          if build >= 100:
+              raise SystemExit("KirinYT supports at most 99 numbered builds for one patch release.")
+
+          # Preserve KirinYT's versionCode layout. The same APK is promoted in place,
+          # so channel status belongs to GitHub Release metadata, not the APK version.
           version_code = (
               major * 1_000_000
               + minor * 10_000
               + patch * 100
-              + (build if is_beta else 99)
+              + 99
+              + build
           )
+          release_notes_path = f"release-notes/v{version}.md"
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"latest_stable={latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}\n")
-              out.write(f"configured_floor={configured_floor[0]}.{configured_floor[1]}.{configured_floor[2]}\n")
-              out.write(f"base_version={base_version}\n")
-              out.write(f"version_core={version_core}\n")
-              out.write(f"version_build={build}\n")
-              out.write(f"version_name={version_name}\n")
+              out.write(f"version={version}\n")
               out.write(f"version_code={version_code}\n")
-              out.write(f"tag={tag}\n")
-              out.write(f"title={title}\n")
-              out.write(f"release_notes_path={notes_path}\n")
+              out.write(f"release_notes_path={release_notes_path}\n")
+              out.write(f"promote_only={'true' if promote_only else 'false'}\n")
+              out.write(f"demote_only={'true' if demote_only else 'false'}\n")
+              out.write(f"metadata_only={'true' if metadata_only else 'false'}\n")
+              out.write(f"release_id={release_id}\n")
+              out.write(f"fallback_stable_release_id={fallback_stable_release_id}\n")
 
-          print(f"Latest published Stable: {latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}")
-          print(f"Configured minimum release train: {configured_floor[0]}.{configured_floor[1]}.{configured_floor[2]}")
-          print(f"Next Stable release train: {base_version}")
-          print(f"Selected channel: {channel}")
-          print(f"Resolved versionName: {version_name}")
-          print(f"Resolved versionBuild: {build}")
-          print(f"Resolved Android versionCode: {version_code}")
-          print(f"Release notes: {notes_path}")
+          if promote_only:
+              print(
+                  f"Promote existing KirinYT Pre-release v{version} to Stable "
+                  f"(release id {release_id}); APK rebuild will be skipped."
+              )
+          elif demote_only:
+              print(
+                  f"Move existing KirinYT Stable v{version} back to Pre-release "
+                  f"(release id {release_id}); APK rebuild will be skipped."
+              )
+          else:
+              print(f"Next KirinYT {channel}: v{version}")
+              print(f"Version code: {version_code}")
+              print(f"Release notes: {release_notes_path}")
 
-      - name: Stage selected version and release channel
+      - name: Stage generated version
+        if: ${{ steps.version.outputs.metadata_only != 'true' }}
         shell: python
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.base_version }}
-          VERSION_CORE: ${{ steps.version.outputs.version_core }}
-          VERSION_BUILD: ${{ steps.version.outputs.version_build }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
-          IS_BETA: ${{ steps.channel.outputs.is_beta }}
         run: |
           import os
           import re
           from pathlib import Path
 
-          major, minor, patch = os.environ["RELEASE_VERSION"].split(".")
-          build = os.environ["VERSION_BUILD"]
-          version_code = os.environ["VERSION_CODE"]
-          is_beta = os.environ["IS_BETA"].lower()
+          parts = os.environ["RELEASE_VERSION"].split(".")
+          if len(parts) not in (3, 4):
+              raise SystemExit("KirinYT version must have three or four numeric components")
+          major, minor, patch = parts[:3]
+          build = parts[3] if len(parts) == 4 else "0"
+          version_code = int(os.environ["VERSION_CODE"])
 
-          path = Path("app/build.gradle")
-          source = path.read_text(encoding="utf-8")
-
+          version_file = Path("app/build.gradle")
+          source = version_file.read_text(encoding="utf-8")
           replacements = {
               "versionMajor": major,
               "versionMinor": minor,
@@ -298,7 +299,7 @@ jobs:
 
           for name, value in replacements.items():
               source, count = re.subn(
-                  rf"(?m)^def {name} = \d+",
+                  rf"(?m)^def {name} = \\d+",
                   f"def {name} = {value}",
                   source,
                   count=1,
@@ -306,94 +307,279 @@ jobs:
               if count != 1:
                   raise SystemExit(f"Unable to stage {name} in app/build.gradle")
 
+          # Keep the APK's version identity identical when its GitHub release
+          # changes from Pre-release to Stable.
           source, count = re.subn(
               r"(?m)^def isBeta = (?:true|false)",
-              f"def isBeta = {is_beta}",
+              "def isBeta = false",
               source,
               count=1,
           )
           if count != 1:
-              raise SystemExit("Unable to stage isBeta in app/build.gradle")
+              raise SystemExit("Unable to set isBeta=false in app/build.gradle")
 
-          expected_code = (
-              int(major) * 1_000_000
-              + int(minor) * 10_000
-              + int(patch) * 100
-              + (int(build) if is_beta == "true" else 99)
-          )
-          if expected_code != int(version_code):
+          major_i, minor_i, patch_i, build_i = map(int, (major, minor, patch, build))
+          expected_code = major_i * 1_000_000 + minor_i * 10_000 + patch_i * 100 + 99 + build_i
+          if expected_code != version_code:
               raise SystemExit(
                   f"Version code mismatch: calculated {expected_code}, expected {version_code}"
               )
 
-          path.write_text(source, encoding="utf-8")
+          version_file.write_text(source, encoding="utf-8")
           print(
               f"Staged KirinYT {os.environ['RELEASE_VERSION']} "
-              f"({'Beta' if is_beta == 'true' else 'Stable'}) "
-              f"with base versionCode {version_code}"
+              f"with base versionCode {version_code}; GitHub channel controls Pre-release/Stable."
           )
 
-      - name: Prevent overwriting an existing release tag
-        if: ${{ inputs.publish_release }}
-        shell: bash
+      - name: Prepare Pre-release notes from new commits
+        id: prerelease_notes
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true' }}
+        shell: python
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ steps.version.outputs.tag }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RUNNER_TEMP: ${{ runner.temp }}
         run: |
-          set -euo pipefail
-          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::Release $RELEASE_TAG already exists. Run build-only verification instead; no existing release will be replaced."
-            exit 1
-          fi
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
 
-          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::Git tag $RELEASE_TAG already exists. Refusing to move or overwrite it."
-            exit 1
-          fi
+          repo = os.environ["GITHUB_REPOSITORY"]
+          version = os.environ["RELEASE_VERSION"]
+          target_tag = f"v{version}"
+          version_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
 
-      - name: Validate curated release notes
-        if: ${{ inputs.publish_release }}
+          def parse_version(tag):
+              match = version_re.fullmatch(tag or "")
+              if not match:
+                  return None
+              major, minor, patch = map(int, match.groups()[:3])
+              build = int(match.group(4) or 0)
+              return (major, minor, patch, build)
+
+          target_version = parse_version(target_tag)
+          if target_version is None:
+              raise SystemExit(f"Unsupported KirinYT release version: {target_tag}")
+
+          releases = json.loads(
+              subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases?per_page=100"],
+                  text=True,
+              )
+          )
+
+          # Chain each Pre-release from the most recent published numeric release:
+          # Stable -> .1, .1 -> .2, .2 -> .3, and so on.
+          previous = []
+          for release in releases:
+              if release.get("draft"):
+                  continue
+              tag = release.get("tag_name", "")
+              parsed = parse_version(tag)
+              if parsed is None or parsed >= target_version:
+                  continue
+              previous.append((parsed, tag))
+
+          previous_tag = max(previous, default=(None, None))[1]
+
+          ignored_subject_prefixes = (
+              "chore(changelog):",
+              "Trigger Kirin pre-release",
+              "Trigger pre-release",
+              "Trigger yt-dlp",
+              "Trigger devpatch",
+              "Trigger ARM64",
+              "Run Kirin pre-release",
+              "Trigger KirinYT v",
+              "Remove temporary",
+              "Restore manual",
+              "Temporary trigger",
+              "Temporary CI",
+          )
+          ignored_only_paths = {
+              ".kirin-prerelease-trigger",
+              ".kirin-release-trigger",
+              ".kirin-stable-test-trigger",
+              ".github/triggers/prerelease.trigger",
+              ".github/triggers/release.trigger",
+              ".github/triggers/stable-test.trigger",
+              ".github/workflows/release.yml",
+              ".github/workflows/stable-test.yml",
+              ".github/workflows/auto-changelog.yml",
+              "CHANGELOG.md",
+              "release-notes/README.md",
+          }
+
+          rev_range = f"{previous_tag}..HEAD" if previous_tag else "HEAD"
+          raw = subprocess.check_output(
+              [
+                  "git",
+                  "log",
+                  rev_range,
+                  "--no-merges",
+                  "--date=short",
+                  "--pretty=format:%H%x1f%h%x1f%ad%x1f%s",
+              ],
+              text=True,
+          )
+
+          changes = []
+          for line in raw.splitlines():
+              if not line.strip():
+                  continue
+              full_sha, short_sha, day, subject = line.split("\x1f", 3)
+              if subject.startswith(ignored_subject_prefixes):
+                  continue
+
+              changed_paths = subprocess.check_output(
+                  [
+                      "git",
+                      "diff-tree",
+                      "--no-commit-id",
+                      "--name-only",
+                      "-r",
+                      full_sha,
+                  ],
+                  text=True,
+              ).splitlines()
+
+              if changed_paths and set(changed_paths).issubset(ignored_only_paths):
+                  continue
+
+              # App release notes must never include website, Pages, README, or CI-only
+              # commits. Include Android source, app resources, build tooling, and translations.
+              app_prefixes = (
+                  "app/", "buildSrc/", "gradle/", "fastlane/",
+                  "translations/", "color/", "splashlogo/",
+              )
+              app_files = {"build.gradle", "settings.gradle", "gradle.properties"}
+              if not any(
+                  path.startswith(app_prefixes) or path in app_files
+                  for path in changed_paths
+              ):
+                  continue
+
+              changes.append((day, short_sha, subject))
+
+          previous_label = previous_tag or "repository start"
+          lines = [
+              f"# KirinYT v{version}",
+              "",
+              "### Pre-release testing build",
+              "",
+              f"## Changes since {previous_label}",
+              "",
+          ]
+          if changes:
+              for day, short_sha, subject in changes:
+                  lines.append(f"- {subject} (`{short_sha}`, {day})")
+          else:
+              lines.append("- No additional user-facing source changes were detected.")
+
+          notes_path = Path(os.environ["RUNNER_TEMP"]) / "kirindl-prerelease-notes.md"
+          # Use a curated app-only release note when it exists. Fallback to the
+          # filtered app-only git changes for versions without a prepared note.
+          curated = Path("release-notes") / f"v{version}.md"
+          if curated.is_file():
+              notes = curated.read_text(encoding="utf-8")
+              if f"# KirinYT v{version}" not in notes or not notes.strip():
+                  raise SystemExit(f"Invalid curated release note: {curated}")
+              print(f"Using app-only release notes from {curated}")
+          else:
+              notes = "\n".join(lines) + "\n"
+          notes_path.write_text(notes, encoding="utf-8")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"path={notes_path}\n")
+
+          print(f"Pre-release baseline: {previous_label}")
+          print(f"Included new commits: {len(changes)}")
+          print(f"Prepared notes: {notes_path}")
+
+      - name: Validate Stable release notes
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'stable' && steps.version.outputs.demote_only != 'true' }}
         shell: bash
         env:
           RELEASE_NOTES_PATH: ${{ steps.version.outputs.release_notes_path }}
-          RELEASE_VERSION: ${{ steps.version.outputs.base_version }}
-          RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-
-          if [[ ! -f "$RELEASE_NOTES_PATH" ]]; then
-            echo "::error::Missing curated release notes: $RELEASE_NOTES_PATH"
-            echo "Add the release notes before publishing this version."
+          [[ -s "$RELEASE_NOTES_PATH" ]] || {
+            echo "::error::Stable release notes are missing or empty: $RELEASE_NOTES_PATH"
+            echo "::error::Stable releases must use release-notes/v$RELEASE_VERSION.md"
             exit 1
-          fi
-
-          EXPECTED_HEADING="# KirinYT ${{ steps.version.outputs.version_core }}"
-          if [[ "$RELEASE_CHANNEL" == "prerelease" ]]; then
-            EXPECTED_HEADING+=" Beta"
-          fi
-
-          if ! grep -Fxq "$EXPECTED_HEADING" "$RELEASE_NOTES_PATH"; then
-            echo "::error::Release notes heading must be exactly: $EXPECTED_HEADING"
+          }
+          grep -Fq "KirinYT v$RELEASE_VERSION" "$RELEASE_NOTES_PATH" || {
+            echo "::error::$RELEASE_NOTES_PATH does not contain the expected KirinYT v$RELEASE_VERSION heading."
             exit 1
-          fi
+          }
+          echo "Stable release notes validated: $RELEASE_NOTES_PATH"
 
-          echo "Validated release notes: $RELEASE_NOTES_PATH"
+      - name: Validate Pre-release notes
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true' }}
+        shell: bash
+        env:
+          PRE_RELEASE_NOTES_PATH: ${{ steps.prerelease_notes.outputs.path }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          [[ -s "$PRE_RELEASE_NOTES_PATH" ]] || {
+            echo "::error::Generated Pre-release notes are missing or empty."
+            exit 1
+          }
+          grep -Fq "KirinYT v$RELEASE_VERSION" "$PRE_RELEASE_NOTES_PATH" || {
+            echo "::error::Generated Pre-release notes do not contain KirinYT v$RELEASE_VERSION."
+            exit 1
+          }
+          echo "Pre-release notes validated: $PRE_RELEASE_NOTES_PATH"
+
+      - name: Prepare KirinYT release signing
+        if: ${{ steps.version.outputs.metadata_only != 'true' }}
+        shell: bash
+        env:
+          KIRIN_KEYSTORE_BASE64: ${{ secrets.KIRIN_KEYSTORE_BASE64 }}
+          KIRIN_KEYSTORE_PASSWORD: ${{ secrets.KIRIN_KEYSTORE_PASSWORD }}
+          KIRIN_KEY_ALIAS: ${{ secrets.KIRIN_KEY_ALIAS }}
+          KIRIN_KEY_PASSWORD: ${{ secrets.KIRIN_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in KIRIN_KEYSTORE_BASE64 KIRIN_KEYSTORE_PASSWORD KIRIN_KEY_ALIAS KIRIN_KEY_PASSWORD
+          do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::$name is missing from GitHub Actions secrets."
+              exit 1
+            fi
+          done
+
+          printf '%s' "$KIRIN_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/kirin-release.jks"
+          chmod 600 "$GITHUB_WORKSPACE/kirin-release.jks"
+          printf 'keyAlias=%s\nkeyPassword=%s\nstoreFile=../kirin-release.jks\nstorePassword=%s\n' \
+            "$KIRIN_KEY_ALIAS" "$KIRIN_KEY_PASSWORD" "$KIRIN_KEYSTORE_PASSWORD" \
+            > "$GITHUB_WORKSPACE/keystore.properties"
+          keytool -list \
+            -keystore "$GITHUB_WORKSPACE/kirin-release.jks" \
+            -storepass "$KIRIN_KEYSTORE_PASSWORD" \
+            -alias "$KIRIN_KEY_ALIAS" >/dev/null
 
       - name: Run KirinYT unit tests
-        run: ./gradlew testGithubDebugUnitTest --warning-mode all
+        if: ${{ steps.version.outputs.metadata_only != 'true' }}
+        run: ./gradlew testGithubDebugUnitTest --warning-mode all --stacktrace --no-daemon --no-configuration-cache
 
-      - name: Build signed KirinYT APKs
-        run: ./gradlew assembleGithubRelease --warning-mode all
+      - name: Build signed KirinYT Release APKs
+        if: ${{ steps.version.outputs.metadata_only != 'true' }}
+        run: ./gradlew assembleGithubRelease --warning-mode all --stacktrace --no-daemon --no-configuration-cache
 
-      - name: Verify all APKs and create checksums
+      - name: Verify all KirinYT Release APKs and create checksums
+        if: ${{ steps.version.outputs.metadata_only != 'true' }}
         id: assets
         shell: bash
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-
           APK_DIR="app/build/outputs/apk/github/release"
           BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
@@ -410,13 +596,13 @@ jobs:
           for NAME in "${REQUIRED_APKS[@]}"; do
             APK="$APK_DIR/$NAME"
             [[ -f "$APK" ]] || {
-              echo "::error::Missing APK: $NAME"
+              echo "::error::Missing KirinYT Release APK: $NAME"
               exit 1
             }
 
             BADGING="$("$AAPT" dump badging "$APK")"
-            PACKAGE_ID="$(printf '%s\n' "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -n 1)"
-            VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+            PACKAGE_ID="$(printf '%s\\n' "$BADGING" | sed -n "s/package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+            VERSION_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)"
 
             [[ "$PACKAGE_ID" == "com.kirinyt.app" ]] || {
               echo "::error::Wrong package id in $NAME: $PACKAGE_ID"
@@ -437,30 +623,80 @@ jobs:
           )
 
           echo "apk_dir=$APK_DIR" >> "$GITHUB_OUTPUT"
-          echo "Verified Universal, ARM64, ARMv7, x86 and x86_64 APKs."
+          echo "Verified Universal, ARM64-v8a, ARMv7, x86 and x86_64 KirinYT APKs."
 
-      - name: Publish KirinYT GitHub Release
-        if: ${{ inputs.publish_release }}
+      - name: Move Stable release back to Pre-release
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.demote_only == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.version.outputs.release_id }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          FALLBACK_STABLE_RELEASE_ID: ${{ steps.version.outputs.fallback_stable_release_id }}
+        run: |
+          set -euo pipefail
+          [[ -n "$RELEASE_ID" ]] || {
+            echo "::error::Pre-release transition requested without an existing GitHub release id."
+            exit 1
+          }
+          gh api \
+            --method PATCH \
+            "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F prerelease=true \
+            -f make_latest=false >/dev/null
+
+          if [[ -n "$FALLBACK_STABLE_RELEASE_ID" ]]; then
+            gh api \
+              --method PATCH \
+              "repos/$GITHUB_REPOSITORY/releases/$FALLBACK_STABLE_RELEASE_ID" \
+              -f make_latest=true >/dev/null
+          fi
+
+          echo "Moved KirinYT v$RELEASE_VERSION back to Pre-release without rebuilding APKs."
+
+      - name: Promote tested Pre-release to Stable
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.promote_only == 'true' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_ID: ${{ steps.version.outputs.release_id }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_NOTES_PATH: ${{ steps.version.outputs.release_notes_path }}
+        run: |
+          set -euo pipefail
+          [[ -n "$RELEASE_ID" ]] || {
+            echo "::error::Promotion requested without an existing GitHub release id."
+            exit 1
+          }
+          RELEASE_BODY="$(cat "$RELEASE_NOTES_PATH")"
+          gh api \
+            --method PATCH \
+            "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+            -F prerelease=false \
+            -f make_latest=true \
+            -f body="$RELEASE_BODY" >/dev/null
+          echo "Promoted KirinYT v$RELEASE_VERSION from Pre-release to Stable without rebuilding APKs."
+          echo "Stable notes loaded from $RELEASE_NOTES_PATH."
+
+      - name: Publish GitHub Release
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.metadata_only != 'true' }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          name: ${{ steps.version.outputs.title }}
-          body_path: ${{ steps.version.outputs.release_notes_path }}
+          tag_name: v${{ steps.version.outputs.version }}
+          name: KirinYT ${{ steps.version.outputs.version }}
+          body_path: ${{ steps.channel.outputs.channel == 'prerelease' && steps.prerelease_notes.outputs.path || steps.version.outputs.release_notes_path }}
           prerelease: ${{ steps.channel.outputs.prerelease }}
-          draft: false
           make_latest: ${{ steps.channel.outputs.make_latest }}
-          generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-universal-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86-release.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86_64-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-universal.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-arm64-v8a.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-armeabi-v7a.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86_64.apk
             ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
 
-      - name: Remove Kirin signing material
+      - name: Remove signing material
         if: always()
         shell: bash
         run: |
