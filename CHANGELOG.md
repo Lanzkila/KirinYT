@@ -5,6 +5,20 @@
 
 _Generated: 29 Nov 2026 • 23:31 MYT_
 
+## 29 Nov 2026 • 23:31 MYT — `def7edc`
+
+**Clean up changelog fragment imports**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/def7edc037055119b08f13c218d9076e92899d6c)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
+
+## 29 Nov 2026 • 23:31 MYT — `a3e75b9`
+
+**Add fallback message for release links**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/a3e75b90fd012ffe29f9941099f3ed24bc05f6b5)
+
+- ✏️ Updated: `app/src/main/res/values/strings.xml`
+
 ## 29 Nov 2026 • 23:31 MYT — `f315813`
 
 **Changelog: render expandable release cards and concise asset links**  
@@ -110,27 +124,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliPlugin.kt`
 
-## 15 Nov 2026 • 00:08 MYT — `b5c5dc8`
-
-**fix(bilibili): keep video-only fallback without selecting audio-only**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/b5c5dc833a4cb2bc368d6f6eaa0cb745c63cde4d)
-
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliFormatPolicy.kt`
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/extractors/ytdlp/YTDLPUtil.kt`
-- ✏️ Updated: `app/src/test/java/com/deniscerri/ytdl/util/BilibiliFormatPolicyTest.kt`
-
-## 15 Nov 2026 • 00:06 MYT — `2c125e7`
-
-**fix(bilibili): align KirinYT fallback and preserve playable streams**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/2c125e727e977e8811ef828d098df5faaa20a2ac)
-
-- ✏️ Updated: `app/build.gradle`
-- ✏️ Updated: `app/src/main/assets/yt-dlp-plugins/kirinyt/yt_dlp_plugins/extractor/kirin_bilibili.py`
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliFormatPolicy.kt`
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/extractors/ytdlp/YTDLPUtil.kt`
-- ✏️ Updated: `app/src/test/java/com/deniscerri/ytdl/util/BilibiliFormatPolicyTest.kt`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
