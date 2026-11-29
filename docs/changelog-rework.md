@@ -114,8 +114,8 @@ The first implementation included extra filters and actions that were not wanted
 - Android unit tests and APK builds have **not** been run in this task. The unified KirinDL-style release workflow is manual-only and includes a build-only option, but it was not triggered during this documentation/code change.
 - Replaced the separate Stable and Pre-release publishing workflows with one **KirinYT Release** menu containing Publish Release, Release Channel (Stable/Pre-release), and optional Run Title. The workflow now derives the next version from the latest Stable release only, ignores newer beta tags, tests/builds all five APK variants, verifies package/version/signatures and checksums, and publishes only when selected. Existing tags are protected from replacement. See `docs/release-workflow.md`.
 - Added `release-notes/v1.9.4.md` for the next Stable release after the current published Stable `v1.9.3`. The historical `release-notes/v1.9.4-beta.md` and its published tag are preserved; no existing release is overwritten.
-- Aligned `app/build.gradle` to version `1.9.4` with build component `0`; base Android `versionCode` is `1090400` (Stable and Beta share the same base code for this release train).
-- Changed the unified workflow so both channels derive the next version from the latest Stable release only. If Stable is `1.9.3`, both selected channels stage base version `1.9.4`; Beta adds `-beta`. Higher prerelease tags do not move Stable forward.
+- Aligned `app/build.gradle` to the next Stable train `1.9.4` with build component `0`. Stable reserves base Android `versionCode` suffix `99` (`1090499`); beta builds use suffixes `0`–`98` so Stable remains installable over beta builds.
+- Changed the unified workflow so Stable is always the next patch after the latest Stable release. If Stable is `1.9.3`, the next Stable is `1.9.4`; Beta builds use `1.9.4-beta`, then `1.9.4.1-beta`, `1.9.4.2-beta`, etc. Higher prerelease tags do not move Stable forward.
 
 ### Remaining checks
 
