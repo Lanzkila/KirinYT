@@ -149,61 +149,109 @@ jobs:
           )
           releases = json.loads(raw)
 
-          stable_pattern = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
-          stable_versions = []
+          release_pattern = re.compile(
+              r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(-beta)?$",
+              re.IGNORECASE,
+          )
 
+          stable_versions = []
+          parsed_releases = []
           for release in releases:
-              if release.get("draft") or release.get("prerelease"):
+              if release.get("draft"):
                   continue
 
               tag = release.get("tag_name", "")
-              match = stable_pattern.fullmatch(tag)
+              match = release_pattern.fullmatch(tag)
               if not match:
                   continue
 
               major, minor, patch = map(int, match.groups()[:3])
               build = int(match.group(4) or 0)
-              stable_versions.append((major, minor, patch, build))
+              tag_has_beta = bool(match.group(5))
+              is_beta_release = bool(release.get("prerelease")) or tag_has_beta
+              parsed = {
+                  "base": (major, minor, patch),
+                  "build": build,
+                  "is_beta": is_beta_release,
+                  "tag": tag,
+              }
+              parsed_releases.append(parsed)
+
+              if not is_beta_release and build == 0:
+                  stable_versions.append((major, minor, patch))
 
           if not stable_versions:
-              raise SystemExit("No published Stable KirinYT version was found; refusing to guess the next version.")
+              raise SystemExit(
+                  "No published Stable KirinYT version was found; refusing to guess the next version."
+              )
 
-          # The Stable channel is the only version baseline. Beta tags, including
-          # newer beta builds, must never make the next Stable release jump ahead.
           latest_stable = max(stable_versions)
-          major, minor, stable_patch, _stable_build = latest_stable
-          patch = stable_patch + 1
-          build = 0
+          major, minor, stable_patch = latest_stable
+          next_patch = stable_patch + 1
+          channel = os.environ["RELEASE_CHANNEL"]
+
+          if channel == "stable":
+              patch = next_patch
+              build = 0
+              is_beta = False
+          else:
+              patch = next_patch
+              beta_builds = [
+                  item["build"]
+                  for item in parsed_releases
+                  if item["is_beta"] and item["base"] == (major, minor, patch)
+              ]
+              build = max(beta_builds) + 1 if beta_builds else 0
+              if build >= 99:
+                  raise SystemExit(
+                      "The next Stable version reserves build code 99; publish Stable before creating more beta builds."
+                  )
+              is_beta = True
 
           base_version = f"{major}.{minor}.{patch}"
-          is_beta = os.environ["RELEASE_CHANNEL"] == "prerelease"
-          version_name = f"{base_version}-beta" if is_beta else base_version
+          version_parts = [major, minor, patch]
+          if build > 0:
+              version_parts.append(build)
+          version_core = ".".join(str(part) for part in version_parts)
+          version_name = f"{version_core}-beta" if is_beta else base_version
           tag = f"v{version_name}"
-          title = f"KirinYT {base_version} Beta" if is_beta else f"KirinYT {base_version}"
+          title = f"KirinYT {version_core} Beta" if is_beta else f"KirinYT {base_version}"
           notes_path = f"release-notes/{tag}.md"
-          version_code = major * 1_000_000 + minor * 10_000 + patch * 100 + build
+
+          # Reserve version-code suffix 99 for Stable. Beta builds use 0..98.
+          # This keeps Stable installable over every beta build of the same release train.
+          version_code = (
+              major * 1_000_000
+              + minor * 10_000
+              + patch * 100
+              + (build if is_beta else 99)
+          )
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"latest_stable={latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}")
-              out.write(f".{latest_stable[3]}" if latest_stable[3] else "")
-              out.write("\n")
+              out.write(f"latest_stable={major}.{minor}.{stable_patch}\n")
               out.write(f"base_version={base_version}\n")
+              out.write(f"version_core={version_core}\n")
+              out.write(f"version_build={build}\n")
               out.write(f"version_name={version_name}\n")
               out.write(f"version_code={version_code}\n")
               out.write(f"tag={tag}\n")
               out.write(f"title={title}\n")
               out.write(f"release_notes_path={notes_path}\n")
 
-          print(f"Latest Stable: {latest_stable}")
-          print(f"Next release train: {base_version}")
-          print(f"Selected channel: {os.environ['RELEASE_CHANNEL']}")
-          print(f"Build versionName: {version_name}")
-          print(f"Base versionCode: {version_code}")
+          print(f"Latest Stable: {major}.{minor}.{stable_patch}")
+          print(f"Next Stable release train: {base_version}")
+          print(f"Selected channel: {channel}")
+          print(f"Resolved versionName: {version_name}")
+          print(f"Resolved versionBuild: {build}")
+          print(f"Resolved Android versionCode: {version_code}")
+          print(f"Release notes: {notes_path}")
 
       - name: Stage selected version and release channel
         shell: python
         env:
           RELEASE_VERSION: ${{ steps.version.outputs.base_version }}
+          VERSION_CORE: ${{ steps.version.outputs.version_core }}
+          VERSION_BUILD: ${{ steps.version.outputs.version_build }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           IS_BETA: ${{ steps.channel.outputs.is_beta }}
         run: |
@@ -211,8 +259,8 @@ jobs:
           import re
           from pathlib import Path
 
-          major, minor, patch, *build_parts = os.environ["RELEASE_VERSION"].split(".")
-          build = build_parts[0] if build_parts else "0"
+          major, minor, patch = os.environ["RELEASE_VERSION"].split(".")
+          build = os.environ["VERSION_BUILD"]
           version_code = os.environ["VERSION_CODE"]
           is_beta = os.environ["IS_BETA"].lower()
 
@@ -249,7 +297,7 @@ jobs:
               int(major) * 1_000_000
               + int(minor) * 10_000
               + int(patch) * 100
-              + int(build)
+              + (int(build) if is_beta == "true" else 99)
           )
           if expected_code != int(version_code):
               raise SystemExit(
@@ -298,7 +346,7 @@ jobs:
             exit 1
           fi
 
-          EXPECTED_HEADING="# KirinYT $RELEASE_VERSION"
+          EXPECTED_HEADING="# KirinYT ${{ steps.version.outputs.version_core }}"
           if [[ "$RELEASE_CHANNEL" == "prerelease" ]]; then
             EXPECTED_HEADING+=" Beta"
           fi
