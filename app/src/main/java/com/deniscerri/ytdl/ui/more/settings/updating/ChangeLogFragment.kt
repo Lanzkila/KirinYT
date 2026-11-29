@@ -24,7 +24,7 @@ class ChangeLogFragment : Fragment() {
     private lateinit var loadingState: LinearLayout
     private lateinit var emptyState: LinearLayout
     private lateinit var errorState: LinearLayout
-    private lateinit var updateUtil: UpdateUtil
+    private val changelogRepository = ChangelogRepository()
     private var loadJob: Job? = null
 
     override fun onCreateView(
@@ -33,7 +33,6 @@ class ChangeLogFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         (activity as SettingsActivity).changeTopAppbarTitle(getString(R.string.changelog))
-        updateUtil = UpdateUtil(requireContext())
         return inflater.inflate(R.layout.fragment_changelog, container, false)
     }
 
@@ -61,7 +60,7 @@ class ChangeLogFragment : Fragment() {
         errorState.isVisible = false
 
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
-            val result = updateUtil.fetchGithubReleases()
+            val result = changelogRepository.fetchReleases()
             if (!isAdded) return@launch
 
             loadingState.isVisible = false
