@@ -1,5 +1,5 @@
 name: KirinYT Release
-run-name: \${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'Build KirinYT Pre-release' || 'Build KirinYT Stable') }}
+run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'Build KirinYT Pre-release' || 'Build KirinYT Stable') }}
 
 on:
   workflow_dispatch:
@@ -64,15 +64,15 @@ jobs:
       - name: Prepare KirinYT release signing
         shell: bash
         env:
-          KIRIN_KEYSTORE_BASE64: \${{ secrets.KIRIN_KEYSTORE_BASE64 }}
-          KIRIN_KEYSTORE_PASSWORD: \${{ secrets.KIRIN_KEYSTORE_PASSWORD }}
-          KIRIN_KEY_ALIAS: \${{ secrets.KIRIN_KEY_ALIAS }}
-          KIRIN_KEY_PASSWORD: \${{ secrets.KIRIN_KEY_PASSWORD }}
+          KIRIN_KEYSTORE_BASE64: ${{ secrets.KIRIN_KEYSTORE_BASE64 }}
+          KIRIN_KEYSTORE_PASSWORD: ${{ secrets.KIRIN_KEYSTORE_PASSWORD }}
+          KIRIN_KEY_ALIAS: ${{ secrets.KIRIN_KEY_ALIAS }}
+          KIRIN_KEY_PASSWORD: ${{ secrets.KIRIN_KEY_PASSWORD }}
         run: |
           set -euo pipefail
 
           for name in KIRIN_KEYSTORE_BASE64 KIRIN_KEYSTORE_PASSWORD KIRIN_KEY_ALIAS KIRIN_KEY_PASSWORD; do
-            if [ -z "\${!name:-}" ]; then
+            if [ -z "${!name:-}" ]; then
               echo "::error::Missing secret: $name"
               exit 1
             fi
@@ -97,10 +97,10 @@ jobs:
         id: channel
         shell: bash
         env:
-          INPUT_RELEASE_CHANNEL: \${{ inputs.release_channel }}
+          INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel }}
         run: |
           set -euo pipefail
-          CHANNEL="\${INPUT_RELEASE_CHANNEL:-prerelease}"
+          CHANNEL="${INPUT_RELEASE_CHANNEL:-prerelease}"
 
           if [[ "$CHANNEL" != "stable" && "$CHANNEL" != "prerelease" ]]; then
             echo "::error::Unsupported release channel: $CHANNEL"
@@ -133,9 +133,9 @@ jobs:
         id: version
         shell: python
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          RELEASE_CHANNEL: \${{ steps.channel.outputs.channel }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
         run: |
           import json
           import os
@@ -244,9 +244,9 @@ jobs:
       - name: Stage selected version and release channel
         shell: python
         env:
-          RELEASE_VERSION: \${{ steps.version.outputs.base_version }}
-          VERSION_CODE: \${{ steps.version.outputs.version_code }}
-          IS_BETA: \${{ steps.channel.outputs.is_beta }}
+          RELEASE_VERSION: ${{ steps.version.outputs.base_version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+          IS_BETA: ${{ steps.channel.outputs.is_beta }}
         run: |
           import os
           import re
@@ -305,12 +305,12 @@ jobs:
           )
 
       - name: Validate curated release notes
-        if: \${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release }}
         shell: bash
         env:
-          RELEASE_NOTES_PATH: \${{ steps.version.outputs.release_notes_path }}
-          RELEASE_VERSION: \${{ steps.version.outputs.base_version }}
-          RELEASE_CHANNEL: \${{ steps.channel.outputs.channel }}
+          RELEASE_NOTES_PATH: ${{ steps.version.outputs.release_notes_path }}
+          RELEASE_VERSION: ${{ steps.version.outputs.base_version }}
+          RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
         run: |
           set -euo pipefail
 
@@ -342,7 +342,7 @@ jobs:
         id: assets
         shell: bash
         env:
-          RELEASE_VERSION: \${{ steps.version.outputs.version_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version_name }}
         run: |
           set -euo pipefail
 
@@ -359,7 +359,7 @@ jobs:
             "KirinYT-$RELEASE_VERSION-x86_64-release.apk"
           )
 
-          for NAME in "\${REQUIRED_APKS[@]}"; do
+          for NAME in "${REQUIRED_APKS[@]}"; do
             APK="$APK_DIR/$NAME"
             [[ -f "$APK" ]] || {
               echo "::error::Missing APK: $NAME"
@@ -384,7 +384,7 @@ jobs:
 
           (
             cd "$APK_DIR"
-            sha256sum "\${REQUIRED_APKS[@]}" > SHA256SUMS.txt
+            sha256sum "${REQUIRED_APKS[@]}" > SHA256SUMS.txt
             cat SHA256SUMS.txt
           )
 
@@ -394,38 +394,38 @@ jobs:
       - name: Upload signed APK artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: KirinYT-\${{ steps.channel.outputs.channel }}-\${{ steps.version.outputs.version_name }}-\${{ github.run_number }}
+          name: KirinYT-${{ steps.channel.outputs.channel }}-${{ steps.version.outputs.version_name }}-${{ github.run_number }}
           path: |
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-universal-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-x86-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-x86_64-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-universal-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86_64-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
 
       - name: Publish KirinYT GitHub Release
-        if: \${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ steps.version.outputs.tag }}
-          target_commitish: \${{ github.sha }}
-          name: \${{ steps.version.outputs.title }}
-          body_path: \${{ steps.version.outputs.release_notes_path }}
-          prerelease: \${{ steps.channel.outputs.prerelease }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: ${{ steps.version.outputs.title }}
+          body_path: ${{ steps.version.outputs.release_notes_path }}
+          prerelease: ${{ steps.channel.outputs.prerelease }}
           draft: false
-          make_latest: \${{ steps.channel.outputs.make_latest }}
+          make_latest: ${{ steps.channel.outputs.make_latest }}
           generate_release_notes: false
           fail_on_unmatched_files: true
           files: |
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-universal-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-x86-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/KirinYT-\${{ steps.version.outputs.version_name }}-x86_64-release.apk
-            \${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-universal-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-arm64-v8a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-armeabi-v7a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version_name }}-x86_64-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
 
       - name: Remove Kirin signing material
         if: always()
