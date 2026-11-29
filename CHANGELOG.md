@@ -5,6 +5,20 @@
 
 _Generated: 29 Nov 2026 • 23:30 MYT_
 
+## 29 Nov 2026 • 23:30 MYT — `d32139c`
+
+**Changelog: redesign release entries as expandable Material cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/d32139c90ee58d20f01d0eab1ffb2a5f836b510c)
+
+- ✏️ Updated: `app/src/main/res/layout/changelog_item.xml`
+
+## 29 Nov 2026 • 23:30 MYT — `ebc4cd7`
+
+**Changelog: add filter and request state layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/ebc4cd75781c332ba01304ec0f83fe1038386894)
+
+- ✏️ Updated: `app/src/main/res/layout/fragment_changelog.xml`
+
 ## 29 Nov 2026 • 23:30 MYT — `f611bb1`
 
 **Changelog: expose release loading errors and fetch up to 100 releases**  
@@ -117,25 +131,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/src/main/assets/yt-dlp-plugins/kirinyt/yt_dlp_plugins/extractor/kirin_bilibili.py`
 
-## 15 Oct 2026 • 18:22 MYT — `4526834`
-
-**Fix Bilibili recovery waiting for audio after exhausted video retries**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/4526834d666943a9e9bbdb644b97dee4aa48f35c)
-
-- ✏️ Updated: `app/build.gradle`
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliRequestRecovery.kt`
-- ✏️ Updated: `app/src/test/java/com/deniscerri/ytdl/util/BilibiliRequestRecoveryTest.kt`
-
-## 15 Oct 2026 • 16:33 MYT — `f205710`
-
-**fix(bilibili): recover aria2 HTTP 503 failures using available CDN backups**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/f2057102f308aa9122f5bd32b7a07144c933e6dd)
-
-- ✏️ Updated: `app/build.gradle`
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/BilibiliRequestRecovery.kt`
-- ✏️ Updated: `app/src/test/java/com/deniscerri/ytdl/util/BilibiliRequestRecoveryTest.kt`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
