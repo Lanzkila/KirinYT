@@ -2,7 +2,7 @@
 
 **Project:** KirinYT  
 **Area:** Settings → Updating → Changelog  
-**Status:** Plan recorded; implementation in progress  
+**Status:** Focused Changelog rework implemented; build/device verification pending  
 **Audit date:** 29 November 2026
 
 ## Current implementation audit
@@ -30,10 +30,10 @@ Main files:
 2. `UpdateUtil.getGithubReleases()` converts HTTP and parsing failures into an empty list. The screen therefore cannot distinguish a network/API error from a genuinely empty release history.
 3. The releases request uses the API's default page size instead of explicitly requesting a larger page.
 4. All release bodies are rendered as full Markdown blocks. Long histories become difficult to scan.
-5. Stable and prerelease entries are mixed without a filter or visible release-type marker.
+5. Stable and prerelease entries were mixed without a visible release-type marker.
 6. The adapter creates a Markwon renderer for every bound row and its DiffUtil content comparison only checks the tag name.
 7. Asset names are shown as raw filenames, which makes the download area unnecessarily wide and noisy.
-8. The existing no-results layout does not provide a dedicated retry action for failed requests.
+8. The existing no-results layout does not distinguish an empty release list from an API/network failure.
 
 The repository currently exposes both stable and beta releases through GitHub Releases. The changelog screen should continue to use this source so newly published releases appear without manually maintaining a second in-app list.
 
@@ -50,11 +50,10 @@ The repository currently exposes both stable and beta releases through GitHub Re
 
 ### 2. Changelog screen
 
-- Add **All**, **Stable**, and **Beta** filters.
-- Show a clear loading state while releases are fetched.
-- Separate an empty release history from a network/API error.
-- Add a retry action for request failures.
 - Keep the existing Settings navigation and toolbar title behavior.
+- Show the release list directly, with no additional category/filter controls.
+- Show a loading state, an empty state, or an API/network error state as appropriate.
+- Do not add new retry, expand/collapse, or external-release action buttons.
 
 ### 3. Release cards
 
@@ -62,7 +61,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Show the version, published date, and release type clearly.
 - Mark the newest release as **Latest**.
 - Render the release body with Markdown support and readable spacing.
-- Collapse long release notes by default with an expand/collapse action.
+- Show the full release notes in the card without an expand/collapse button.
 - Keep links in the Markdown body usable.
 
 ### 4. Release assets
@@ -74,10 +73,10 @@ The repository currently exposes both stable and beta releases through GitHub Re
 
 ### 5. Quality checks
 
-- Verify All / Stable / Beta filtering.
-- Verify loading, empty, error, and retry states.
-- Verify Markdown links and asset links.
-- Verify long release notes and RecyclerView recycling.
+- Verify that the changelog contains no added filter, retry, expand/collapse, or separate GitHub action buttons.
+- Verify loading, empty, and error states.
+- Verify Markdown links and existing APK asset links.
+- Verify full release notes and RecyclerView recycling.
 - Verify light theme, dark theme, and the available accent themes.
 - Run the applicable Android unit tests and build before preparing any APK.
 
@@ -98,11 +97,15 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - [x] Added a changelog-specific suspend API that returns network/API failures separately from an empty result.
 - [x] Increased the GitHub Releases request page size to 100 and sorts returned releases by publish date.
 - [x] Preserved the updater's existing synchronous `getGithubReleases()` contract.
-- [x] Rebuilt the Changelog page with All / Stable / Beta filters.
-- [x] Added loading, empty, error, and retry states.
-- [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, expandable Markdown, and GitHub release link.
+- [x] Rebuilt the Changelog page as a direct release list with loading, empty, and error states only.
+- [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, and full Markdown notes.
+- [x] Removed unrequested filter, retry, expand/collapse, and separate GitHub action buttons; existing APK asset links remain as in the original changelog.
 - [x] Replaced long raw APK filenames with short architecture labels and retained the original asset URLs.
 - [x] Reused one Markwon renderer per adapter and corrected DiffUtil content comparison.
+
+### Scope correction
+
+The first implementation included filters, a retry button, expand/collapse controls, and a separate View on GitHub button. Those controls were not requested and have been removed. The Changelog is now limited to release information and its original APK asset links. No Settings navigation or unrelated buttons were changed.
 
 ### Verification
 
@@ -114,6 +117,6 @@ The repository currently exposes both stable and beta releases through GitHub Re
 
 - [ ] Run `./gradlew testGithubDebugUnitTest --warning-mode all` in a non-publishing build environment.
 - [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
-- [ ] Verify release filters, Markdown links, asset links, expand/collapse behavior, and retry after a real network failure.
+- [ ] Verify release ordering, Markdown links, and existing APK asset links on device.
 
 No app version or release tag was changed. A new APK has not been produced.
