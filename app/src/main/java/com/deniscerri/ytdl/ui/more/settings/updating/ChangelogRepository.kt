@@ -21,7 +21,7 @@ class ChangelogRepository {
             requestReleases()
         }
 
-    private fun requestReleases(): Result<List<GithubRelease>> {
+    private fun requestReleases(): Result<List<ChangelogRelease>> {
         val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
         if (repository.isBlank()) {
             return Result.failure(
@@ -55,7 +55,7 @@ class ChangelogRepository {
                 }
                 Result.failure(IOException(message))
             } else {
-                val type = object : TypeToken<List<ChangelogRelease>> {}.type
+                val type = object : TypeToken<List<ChangelogRelease>>() {}.type
                 val releases = connection.inputStream.bufferedReader().use { reader ->
                     Gson().fromJson<List<ChangelogRelease>>(reader, type) ?: emptyList()
                 }
