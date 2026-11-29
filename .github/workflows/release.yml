@@ -186,20 +186,40 @@ jobs:
               )
 
           latest_stable = max(stable_versions)
-          major, minor, stable_patch = latest_stable
-          next_patch = stable_patch + 1
+          stable_next = (
+              latest_stable[0],
+              latest_stable[1],
+              latest_stable[2] + 1,
+          )
+
+          # app/build.gradle provides an intentional minimum release train.
+          # This permits an explicit version jump while beta tags never move
+          # the Stable baseline or cause a future Stable version to regress.
+          gradle_source = open("app/build.gradle", encoding="utf-8").read()
+
+          def configured_version(name):
+              match = re.search(rf"(?m)^def {name} = (\d+)", gradle_source)
+              if not match:
+                  raise SystemExit(f"Unable to read {name} from app/build.gradle")
+              return int(match.group(1))
+
+          configured_floor = (
+              configured_version("versionMajor"),
+              configured_version("versionMinor"),
+              configured_version("versionPatch"),
+          )
+          target_train = max(stable_next, configured_floor)
+          major, minor, patch = target_train
           channel = os.environ["RELEASE_CHANNEL"]
 
           if channel == "stable":
-              patch = next_patch
               build = 0
               is_beta = False
           else:
-              patch = next_patch
               beta_builds = [
                   item["build"]
                   for item in parsed_releases
-                  if item["is_beta"] and item["base"] == (major, minor, patch)
+                  if item["is_beta"] and item["base"] == target_train
               ]
               build = max(beta_builds) + 1 if beta_builds else 0
               if build >= 99:
@@ -228,7 +248,8 @@ jobs:
           )
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write(f"latest_stable={major}.{minor}.{stable_patch}\n")
+              out.write(f"latest_stable={latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}\n")
+              out.write(f"configured_floor={configured_floor[0]}.{configured_floor[1]}.{configured_floor[2]}\n")
               out.write(f"base_version={base_version}\n")
               out.write(f"version_core={version_core}\n")
               out.write(f"version_build={build}\n")
@@ -238,7 +259,8 @@ jobs:
               out.write(f"title={title}\n")
               out.write(f"release_notes_path={notes_path}\n")
 
-          print(f"Latest Stable: {major}.{minor}.{stable_patch}")
+          print(f"Latest published Stable: {latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}")
+          print(f"Configured minimum release train: {configured_floor[0]}.{configured_floor[1]}.{configured_floor[2]}")
           print(f"Next Stable release train: {base_version}")
           print(f"Selected channel: {channel}")
           print(f"Resolved versionName: {version_name}")
@@ -321,7 +343,7 @@ jobs:
         run: |
           set -euo pipefail
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
-            echo "::error::Release $RELEASE_TAG already exists. Disable Publish Release to build test APK artifacts without replacing historical release assets."
+            echo "::error::Release $RELEASE_TAG already exists. Run build-only verification instead; no existing release will be replaced."
             exit 1
           fi
 
