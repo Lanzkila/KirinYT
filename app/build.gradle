@@ -13,7 +13,7 @@ def versionMajor = 1
 def versionMinor = 9
 def versionPatch = 6
 def versionBuild = 0 // next configured release train; CI never goes below this version floor
-//WHEN RELEASING BETA KEEP THE SAME VERSION AS LATEST STABLE, SO USERS CAN DOWNGRADE
+// The same APK is first published as a GitHub Pre-release and then promoted in place.
 def isBeta = false
 def kirinYTUpdateRepository = System.getenv("GITHUB_REPOSITORY") ?: (project.findProperty("KIRINYT_GITHUB_REPOSITORY") ?: "Lanzkila/KirinYT")
 
@@ -48,7 +48,7 @@ android {
         applicationId "com.kirinyt.app"
         minSdk 24
         targetSdk 36
-        versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + (isBeta ? versionBuild : 99)
+        versionCode versionMajor * 1000000 + versionMinor * 10000 + versionPatch * 100 + 99 + versionBuild
         versionName "${versionMajor}.${versionMinor}.${versionPatch}${versionExt}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "KIRINYT_UPDATE_REPOSITORY", "\"${kirinYTUpdateRepository}\""
