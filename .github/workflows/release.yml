@@ -133,9 +133,9 @@ jobs:
         id: version
         shell: python
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-          RELEASE_CHANNEL: \${{ steps.channel.outputs.channel }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
         run: |
           import json
           import os
@@ -312,12 +312,12 @@ jobs:
           )
 
       - name: Prevent overwriting an existing release tag
-        if: \${{ inputs.publish_release }}
+        if: ${{ inputs.publish_release }}
         shell: bash
         env:
-          GH_TOKEN: \${{ github.token }}
-          RELEASE_TAG: \${{ steps.version.outputs.tag }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.version.outputs.tag }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
