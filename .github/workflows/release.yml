@@ -10,7 +10,7 @@ on:
         default: true
         type: boolean
       release_channel:
-        description: "Choose Pre-release for testing, then manually mark it as latest when ready"
+        description: "Choose Pre-release first, then Stable to promote the same tested release without rebuilding APKs"
         required: true
         default: "prerelease"
         type: choice
@@ -601,8 +601,8 @@ jobs:
             }
 
             BADGING="$("$AAPT" dump badging "$APK")"
-            PACKAGE_ID="$(printf '%s\\n' "$BADGING" | sed -n "s/package: name='\\([^']*\\)'.*/\\1/p" | head -n 1)"
-            VERSION_NAME="$(printf '%s\\n' "$BADGING" | sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" | head -n 1)"
+            PACKAGE_ID="$(printf '%s\n' "$BADGING" | sed -n "s/package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+            VERSION_NAME="$(printf '%s\n' "$BADGING" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | head -n 1)"
 
             [[ "$PACKAGE_ID" == "com.kirinyt.app" ]] || {
               echo "::error::Wrong package id in $NAME: $PACKAGE_ID"
@@ -689,11 +689,11 @@ jobs:
           make_latest: ${{ steps.channel.outputs.make_latest }}
           fail_on_unmatched_files: true
           files: |
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-universal.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-arm64-v8a.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-armeabi-v7a.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86.apk
-            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86_64.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-universal-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-arm64-v8a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-armeabi-v7a-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-x86_64-release.apk
             ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
 
       - name: Remove signing material
