@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.kirinyt.app.R
 import com.kirinyt.app.database.models.GithubRelease
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import io.noties.markwon.AbstractMarkwonPlugin
@@ -30,7 +29,6 @@ class ChangelogAdapter(
 ) : ListAdapter<GithubRelease, ChangelogAdapter.ViewHolder>(DIFF_CALLBACK) {
 
     private var latestReleaseTag: String? = null
-    private val expandedTags = mutableSetOf<String>()
 
     private val markwon: Markwon by lazy(LazyThreadSafetyMode.NONE) {
         Markwon.builder(activity)
@@ -50,10 +48,8 @@ class ChangelogAdapter(
         val latestBadge: TextView = itemView.findViewById(R.id.badge_latest)
         val typeBadge: TextView = itemView.findViewById(R.id.badge_type)
         val content: TextView = itemView.findViewById(R.id.content)
-        val expandButton: MaterialButton = itemView.findViewById(R.id.expand_button)
         val assetsTitle: TextView = itemView.findViewById(R.id.assets_title)
         val assets: ChipGroup = itemView.findViewById(R.id.assets)
-        val openReleaseButton: MaterialButton = itemView.findViewById(R.id.open_release_button)
     }
 
     fun setLatestReleaseTag(tag: String?) {
@@ -84,26 +80,10 @@ class ChangelogAdapter(
             else R.string.changelog_release_stable
         )
 
-        val body = release.body.orEmpty()
-        markwon.setMarkdown(holder.content, body)
-        val canExpand = body.length > 360 || body.count { it == '\n' } >= 5
-        val isExpanded = expandedTags.contains(release.tag_name)
-        holder.content.maxLines = if (isExpanded) Int.MAX_VALUE else 8
-        holder.content.ellipsize = if (canExpand && !isExpanded) android.text.TextUtils.TruncateAt.END else null
-        holder.expandButton.visibility = if (canExpand) View.VISIBLE else View.GONE
-        holder.expandButton.setText(
-            if (isExpanded) R.string.changelog_show_less else R.string.changelog_show_more
-        )
-        holder.expandButton.setIconResource(
-            if (isExpanded) R.drawable.baseline_expand_less_24
-            else R.drawable.baseline_expand_more_24
-        )
-        holder.expandButton.setOnClickListener {
-            if (isExpanded) expandedTags.remove(release.tag_name)
-            else expandedTags.add(release.tag_name)
-            notifyItemChanged(holder.bindingAdapterPosition)
-        }
+        // Display the complete release notes without extra expand/collapse controls.
+        markwon.setMarkdown(holder.content, release.body.orEmpty())
 
+        // Keep the existing downloadable asset chips from the original changelog.
         holder.assets.removeAllViews()
         release.assets.forEach { asset ->
             val chip = Chip(activity).apply {
@@ -120,10 +100,6 @@ class ChangelogAdapter(
         val hasAssets = release.assets.isNotEmpty()
         holder.assetsTitle.visibility = if (hasAssets) View.VISIBLE else View.GONE
         holder.assets.visibility = if (hasAssets) View.VISIBLE else View.GONE
-
-        holder.openReleaseButton.setOnClickListener {
-            openUrl(release.html_url)
-        }
     }
 
     private fun assetLabel(fileName: String): String {
