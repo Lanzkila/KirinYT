@@ -94,20 +94,6 @@
             android:textSize="14sp"
             tools:text="## Download engine rollback&#10;&#10;Restore the verified download implementation." />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/expand_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="start"
-            android:minHeight="36dp"
-            android:paddingHorizontal="8dp"
-            android:text="@string/changelog_show_more"
-            android:textAllCaps="false"
-            android:visibility="gone"
-            app:icon="@drawable/baseline_expand_more_24"
-            app:iconGravity="end" />
-
         <TextView
             android:id="@+id/assets_title"
             android:layout_width="wrap_content"
@@ -127,19 +113,6 @@
             android:visibility="gone"
             app:chipSpacingHorizontal="6dp"
             app:chipSpacingVertical="2dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_release_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:minHeight="36dp"
-            android:paddingHorizontal="8dp"
-            android:text="@string/changelog_open_release"
-            android:textAllCaps="false"
-            app:icon="@drawable/ic_code"
-            app:iconGravity="textStart" />
 
     </LinearLayout>
 
