@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.kirinyt.app.R
-import com.kirinyt.app.database.models.GithubRelease
+import com.kirinyt.app.ui.more.settings.updating.ChangelogRelease
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import io.noties.markwon.AbstractMarkwonPlugin
@@ -26,7 +26,7 @@ import java.util.Locale
 
 class ChangelogAdapter(
     private val activity: Activity
-) : ListAdapter<GithubRelease, ChangelogAdapter.ViewHolder>(DIFF_CALLBACK) {
+) : ListAdapter<ChangelogRelease, ChangelogAdapter.ViewHolder>(DIFF_CALLBACK) {
 
     private var latestReleaseTag: String? = null
 
@@ -132,10 +132,10 @@ class ChangelogAdapter(
     }
 
     companion object {
-        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<GithubRelease>() {
+        private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ChangelogRelease>() {
             override fun areItemsTheSame(
-                oldItem: GithubRelease,
-                newItem: GithubRelease
+                oldItem: ChangelogRelease,
+                newItem: ChangelogRelease
             ): Boolean = oldItem.html_url == newItem.html_url
 
             override fun areContentsTheSame(
