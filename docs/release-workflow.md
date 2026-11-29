@@ -16,28 +16,30 @@ The workflow is manual-only. A normal push to `main` does not build or publish A
 
 The latest published **Stable** release is the only version baseline. Beta/pre-release tags never advance the next Stable version.
 
-The workflow finds the highest published Stable tag and increments its patch number.
+The workflow reads the highest published Stable tag and the configured minimum version in `app/build.gradle`. It selects whichever version train is higher: the next patch after the latest Stable, or the configured minimum. Beta/pre-release tags never advance the next Stable version.
 
 Example:
 
-- Latest Stable: `v1.9.3`
-- Next Stable release train: `1.9.4`
-- First beta: `1.9.4-beta`
-- Later beta builds: `1.9.4.1-beta`, `1.9.4.2-beta`, and so on
-- Stable release: `1.9.4`
+- Latest published Stable: `v1.9.3`
+- Configured minimum release train in `app/build.gradle`: `1.9.6`
+- Next Stable release train: `1.9.6`
+- First beta: `1.9.6-beta`
+- Later beta builds: `1.9.6.1-beta`, `1.9.6.2-beta`, and so on
+- Stable release: `1.9.6`
+- After Stable `1.9.6` is published, the next Stable train becomes `1.9.7`
 
-This means a higher beta such as `1.9.5.9-beta` cannot make the next Stable version jump beyond `1.9.4`.
+This explicit floor skips the unissued `1.9.4` and `1.9.5` trains as requested. A higher historical beta such as `1.9.5.9-beta` cannot move the Stable version; it is ignored when resolving the new `1.9.6` train.
 
 ### Version code ordering
 
 For each release train, beta builds use version-code suffixes `0` through `98`. Stable reserves suffix `99`.
 
-For example, with the current `1.9.4` release train:
+For the configured `1.9.6` release train:
 
-- `1.9.4-beta`: base versionCode `1090400`
-- `1.9.4.1-beta`: base versionCode `1090401`
-- `1.9.4.2-beta`: base versionCode `1090402`
-- `1.9.4` Stable: base versionCode `1090499`
+- `1.9.6-beta`: base versionCode `1090600`
+- `1.9.6.1-beta`: base versionCode `1090601`
+- `1.9.6.2-beta`: base versionCode `1090602`
+- `1.9.6` Stable: base versionCode `1090699`
 
 This allows the Stable APK to install over any beta build of the same release train without Android treating it as a downgrade. ABI-specific version codes continue to use the existing per-ABI offset.
 
@@ -47,7 +49,7 @@ The workflow stages the selected version and `isBeta` only inside the CI runner.
 
 The workflow refuses to publish if the computed GitHub Release tag or Git tag already exists. It never moves an old tag or replaces historical APK assets.
 
-Beta builds are numbered from the existing beta tags for the next Stable release train. The first existing `v1.9.4-beta` therefore leads to `v1.9.4.1-beta` for the next beta publication, while the next Stable remains `v1.9.4`.
+Beta builds are numbered only from existing beta tags for the selected Stable release train. Historical beta tags such as `v1.9.5.9-beta` do not affect the `1.9.6` train. The first `1.9.6` beta is therefore `v1.9.6-beta`; later beta publications become `v1.9.6.1-beta`, `v1.9.6.2-beta`, and so on.
 
 ## Checks and release assets
 
