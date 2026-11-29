@@ -92,7 +92,6 @@ class ChangeLogFragment : Fragment() {
             loadingState.isVisible = false
             result.onSuccess { releases ->
                 allReleases = releases
-                listAdapter.setLatestReleaseTag(releases.firstOrNull()?.tag_name)
                 showFilteredReleases(filterGroup.checkedButtonId)
             }.onFailure {
                 allReleases = emptyList()
@@ -109,6 +108,7 @@ class ChangeLogFragment : Fragment() {
             else -> allReleases
         }
 
+        listAdapter.setLatestReleaseTag(filtered.firstOrNull()?.tag_name)
         listAdapter.submitList(filtered)
         releaseCount.text = getString(R.string.changelog_release_count, filtered.size)
         releaseCount.isVisible = allReleases.isNotEmpty()
