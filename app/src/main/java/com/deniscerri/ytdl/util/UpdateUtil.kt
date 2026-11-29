@@ -18,6 +18,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import okhttp3.Request
 import java.io.File
+import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.coroutines.cancellation.CancellationException
@@ -94,11 +95,31 @@ class UpdateUtil(var context: Context) {
      * Changelog UI should use [fetchGithubReleases] so it can distinguish an
      * empty release list from a failed network/API request.
      */
+    // Keep this method unchanged for the existing app-update popup.
     fun getGithubReleases(): List<GithubRelease> {
-        return requestGithubReleases().getOrElse {
-            Log.e(tag, "Unable to load GitHub releases", it)
-            emptyList()
+        val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
+        if (repository.isBlank()) {
+            Log.w(tag, "KirinYT update repository is not configured")
+            return emptyList()
         }
+        val url = "https://api.github.com/repos/$repository/releases"
+        val conn: HttpURLConnection
+        var json = listOf<GithubRelease>()
+        try {
+            val req = URL(url)
+            conn = req.openConnection() as HttpURLConnection
+            conn.requestMethod = "GET"
+            conn.connectTimeout = 10000
+            conn.readTimeout = 5000
+            if (conn.responseCode < 300) {
+                val myType = object : TypeToken<List<GithubRelease>>() {}.type
+                json = Gson().fromJson(InputStreamReader(conn.inputStream), myType)
+            }
+            conn.disconnect()
+        } catch (e: Exception) {
+            Log.e(tag, e.toString())
+        }
+        return json
     }
 
     /**
@@ -107,10 +128,10 @@ class UpdateUtil(var context: Context) {
      */
     suspend fun fetchGithubReleases(): Result<List<GithubRelease>> =
         withContext(Dispatchers.IO) {
-            requestGithubReleases()
+            requestChangelogReleases()
         }
 
-    private fun requestGithubReleases(): Result<List<GithubRelease>> {
+    private fun requestChangelogReleases(): Result<List<GithubRelease>> {
         val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
         if (repository.isBlank()) {
             return Result.failure(IllegalStateException("KirinYT update repository is not configured"))
