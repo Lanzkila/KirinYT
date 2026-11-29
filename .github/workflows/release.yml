@@ -129,19 +129,18 @@ jobs:
 
           echo "KirinYT release channel: $CHANNEL"
 
-      - name: Resolve next KirinYT version
+      - name: Resolve next KirinYT version from latest Stable
         id: version
         shell: python
         env:
-          GH_TOKEN: ${{ github.token }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-          RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+          RELEASE_CHANNEL: \${{ steps.channel.outputs.channel }}
         run: |
           import json
           import os
           import re
           import subprocess
-          from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
           raw = subprocess.check_output(
@@ -150,96 +149,56 @@ jobs:
           )
           releases = json.loads(raw)
 
-          version_re = re.compile(
-              r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(-beta)?$",
-              re.IGNORECASE,
-          )
+          stable_pattern = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
+          stable_versions = []
 
-          channel = os.environ["RELEASE_CHANNEL"]
-          published = []
           for release in releases:
-              if release.get("draft"):
+              if release.get("draft") or release.get("prerelease"):
                   continue
 
-              match = version_re.fullmatch(release.get("tag_name", ""))
+              tag = release.get("tag_name", "")
+              match = stable_pattern.fullmatch(tag)
               if not match:
                   continue
 
               major, minor, patch = map(int, match.groups()[:3])
               build = int(match.group(4) or 0)
-              tag_has_beta = bool(match.group(5))
-              is_prerelease = bool(release.get("prerelease")) or tag_has_beta
+              stable_versions.append((major, minor, patch, build))
 
-              if channel == "prerelease" and not is_prerelease:
-                  continue
-              if channel == "stable" and is_prerelease:
-                  continue
+          if not stable_versions:
+              raise SystemExit("No published Stable KirinYT version was found; refusing to guess the next version.")
 
-              published.append((major, minor, patch, build))
+          # The Stable channel is the only version baseline. Beta tags, including
+          # newer beta builds, must never make the next Stable release jump ahead.
+          latest_stable = max(stable_versions)
+          major, minor, stable_patch, _stable_build = latest_stable
+          patch = stable_patch + 1
+          build = 0
 
-          gradle = Path("app/build.gradle").read_text(encoding="utf-8")
-
-          def read_number(name):
-              match = re.search(
-                  rf"(?m)^def {name} = (\d+)\s*(?://.*)?$",
-                  gradle,
-              )
-              if not match:
-                  raise SystemExit(f"Could not resolve {name} from app/build.gradle")
-              return int(match.group(1))
-
-          source_version = (
-              read_number("versionMajor"),
-              read_number("versionMinor"),
-              read_number("versionPatch"),
-              read_number("versionBuild"),
-          )
-
-          if published:
-              latest_channel_version = max(published)
-              if source_version > latest_channel_version:
-                  major, minor, patch, build = source_version
-              else:
-                  major, minor, patch, build = latest_channel_version
-                  build += 1
-          else:
-              major, minor, patch, build = source_version
-
-          version_parts = [major, minor, patch]
-          if build > 0:
-              version_parts.append(build)
-
-          base_version = ".".join(str(part) for part in version_parts)
-          is_beta = channel == "prerelease"
+          base_version = f"{major}.{minor}.{patch}"
+          is_beta = os.environ["RELEASE_CHANNEL"] == "prerelease"
           version_name = f"{base_version}-beta" if is_beta else base_version
           tag = f"v{version_name}"
-          release_title = (
-              f"KirinYT {base_version} Beta"
-              if is_beta
-              else f"KirinYT {base_version}"
-          )
-          release_notes_path = (
-              f"release-notes/{tag}.md"
-          )
-          version_code = (
-              major * 1_000_000
-              + minor * 10_000
-              + patch * 100
-              + build
-          )
+          title = f"KirinYT {base_version} Beta" if is_beta else f"KirinYT {base_version}"
+          notes_path = f"release-notes/{tag}.md"
+          version_code = major * 1_000_000 + minor * 10_000 + patch * 100 + build
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"latest_stable={latest_stable[0]}.{latest_stable[1]}.{latest_stable[2]}")
+              out.write(f".{latest_stable[3]}" if latest_stable[3] else "")
+              out.write("\n")
               out.write(f"base_version={base_version}\n")
               out.write(f"version_name={version_name}\n")
               out.write(f"version_code={version_code}\n")
               out.write(f"tag={tag}\n")
-              out.write(f"title={release_title}\n")
-              out.write(f"release_notes_path={release_notes_path}\n")
+              out.write(f"title={title}\n")
+              out.write(f"release_notes_path={notes_path}\n")
 
-          print(f"Next KirinYT {channel}: {tag}")
-          print(f"Android versionName: {version_name}")
-          print(f"Android base versionCode: {version_code}")
-          print(f"Release notes: {release_notes_path}")
+          print(f"Latest Stable: {latest_stable}")
+          print(f"Next release train: {base_version}")
+          print(f"Selected channel: {os.environ['RELEASE_CHANNEL']}")
+          print(f"Build versionName: {version_name}")
+          print(f"Base versionCode: {version_code}")
 
       - name: Stage selected version and release channel
         shell: python
@@ -303,6 +262,25 @@ jobs:
               f"({'Beta' if is_beta == 'true' else 'Stable'}) "
               f"with base versionCode {version_code}"
           )
+
+      - name: Prevent overwriting an existing release tag
+        if: \${{ inputs.publish_release }}
+        shell: bash
+        env:
+          GH_TOKEN: \${{ github.token }}
+          RELEASE_TAG: \${{ steps.version.outputs.tag }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Release $RELEASE_TAG already exists. Disable Publish Release to build test APK artifacts without replacing historical release assets."
+            exit 1
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "::error::Git tag $RELEASE_TAG already exists. Refusing to move or overwrite it."
+            exit 1
+          fi
 
       - name: Validate curated release notes
         if: ${{ inputs.publish_release }}
