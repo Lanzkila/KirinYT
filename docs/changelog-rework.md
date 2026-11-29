@@ -2,7 +2,7 @@
 
 **Project:** KirinYT  
 **Area:** Settings → Updating → Changelog  
-**Status:** Changelog-only visual rework implemented; updater popup preserved; build/device verification pending  
+**Status:** Changelog-only rework implemented; updater popup preserved; version 1.9.5.10 prepared; build/device verification pending  
 **Audit date:** 29 November 2026
 
 ## Current implementation audit
@@ -12,7 +12,7 @@ The Changelog screen obtains published releases from the GitHub Releases API usi
 
 The relevant flow is:
 
-`ChangeLogFragment → ChangelogRepository → GithubRelease → ChangelogAdapter`
+`ChangeLogFragment → ChangelogRepository → ChangelogRelease → ChangelogAdapter`
 
 Main files:
 
@@ -46,7 +46,7 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Expose request success and failure separately to the screen.
 - Keep the updater's `UpdateUtil.kt` outside this feature. Changelog uses `ChangelogRepository.kt` so its release request cannot alter the update popup or version-selection flow.
 - Carry the GitHub prerelease flag in the release model.
-- Keep release ordering from GitHub so the newest published release is first.
+- Sort releases by publication date so the newest published release is first.
 
 ### 2. Changelog screen
 
@@ -112,6 +112,8 @@ The first implementation included extra filters and actions that were not wanted
 - The `KirinYT Changelog Tracker` successfully generated the changelog content, but two later automatic pushes were rejected because concurrent commits moved `main` forward (non-fast-forward). The latest failed run was queued for a retry after the code changes stopped.
 - Source and resource references were reviewed against the current repository tree. The Changelog layouts and adapter were checked to confirm that no extra filter, retry, expand/collapse, or separate GitHub action buttons remain. `UpdateSettingsModule.kt`, `UpdateSettingsFragment.kt`, `UpdateUtil.kt`, and the shared `GithubRelease.kt` model are restored to their original versions. Changelog reads history only through `ChangelogRepository.kt` and its independent `ChangelogRelease.kt` model.
 - Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
+- Added `release-notes/v1.9.5.10-beta.md` before changing the app version, recording the Changelog work and clearly marking validation as pending.
+- Bumped `app/build.gradle` from build component 9 to 10. The resulting app version is `1.9.5.10`; its base Android `versionCode` is `1090510` (previously `1090509`). The beta workflow appends `-beta` when it builds a pre-release.
 
 ### Remaining checks
 
@@ -119,4 +121,4 @@ The first implementation included extra filters and actions that were not wanted
 - [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
 - [ ] Verify release ordering, Markdown links, and existing APK asset links on device.
 
-No app version or release tag was changed. A new APK has not been produced.
+Version 1.9.5.10 is prepared. No stable/beta release tag has been published and no APK has been produced.
