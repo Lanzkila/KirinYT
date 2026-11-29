@@ -5,6 +5,13 @@
 
 _Generated: 29 Nov 2026 • 23:31 MYT_
 
+## 29 Nov 2026 • 23:31 MYT — `f315813`
+
+**Changelog: render expandable release cards and concise asset links**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/f3158135bb0d2d2065e0752d3044f956ba8bb09b)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
+
 ## 29 Nov 2026 • 23:31 MYT — `e4a3f64`
 
 **Changelog: add loading, error, empty and release filters**  
@@ -123,15 +130,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 - ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/extractors/ytdlp/YTDLPUtil.kt`
 - ✏️ Updated: `app/src/test/java/com/deniscerri/ytdl/util/BilibiliFormatPolicyTest.kt`
 
-## 24 Oct 2026 • 23:41 MYT — `45f4970`
-
-**fix(bilibili): recover missing initial state and prepare 1.9.5.6 beta**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/45f497007a8fc4e01b6161284a33280a0f3a05ca)
-
-- ✏️ Updated: `app/build.gradle`
-- ✏️ Updated: `app/src/main/assets/yt-dlp-plugins/kirinyt/yt_dlp_plugins/extractor/kirin_bilibili.py`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
