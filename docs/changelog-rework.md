@@ -88,6 +88,32 @@ The repository currently exposes both stable and beta releases through GitHub Re
 - Do not change app self-update checks, skipped-version preferences, APK selection, or install method.
 - Do not replace GitHub Releases with `CHANGELOG.md` or Fastlane metadata.
 
+
 ## Implementation record
 
-The plan is recorded before implementation. Completed code changes and verification results will be appended here as the rework progresses.
+### Implemented
+
+- [x] Recorded this audit and rework plan before touching the Changelog implementation.
+- [x] Added the GitHub `prerelease` and `draft` fields to the release model.
+- [x] Added a changelog-specific suspend API that returns network/API failures separately from an empty result.
+- [x] Increased the GitHub Releases request page size to 100 and sorts returned releases by publish date.
+- [x] Preserved the updater's existing synchronous `getGithubReleases()` contract.
+- [x] Rebuilt the Changelog page with All / Stable / Beta filters.
+- [x] Added loading, empty, error, and retry states.
+- [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, expandable Markdown, and GitHub release link.
+- [x] Replaced long raw APK filenames with short architecture labels and retained the original asset URLs.
+- [x] Reused one Markwon renderer per adapter and corrected DiffUtil content comparison.
+
+### Verification
+
+- The repository's `KirinYT Changelog Tracker` workflow completed successfully after the app-file changes and updated the root `CHANGELOG.md`.
+- Source and resource references were reviewed against the current repository tree.
+- Android unit tests and APK builds have **not** been run in this task. The available stable/beta build workflows publish releases, so they were not triggered as a substitute for a non-publishing CI test.
+
+### Remaining checks
+
+- [ ] Run `./gradlew testGithubDebugUnitTest --warning-mode all` in a non-publishing build environment.
+- [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
+- [ ] Verify release filters, Markdown links, asset links, expand/collapse behavior, and retry after a real network failure.
+
+No app version or release tag was changed. A new APK has not been produced.
