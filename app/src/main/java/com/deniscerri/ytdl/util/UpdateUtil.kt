@@ -95,7 +95,6 @@ class UpdateUtil(var context: Context) {
      * Changelog UI should use [fetchGithubReleases] so it can distinguish an
      * empty release list from a failed network/API request.
      */
-    // Keep this method unchanged for the existing app-update popup.
     fun getGithubReleases(): List<GithubRelease> {
         val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
         if (repository.isBlank()) {
@@ -120,64 +119,6 @@ class UpdateUtil(var context: Context) {
             Log.e(tag, e.toString())
         }
         return json
-    }
-
-    /**
-     * Changelog-specific result API. Network access is always performed off the
-     * main thread and failures are returned to the caller for an error state.
-     */
-    suspend fun fetchGithubReleases(): Result<List<GithubRelease>> =
-        withContext(Dispatchers.IO) {
-            requestChangelogReleases()
-        }
-
-    private fun requestChangelogReleases(): Result<List<GithubRelease>> {
-        val repository = BuildConfig.KIRINYT_UPDATE_REPOSITORY.trim()
-        if (repository.isBlank()) {
-            return Result.failure(IllegalStateException("KirinYT update repository is not configured"))
-        }
-
-        var conn: HttpURLConnection? = null
-        return try {
-            val req = URL("https://api.github.com/repos/$repository/releases?per_page=100")
-            conn = req.openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.setRequestProperty("Accept", "application/vnd.github+json")
-            conn.connectTimeout = 10000
-            conn.readTimeout = 10000
-
-            val responseCode = conn.responseCode
-            if (responseCode !in 200..299) {
-                val details = conn.errorStream?.bufferedReader()?.use { it.readText() }
-                    ?.replace(Regex("\\s+"), " ")
-                    ?.take(240)
-                val message = buildString {
-                    append("GitHub Releases request failed (HTTP ")
-                    append(responseCode)
-                    append(")")
-                    if (!details.isNullOrBlank()) {
-                        append(": ")
-                        append(details)
-                    }
-                }
-                Result.failure(java.io.IOException(message))
-            } else {
-                val myType = object : TypeToken<List<GithubRelease>>() {}.type
-                val releases = conn.inputStream.bufferedReader().use { reader ->
-                    Gson().fromJson<List<GithubRelease>>(reader, myType) ?: emptyList()
-                }
-                Result.success(
-                    releases
-                        .filterNot { it.draft }
-                        .sortedByDescending { it.published_at.time }
-                )
-            }
-        } catch (e: Exception) {
-            Log.e(tag, "Unable to load GitHub releases", e)
-            Result.failure(e)
-        } finally {
-            conn?.disconnect()
-        }
     }
 
     data class YTDLPUpdateResponse (
