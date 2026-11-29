@@ -5,6 +5,13 @@
 
 _Generated: 29 Nov 2026 • 23:46 MYT_
 
+## 29 Nov 2026 • 23:46 MYT — `6caed6b`
+
+**Keep updater utility free of Changelog references**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/6caed6b7cc9619a183c8f2ded0ebe63e28b977c5)
+
+- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/util/UpdateUtil.kt`
+
 ## 29 Nov 2026 • 23:46 MYT — `13243e9`
 
 **Remove obsolete updater dependency from Changelog screen**  
@@ -103,14 +110,11 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/
 
 - ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
 
-## 29 Nov 2026 • 23:31 MYT — `e4a3f64`
-
-**Changelog: add loading, error, empty and release filters**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/KirinYT/commit/e4a3f642c076c077f30d996f32c5fed44b5c62b8)
-
-- ✏️ Updated: `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
-
 <!-- KIRINYT-TRACKER-CHANGELOG:END -->
+
+---
+
+# 📚 Previous KirinYT Release Notes
 
 ---
 
