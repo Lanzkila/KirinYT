@@ -273,7 +273,10 @@ class KirinPlayerActivity : AppCompatActivity() {
             ?: getString(R.string.player_nothing_playing)
         nowPlaying.text = title
         queueSummary.text = getString(R.string.player_queue_count, player.mediaItemCount)
-        queueAdapter.submitItems(player.mediaItems, player.currentMediaItemIndex)
+        queueAdapter.submitItems(
+            List(player.mediaItemCount) { index -> player.getMediaItemAt(index) },
+            player.currentMediaItemIndex
+        )
         shuffleButton.text = getString(
             if (player.shuffleModeEnabled) R.string.player_shuffle_on else R.string.player_shuffle
         )
