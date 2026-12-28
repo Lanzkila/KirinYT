@@ -132,12 +132,18 @@ object RuntimeManager {
                     )
 
                     val ldPaths = mutableListOf<String>()
-                    locations.forEach {
-                        val usrLib = File(it.ldDir, "usr/lib")
+                    locations.forEach { location ->
+                        // Helper APK executables are launched from their own nativeLibraryDir.
+                        // Their DT_NEEDED libraries must also be visible to the dynamic linker.
+                        if (location.binDir.exists()) {
+                            ldPaths.add(location.binDir.absolutePath)
+                        }
+
+                        val usrLib = File(location.ldDir, "usr/lib")
                         if (usrLib.exists()) {
                             ldPaths.add(usrLib.absolutePath)
-                        } else if (it.ldDir.exists()) {
-                            ldPaths.add(it.ldDir.absolutePath)
+                        } else if (location.ldDir.exists()) {
+                            ldPaths.add(location.ldDir.absolutePath)
                         }
                     }
                     ldPaths.add(appContext.applicationInfo.nativeLibraryDir)
