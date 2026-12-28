@@ -47,7 +47,7 @@ object PlatformBadgeResolver {
     fun resolve(url: String?): PlatformBadge? {
         val host = extractHost(url) ?: return null
         return platforms.firstOrNull { platform ->
-            platform.domains.any(host::isDomainOrSubdomain)
+            platform.domains.any { domain -> host.isDomainOrSubdomain(domain) }
         }?.badge
     }
 
