@@ -12,6 +12,15 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.media3.common.C
@@ -33,6 +42,7 @@ import com.kirinyt.app.services.KirinPlayerService
 
 class KirinPlayerActivity : AppCompatActivity() {
     private lateinit var playerView: PlayerView
+    private lateinit var playerChromeView: ComposeView
     private lateinit var nowPlaying: TextView
     private lateinit var queueSummary: TextView
     private lateinit var queueList: RecyclerView
@@ -46,6 +56,11 @@ class KirinPlayerActivity : AppCompatActivity() {
     private var controller: MediaController? = null
     private var pendingItems: List<MediaItem>? = null
     private lateinit var queueAdapter: PlayerQueueAdapter
+    private var appliedOrientation: Int = Configuration.ORIENTATION_UNDEFINED
+
+    private var composeController by mutableStateOf<MediaController?>(null)
+    private var selectedPlayerStyle by mutableStateOf(PlayerStyle.STORYBOARD)
+    private var showPlayerStylePicker by mutableStateOf(false)
 
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -87,9 +102,11 @@ class KirinPlayerActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appliedOrientation = resources.configuration.orientation
         setContentView(R.layout.activity_kirin_player)
 
         playerView = findViewById(R.id.player_view)
+        playerChromeView = findViewById(R.id.player_chrome)
         nowPlaying = findViewById(R.id.player_now_playing)
         queueSummary = findViewById(R.id.player_queue_summary)
         queueList = findViewById(R.id.player_queue_list)
@@ -98,6 +115,34 @@ class KirinPlayerActivity : AppCompatActivity() {
         repeatButton = findViewById(R.id.player_repeat)
         speedButton = findViewById(R.id.player_speed)
         pictureInPictureButton = findViewById(R.id.player_pip)
+
+        selectedPlayerStyle = PlayerStyleStore.load(this)
+        playerView.useController = false
+        playerChromeView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        playerChromeView.setContent {
+            MaterialTheme {
+                Box(Modifier.fillMaxSize()) {
+                    KirinPlayerChrome(
+                        player = composeController,
+                        style = selectedPlayerStyle,
+                        onOpenStylePicker = { showPlayerStylePicker = true },
+                    )
+                    if (showPlayerStylePicker) {
+                        PlayerStylePickerDialog(
+                            selectedStyle = selectedPlayerStyle,
+                            onSelect = { style ->
+                                selectedPlayerStyle = style
+                                PlayerStyleStore.save(this@KirinPlayerActivity, style)
+                                showPlayerStylePicker = false
+                            },
+                            onDismiss = { showPlayerStylePicker = false },
+                        )
+                    }
+                }
+            }
+        }
 
         findViewById<MaterialToolbar>(R.id.player_toolbar).setNavigationOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.player_add_files).setOnClickListener {
@@ -127,6 +172,15 @@ class KirinPlayerActivity : AppCompatActivity() {
         connectController()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (newConfig.orientation != appliedOrientation) {
+            appliedOrientation = newConfig.orientation
+            // Re-inflate so Android can select layout-land; the MediaSession keeps playback alive.
+            recreate()
+        }
+    }
+
     private fun connectController() {
         val token = SessionToken(this, ComponentName(this, KirinPlayerService::class.java))
         val future = MediaController.Builder(this, token).buildAsync()
@@ -136,6 +190,7 @@ class KirinPlayerActivity : AppCompatActivity() {
             runCatching { future.get() }
                 .onSuccess { mediaController ->
                     controller = mediaController
+                    composeController = mediaController
                     playerView.player = mediaController
                     mediaController.addListener(playerListener)
                     pendingItems?.let {
@@ -332,12 +387,14 @@ class KirinPlayerActivity : AppCompatActivity() {
         controls.isVisible = !isInPictureInPictureMode
         queueSummary.isVisible = !isInPictureInPictureMode
         queueList.isVisible = !isInPictureInPictureMode
-        playerView.useController = !isInPictureInPictureMode
+        playerChromeView.isVisible = !isInPictureInPictureMode
+        playerView.useController = false
     }
 
     override fun onDestroy() {
         controller?.removeListener(playerListener)
         playerView.player = null
+        composeController = null
         controller = null
         controllerFuture?.let { MediaController.releaseFuture(it) }
         controllerFuture = null
