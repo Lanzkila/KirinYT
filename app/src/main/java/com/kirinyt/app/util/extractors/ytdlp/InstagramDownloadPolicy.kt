@@ -4,7 +4,7 @@ import java.net.URI
 import java.util.Locale
 
 /**
- * Download rules for Instagram media, including Reels and accessible Live replays.
+ * Download rules for Instagram media, including Reels, video posts and archived Live replay permalinks.
  *
  * Instagram media URLs are short-lived CDN URLs. Use yt-dlp's native HTTP downloader
  * instead of aria2c and refresh the extractor metadata when the download starts.
