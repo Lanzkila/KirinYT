@@ -1,0 +1,132 @@
+package com.kirinyt.app
+
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.kirinyt.app.core.RuntimeManager
+import com.kirinyt.app.core.models.YTDLRequest
+import org.json.JSONObject
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Network diagnostics for the yt-dlp runtime shipped with KirinYT.
+ *
+ * Individual website failures are logged rather than failing the whole CI job because
+ * public endpoints can require cookies, be geo-restricted, or block hosted runner IPs.
+ */
+@RunWith(AndroidJUnit4::class)
+class YTDLPPlatformSmokeTest {
+
+    @Test
+    fun bundledRuntimeHasTheExpectedPlatformExtractors() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        RuntimeManager.assertInit()
+
+        val versionRequest = YTDLRequest(emptyList())
+            .addOption("--version")
+        val version = RuntimeManager.execute(versionRequest, usingCacheDir = false).out.trim()
+
+        val listRequest = YTDLRequest(emptyList())
+            .addOption("--list-extractors")
+            .addOption("--no-warnings")
+        val output = RuntimeManager.execute(listRequest, usingCacheDir = false).out
+        val extractors = output.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+
+        val expectedPlatforms = listOf(
+            "Youtube",
+            "Instagram",
+            "BiliBili",
+            "TikTok",
+            "Twitter",
+            "Facebook",
+            "Twitch",
+            "Vimeo",
+            "Soundcloud",
+            "Reddit"
+        )
+        val missing = expectedPlatforms.filterNot { expected ->
+            extractors.any { it.contains(expected, ignoreCase = true) }
+        }
+
+        Log.i(TAG, "YT-DLP_VERSION=$version")
+        Log.i(TAG, "EXTRACTOR_COUNT=${extractors.size}")
+        Log.i(TAG, "EXPECTED_PLATFORMS=${expectedPlatforms.joinToString(",")}")
+        Log.i(TAG, "MISSING_EXTRACTORS=${missing.joinToString(",")}")
+
+        assertTrue("yt-dlp returned an unexpectedly small extractor list: ${extractors.size}", extractors.size > 500)
+        assertTrue("Missing expected platform extractors: ${missing.joinToString(", ")}", missing.isEmpty())
+        assertTrue("Runtime context is not KirinYT", context.packageName == "com.kirinyt.app")
+    }
+
+    @Test
+    fun probesPublicMediaPagesAcrossMajorPlatforms() {
+        RuntimeManager.assertInit()
+
+        val samples = listOf(
+            Sample("YouTube", "https://www.youtube.com/watch?v=BaW_jenozKc"),
+            Sample("Bilibili", "https://www.bilibili.com/video/BV13x41117TL"),
+            Sample("Instagram", "https://www.instagram.com/reel/Chunk8-jurw/"),
+            Sample("TikTok", "https://www.tiktok.com/@leenabhushan/video/6748451240264420610"),
+            Sample("X", "https://twitter.com/starwars/status/665052190608723968"),
+            Sample("Facebook", "https://www.facebook.com/WatchESLOne/videos/359649331226507/"),
+            Sample("Twitch", "https://www.twitch.tv/videos/635475444"),
+            Sample("Vimeo", "https://vimeo.com/160743502/abd0e13fb4"),
+            Sample("SoundCloud", "https://soundcloud.com/jaimemf/youtube-dl-test-video-a-y-baw/s-8Pjrp"),
+            Sample("Reddit", "https://www.reddit.com/r/videos/comments/6rrwyj/that_small_heart_attack/")
+        )
+
+        var passed = 0
+        val summary = mutableListOf<String>()
+
+        samples.forEach { sample ->
+            val request = YTDLRequest(sample.url)
+                .addOption("--dump-single-json")
+                .addOption("--skip-download")
+                .addOption("--no-playlist")
+                .addOption("--no-warnings")
+                .addOption("--quiet")
+                .addOption("--socket-timeout", 15)
+                .addOption("--retries", 0)
+                .addOption("--extractor-retries", 0)
+
+            try {
+                val result = RuntimeManager.execute(request, usingCacheDir = false)
+                val jsonLine = result.out.lineSequence()
+                    .map { it.trim() }
+                    .lastOrNull { it.startsWith("{") && it.endsWith("}") }
+                    ?: throw IllegalStateException("yt-dlp did not return a JSON media result")
+
+                val info = JSONObject(jsonLine)
+                val extractor = info.optString("extractor_key", info.optString("extractor", "unknown"))
+                val mediaId = info.optString("id", "unknown")
+                passed += 1
+                summary += "${sample.name}=PASS($extractor/$mediaId)"
+                Log.i(TAG, "PROBE_PASS platform=${sample.name} extractor=$extractor id=$mediaId")
+            } catch (error: Exception) {
+                val reason = (error.message ?: error.javaClass.simpleName)
+                    .replace('\n', ' ')
+                    .take(500)
+                summary += "${sample.name}=FAIL($reason)"
+                Log.w(TAG, "PROBE_FAIL platform=${sample.name} reason=$reason")
+            }
+        }
+
+        Log.i(TAG, "PROBE_SUMMARY passed=$passed total=${samples.size}")
+        summary.forEach { Log.i(TAG, it) }
+
+        // This is a diagnostic probe, not a certification of every website.
+        // Keep CI green when external sites block the hosted runner or require login.
+        assertTrue("No platform sample could be extracted; inspect KirinYTPlatformSmoke logs", passed > 0)
+    }
+
+    private data class Sample(
+        val name: String,
+        val url: String
+    )
+
+    companion object {
+        private const val TAG = "KirinYTPlatformSmoke"
+    }
+}
