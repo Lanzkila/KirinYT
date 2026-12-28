@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -450,40 +452,39 @@ internal fun KirinPlayerChrome(
                         Surface(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 12.dp),
-                            shape = RoundedCornerShape(40.dp),
+                                .padding(bottom = 8.dp),
+                            shape = RoundedCornerShape(28.dp),
                             color = Color(0x995B6670),
                         ) {
-                            TransportControls(
-                                player,
-                                isPlaying,
-                                positionMs,
-                                durationMs,
-                                accent,
-                                buttonSize,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                            )
-                        }
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 4.dp),
-                        ) {
-                            PlayerTimeline(
-                                positionMs = currentPosition,
-                                durationMs = durationMs,
-                                scrubValue = scrubValue,
-                                isScrubbing = isScrubbing,
-                                accent = accent,
-                                compact = compact,
-                                onScrubStart = { isScrubbing = true },
-                                onScrub = { scrubValue = it },
-                                onScrubFinished = {
-                                    if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                    isScrubbing = false
-                                },
-                            )
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                PlayerTimeline(
+                                    positionMs = currentPosition,
+                                    durationMs = durationMs,
+                                    scrubValue = scrubValue,
+                                    isScrubbing = isScrubbing,
+                                    accent = accent,
+                                    compact = compact,
+                                    onScrubStart = { isScrubbing = true },
+                                    onScrub = { scrubValue = it },
+                                    onScrubFinished = {
+                                        if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
+                                        isScrubbing = false
+                                    },
+                                )
+                                TransportControls(
+                                    player,
+                                    isPlaying,
+                                    positionMs,
+                                    durationMs,
+                                    accent,
+                                    buttonSize,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                                )
+                            }
                         }
                     }
                 }
@@ -670,7 +671,7 @@ private fun PlayerActionButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size),
+        modifier = Modifier.size(size).semantics { contentDescription = description },
         shape = CircleShape,
         color = background,
         contentColor = foreground,
