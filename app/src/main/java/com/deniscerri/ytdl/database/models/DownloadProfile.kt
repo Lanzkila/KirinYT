@@ -84,7 +84,6 @@ data class DownloadProfile(
             waitForVideoMinutes = videoPreferences.waitForVideoMinutes
             compatibilityMode = videoPreferences.compatibilityMode
             embedThumbnail = videoPreferences.embedThumbnail
-            cropValues = ""
         }
     }
 }
