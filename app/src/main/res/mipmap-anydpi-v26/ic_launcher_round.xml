@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@drawable/ic_launcher_background"/>
-    <foreground android:drawable="@drawable/ic_launcher_kirin_foreground"/>
-    <monochrome android:drawable="@drawable/ic_launcher_kirin_foreground"/>
+    <!-- The Gemini artwork is a complete icon composition, so keep it on the
+         adaptive background layer to avoid launcher safe-zone cropping. -->
+    <background android:drawable="@drawable/kirinyt_gemini_launcher" />
+    <foreground android:drawable="@drawable/kirinyt_gemini_empty_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_kirin_foreground" />
 </adaptive-icon>
