@@ -23,3 +23,10 @@
 - [WIP] Keep activity-alias names, ThemeUtil.availableIcons order and stored preference key unchanged
 - [WIP] Refresh adaptive icon backgrounds and Android 7+ fallback resources
 - [WIP] Improve the Settings icon grid preview with matching rounded-square framing
+
+[WIP] In-app Changelog redesign and updater audit
+- [WIP] Refresh the release-history header, release cards and status badges
+- [WIP] Keep full Markdown notes and existing GitHub asset downloads
+- [WIP] Harden release-date fallback, API errors and external link handling
+- [WIP] Verify original app-update popup code path remains unchanged
+- [WIP] Run Android build/unit tests and perform device verification

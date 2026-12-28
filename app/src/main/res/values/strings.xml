@@ -585,14 +585,21 @@
     <plurals name="every_months"><item quantity="one">Every month</item><item quantity="other">Every %d months</item></plurals>
 
     <!-- Changelog screen -->
-<string name="changelog_latest">LATEST</string>
-    <string name="changelog_loading">Loading releases…</string>
-    <string name="changelog_load_error">Unable to load release history. Check your connection and try again.</string>
-<string name="changelog_empty">No published releases found.</string>
-<string name="changelog_downloads">Downloads</string>
-<string name="changelog_asset_checksums">Checksums</string>
+    <string name="changelog_header_title">Release history</string>
+    <string name="changelog_header_subtitle">What changed across KirinYT versions.</string>
+    <string name="changelog_release_count">%1$d published releases</string>
+    <string name="changelog_loading_count">Syncing releases…</string>
+    <string name="changelog_unavailable_count">History unavailable</string>
+    <string name="changelog_latest">LATEST</string>
+    <string name="changelog_loading">Loading published releases…</string>
+    <string name="changelog_load_error">Unable to load release history.</string>
+    <string name="changelog_empty">No published releases found.</string>
+    <string name="changelog_empty_details">Published release notes will appear here.</string>
+    <string name="changelog_downloads">Available downloads</string>
+    <string name="changelog_asset_checksums">Checksums</string>
     <string name="changelog_release_stable">STABLE</string>
-    <string name="changelog_release_beta">BETA</string>
+    <string name="changelog_release_prerelease">PRE-RELEASE</string>
+    <string name="changelog_no_notes">No release notes were provided.</string>
 
     <string name="no_browser_found">No app available to open this link.</string>
 

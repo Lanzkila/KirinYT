@@ -55,7 +55,7 @@ class ChangelogAdapter(
     fun setLatestReleaseTag(tag: String?) {
         if (latestReleaseTag != tag) {
             latestReleaseTag = tag
-            notifyItemRangeChanged(0, itemCount)
+            if (itemCount > 0) notifyItemRangeChanged(0, itemCount)
         }
     }
 
@@ -71,21 +71,24 @@ class ChangelogAdapter(
         holder.date.text = SimpleDateFormat(
             DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMyyyy"),
             Locale.getDefault()
-        ).format(release.published_at)
+        ).format(release.releaseDate)
 
         holder.latestBadge.visibility =
             if (release.tag_name == latestReleaseTag) View.VISIBLE else View.GONE
         holder.typeBadge.setText(
-            if (release.prerelease) R.string.changelog_release_beta
+            if (release.prerelease) R.string.changelog_release_prerelease
             else R.string.changelog_release_stable
         )
 
-        // Display the complete release notes without extra expand/collapse controls.
-        markwon.setMarkdown(holder.content, release.body.orEmpty())
+        markwon.setMarkdown(
+            holder.content,
+            release.body.orEmpty().ifBlank {
+                activity.getString(R.string.changelog_no_notes)
+            }
+        )
 
-        // Keep the existing downloadable asset chips from the original changelog.
         holder.assets.removeAllViews()
-        release.assets.forEach { asset ->
+        release.assets.orEmpty().forEach { asset ->
             val chip = Chip(activity).apply {
                 text = assetLabel(asset.name)
                 contentDescription = asset.name
@@ -97,7 +100,8 @@ class ChangelogAdapter(
             }
             holder.assets.addView(chip)
         }
-        val hasAssets = release.assets.isNotEmpty()
+
+        val hasAssets = !release.assets.isNullOrEmpty()
         holder.assetsTitle.visibility = if (hasAssets) View.VISIBLE else View.GONE
         holder.assets.visibility = if (hasAssets) View.VISIBLE else View.GONE
     }
@@ -109,8 +113,8 @@ class ChangelogAdapter(
                 "arm64-v8a" in name -> "ARM64 APK"
                 "armeabi-v7a" in name -> "ARMv7 APK"
                 "x86_64" in name -> "x86_64 APK"
-                "x86" in name -> "x86 APK"
                 "universal" in name -> "Universal APK"
+                "x86" in name -> "x86 APK"
                 else -> "APK"
             }
         }
@@ -121,9 +125,18 @@ class ChangelogAdapter(
     }
 
     private fun openUrl(url: String) {
+        val uri = runCatching { Uri.parse(url) }.getOrNull()
+        if (uri == null || uri.scheme !in VALID_LINK_SCHEMES || uri.host.isNullOrBlank()) {
+            Toast.makeText(activity, R.string.no_browser_found, Toast.LENGTH_SHORT).show()
+            return
+        }
+
         try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            ContextCompat.startActivity(activity, intent, null)
+            ContextCompat.startActivity(
+                activity,
+                Intent(Intent.ACTION_VIEW, uri),
+                null
+            )
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(activity, R.string.no_browser_found, Toast.LENGTH_SHORT).show()
         } catch (_: Exception) {
@@ -132,11 +145,13 @@ class ChangelogAdapter(
     }
 
     companion object {
+        private val VALID_LINK_SCHEMES = setOf("http", "https")
+
         private val DIFF_CALLBACK = object : DiffUtil.ItemCallback<ChangelogRelease>() {
             override fun areItemsTheSame(
                 oldItem: ChangelogRelease,
                 newItem: ChangelogRelease
-            ): Boolean = oldItem.html_url == newItem.html_url
+            ): Boolean = oldItem.tag_name == newItem.tag_name
 
             override fun areContentsTheSame(
                 oldItem: ChangelogRelease,

@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
@@ -18,11 +19,15 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class ChangeLogFragment : Fragment() {
+
     private lateinit var recyclerView: RecyclerView
     private lateinit var listAdapter: ChangelogAdapter
     private lateinit var loadingState: LinearLayout
     private lateinit var emptyState: LinearLayout
     private lateinit var errorState: LinearLayout
+    private lateinit var releaseCount: TextView
+    private lateinit var errorDetails: TextView
+
     private val changelogRepository = ChangelogRepository()
     private var loadJob: Job? = null
 
@@ -31,7 +36,9 @@ class ChangeLogFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        (activity as SettingsActivity).changeTopAppbarTitle(getString(R.string.changelog))
+        (activity as SettingsActivity).changeTopAppbarTitle(
+            getString(R.string.changelog)
+        )
         return inflater.inflate(R.layout.fragment_changelog, container, false)
     }
 
@@ -42,6 +49,8 @@ class ChangeLogFragment : Fragment() {
         loadingState = view.findViewById(R.id.loading_state)
         emptyState = view.findViewById(R.id.empty_state)
         errorState = view.findViewById(R.id.error_state)
+        releaseCount = view.findViewById(R.id.release_count)
+        errorDetails = view.findViewById(R.id.error_details)
 
         listAdapter = ChangelogAdapter(requireActivity())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -57,24 +66,39 @@ class ChangeLogFragment : Fragment() {
         recyclerView.isVisible = false
         emptyState.isVisible = false
         errorState.isVisible = false
+        releaseCount.text = getString(R.string.changelog_loading_count)
 
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
             val result = changelogRepository.fetchReleases()
             if (!isAdded) return@launch
 
             loadingState.isVisible = false
-            result.onSuccess { releases ->
-                if (releases.isEmpty()) {
-                    emptyState.isVisible = true
-                    return@onSuccess
-                }
+            result.fold(
+                onSuccess = { releases ->
+                    releaseCount.text = getString(
+                        R.string.changelog_release_count,
+                        releases.size
+                    )
 
-                listAdapter.setLatestReleaseTag(releases.firstOrNull()?.tag_name)
-                listAdapter.submitList(releases)
-                recyclerView.isVisible = true
-            }.onFailure {
-                errorState.isVisible = true
-            }
+                    if (releases.isEmpty()) {
+                        emptyState.isVisible = true
+                        return@fold
+                    }
+
+                    listAdapter.setLatestReleaseTag(releases.firstOrNull()?.tag_name)
+                    listAdapter.submitList(releases)
+                    recyclerView.isVisible = true
+                },
+                onFailure = { error ->
+                    releaseCount.text = getString(R.string.changelog_unavailable_count)
+                    errorDetails.text = error.localizedMessage
+                        ?.replace(Regex("\\s+"), " ")
+                        ?.take(MAX_ERROR_MESSAGE_LENGTH)
+                        .orEmpty()
+                    errorDetails.isVisible = errorDetails.text.isNotBlank()
+                    errorState.isVisible = true
+                }
+            )
         }
     }
 
@@ -82,5 +106,9 @@ class ChangeLogFragment : Fragment() {
         loadJob?.cancel()
         loadJob = null
         super.onDestroyView()
+    }
+
+    private companion object {
+        const val MAX_ERROR_MESSAGE_LENGTH = 180
     }
 }
