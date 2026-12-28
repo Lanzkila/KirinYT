@@ -46,6 +46,10 @@ jobs:
   platform-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # GitHub-hosted Linux runners do not expose a hardware CPU accelerator.
+    # Newer Android Emulator builds require this opt-in for TCG software emulation.
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
 
     steps:
       - name: Checkout
