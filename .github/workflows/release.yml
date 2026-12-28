@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - ".github/trigger/.kirin-prerelease-trigger"
+      - ".github/trigger/.kirin-stable-trigger"
   workflow_dispatch:
     inputs:
       publish_release:
@@ -93,7 +94,10 @@ jobs:
                       text=True,
                   ).splitlines()
               )
-              stable_trigger = ".github/triggers/release.trigger" in changed
+              stable_trigger = (
+                  ".github/trigger/.kirin-stable-trigger" in changed
+                  or ".github/triggers/release.trigger" in changed
+              )
               prerelease_trigger = (
                   ".github/trigger/.kirin-prerelease-trigger" in changed
                   or ".github/triggers/prerelease.trigger" in changed
@@ -409,6 +413,7 @@ jobs:
           )
           ignored_only_paths = {
               ".github/trigger/.kirin-prerelease-trigger",
+              ".github/trigger/.kirin-stable-trigger",
               ".kirin-release-trigger",
               ".kirin-stable-test-trigger",
               ".github/triggers/prerelease.trigger",
