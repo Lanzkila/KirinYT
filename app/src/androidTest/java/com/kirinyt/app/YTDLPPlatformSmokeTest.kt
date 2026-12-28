@@ -121,6 +121,78 @@ class YTDLPPlatformSmokeTest {
         assertTrue("No platform sample could be extracted; inspect KirinYTPlatformSmoke logs", passed > 0)
     }
 
+    @Test
+    fun comparesRealTransfersUsingAria2AndNativeHttp() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        RuntimeManager.assertInit()
+
+        val samples = listOf(
+            Sample("YouTube", "https://www.youtube.com/watch?v=BaW_jenozKc"),
+            Sample("Instagram", "https://www.instagram.com/reel/Chunk8-jurw/"),
+            Sample("TikTok", "https://www.tiktok.com/@leenabhushan/video/6748451240264420610")
+        )
+        val modes = listOf(
+            "aria2" to "libaria2c.so",
+            "native" to "http,https:native"
+        )
+
+        samples.forEach { sample ->
+            modes.forEach { mode ->
+                val outputDir = File(
+                    context.cacheDir,
+                    "platform-smoke/${sample.name.lowercase()}/${mode.first}"
+                )
+                outputDir.deleteRecursively()
+                outputDir.mkdirs()
+
+                val request = YTDLRequest(sample.url)
+                    .addOption("--downloader", mode.second)
+                    .addOption("-f", "worst")
+                    .addOption("--no-part")
+                    .addOption("--no-playlist")
+                    .addOption("--no-warnings")
+                    .addOption("--quiet")
+                    .addOption("--socket-timeout", 20)
+                    .addOption("--retries", 0)
+                    .addOption("--fragment-retries", 0)
+                    .addOption("-P", outputDir.absolutePath)
+                    .addOption("-o", "%(id)s.%(ext)s")
+
+                try {
+                    val result = RuntimeManager.execute(request, usingCacheDir = false)
+                    val downloadedFile = outputDir.walkTopDown()
+                        .firstOrNull { it.isFile && it.length() > 0L }
+
+                    if (downloadedFile != null) {
+                        Log.i(
+                            TAG,
+                            "TRANSFER_PASS platform=${sample.name} downloader=${mode.first} " +
+                                "bytes=${downloadedFile.length()} file=${downloadedFile.name}"
+                        )
+                    } else {
+                        val reason = (result.err.ifBlank { result.out })
+                            .replace('\n', ' ')
+                            .take(500)
+                        Log.w(
+                            TAG,
+                            "TRANSFER_FAIL platform=${sample.name} downloader=${mode.first} reason=$reason"
+                        )
+                    }
+                } catch (error: Exception) {
+                    val reason = (error.message ?: error.javaClass.simpleName)
+                        .replace('\n', ' ')
+                        .take(500)
+                    Log.w(
+                        TAG,
+                        "TRANSFER_FAIL platform=${sample.name} downloader=${mode.first} reason=$reason"
+                    )
+                } finally {
+                    outputDir.deleteRecursively()
+                }
+            }
+        }
+    }
+
     private data class Sample(
         val name: String,
         val url: String
