@@ -28,8 +28,7 @@ data class DownloadProfile(
             val video = item.videoPreferences.copy(
                 sponsorBlockFilters = ArrayList(item.videoPreferences.sponsorBlockFilters),
                 audioFormatIDs = arrayListOf(),
-                cropValues = ""
-            )
+                )
 
             return DownloadProfile(
                 id = UUID.randomUUID().toString(),
@@ -59,7 +58,6 @@ data class DownloadProfile(
         item.extraCommands = extraCommands
         item.customFileNameTemplate = customFileNameTemplate
         item.SaveThumb = saveThumbnail
-        item.downloadSections = ""
 
         item.audioPreferences.apply {
             embedThumb = audioPreferences.embedThumb

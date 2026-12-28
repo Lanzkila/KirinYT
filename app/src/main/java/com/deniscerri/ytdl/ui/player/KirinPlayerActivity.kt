@@ -82,7 +82,7 @@ class KirinPlayerActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.player_no_supported_files, Toast.LENGTH_LONG).show()
             return@registerForActivityResult
         }
-        replaceQueue(items)
+        appendQueue(items)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -201,14 +201,36 @@ class KirinPlayerActivity : AppCompatActivity() {
     }
 
     private fun replaceQueue(items: List<MediaItem>) {
-        val player = controller
-        if (player == null) {
+        val activePlayer = controller
+        if (activePlayer == null) {
             pendingItems = items
             return
         }
-        player.setMediaItems(items, 0, C.TIME_UNSET)
-        player.prepare()
-        player.play()
+        activePlayer.setMediaItems(items, 0, C.TIME_UNSET)
+        activePlayer.prepare()
+        activePlayer.play()
+        refreshPlayerUi()
+    }
+
+    private fun appendQueue(items: List<MediaItem>) {
+        val activePlayer = controller
+        if (activePlayer == null) {
+            pendingItems = (pendingItems.orEmpty() + items)
+            return
+        }
+        if (activePlayer.mediaItemCount == 0) {
+            replaceQueue(items)
+            return
+        }
+
+        val firstAddedIndex = activePlayer.mediaItemCount
+        val wasEnded = activePlayer.playbackState == Player.STATE_ENDED
+        activePlayer.addMediaItems(items)
+        if (wasEnded) {
+            activePlayer.seekToDefaultPosition(firstAddedIndex)
+            activePlayer.prepare()
+            activePlayer.play()
+        }
         refreshPlayerUi()
     }
 

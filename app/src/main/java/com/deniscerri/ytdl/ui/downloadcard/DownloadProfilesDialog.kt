@@ -130,7 +130,6 @@ object DownloadProfilesDialog {
             .createBadge(activity, item.audioPreferences.sponsorBlockFilters.count { it.isNotBlank() })
         view.findViewById<Chip>(R.id.extra_commands)
             .createBadge(activity, if (item.extraCommands.isBlank()) 0 else 1)
-        view.findViewById<Chip>(R.id.cut).createBadge(activity, 0)
         refreshOutputPath(view, activity, item)
     }
 

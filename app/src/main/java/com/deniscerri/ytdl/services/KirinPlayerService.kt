@@ -8,6 +8,7 @@ import com.kirinyt.app.util.VideoPlayerUtil
 
 class KirinPlayerService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
+    private var player: androidx.media3.exoplayer.ExoPlayer? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -21,6 +22,7 @@ class KirinPlayerService : MediaSessionService() {
                 true
             )
         }
+        this.player = player
         mediaSession = MediaSession.Builder(this, player).build()
     }
 
@@ -28,11 +30,10 @@ class KirinPlayerService : MediaSessionService() {
         mediaSession
 
     override fun onDestroy() {
-        mediaSession?.let { session ->
-            session.player.release()
-            session.release()
-        }
+        mediaSession?.release()
         mediaSession = null
+        player?.release()
+        player = null
         super.onDestroy()
     }
 }
