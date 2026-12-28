@@ -400,7 +400,7 @@ jobs:
               "Temporary CI",
           )
           ignored_only_paths = {
-              ".kirin-prerelease-trigger",
+              ".github/trigger/.kirin-prerelease-trigger",
               ".kirin-release-trigger",
               ".kirin-stable-test-trigger",
               ".github/triggers/prerelease.trigger",

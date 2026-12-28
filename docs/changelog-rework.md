@@ -2,8 +2,8 @@
 
 **Project:** KirinYT  
 **Area:** Settings → Updating → Changelog  
-**Status:** Changelog-only rework implemented; updater popup preserved; release 1.9.6 prepared for Pre-release testing and in-place Stable promotion; build/device verification pending  
-**Audit date:** 30 November 2026
+**Status:** Changelog data/UI refresh implemented on the feature branch; updater popup source preserved byte-for-byte; CI and device verification pending  
+**Audit date:** 28 December 2026
 
 ## Current implementation audit
 
@@ -16,10 +16,10 @@ The relevant flow is:
 
 Main files:
 
-- `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangeLogFragment.kt`
-- `app/src/main/java/com/deniscerri/ytdl/ui/adapter/ChangelogAdapter.kt`
-- `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRepository.kt`
-- `app/src/main/java/com/deniscerri/ytdl/ui/more/settings/updating/ChangelogRelease.kt`
+- `app/src/main/java/com/kirinyt/app/ui/more/settings/updating/ChangeLogFragment.kt`
+- `app/src/main/java/com/kirinyt/app/ui/adapter/ChangelogAdapter.kt`
+- `app/src/main/java/com/kirinyt/app/ui/more/settings/updating/ChangelogRepository.kt`
+- `app/src/main/java/com/kirinyt/app/ui/more/settings/updating/ChangelogRelease.kt`
 - `app/src/main/res/layout/fragment_changelog.xml`
 - `app/src/main/res/layout/changelog_item.xml`
 - `app/src/main/res/xml/updating_preferences.xml`
@@ -35,7 +35,7 @@ Main files:
 7. Asset names are shown as raw filenames, which makes the download area unnecessarily wide and noisy.
 8. The existing no-results layout does not distinguish an empty release list from an API/network failure.
 
-The repository currently exposes both stable and beta releases through GitHub Releases. The changelog screen should continue to use this source so newly published releases appear without manually maintaining a second in-app list.
+The repository currently exposes both stable and prerelease releases through GitHub Releases. The changelog screen should continue to use this source so newly published releases appear without manually maintaining a second in-app list.
 
 ## Rework plan
 
@@ -124,4 +124,43 @@ The first implementation included extra filters and actions that were not wanted
 - [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
 - [ ] Verify release ordering, Markdown links, and existing APK asset links on device.
 
-Version `1.9.6` is prepared from the current Stable baseline `1.9.3`. The first run will publish `v1.9.6` as Pre-release; after testing, a second run with Stable selected will promote the same release and same APK in place. No `v1.9.6` release has been published and no APK has been produced yet.
+The earlier release-workflow notes above describe the planned `v1.9.6` pre-release-to-stable promotion process at the time they were written. A fresh GitHub Releases API check on 28 December 2026 confirms that `v1.9.6` is now published as Stable (published 30 November 2026) and includes ABI APKs plus `SHA256SUMS.txt`. The latest published prerelease in the same response is `v1.9.5.9-beta` (published 14 November 2026). The current branch still builds as `1.9.6`; therefore, an up-to-date `1.9.6` installation should not display an app-update popup until a newer applicable release exists. This release-state check is separate from the changelog screen's UI build and device verification.
+
+
+## Follow-up refresh — 28 December 2026
+
+### Changelog screen and data hardening
+
+- Added a compact release-history header with a live published-release count.
+- Refreshed release cards with a clearer version/date hierarchy and themed Latest, Stable and Pre-release badges.
+- Kept every release body fully visible as Markdown and retained the original GitHub APK/checksum asset links. No filters, expand/collapse controls, retry button or additional GitHub action button were introduced.
+- Changed the release-type label from the narrower BETA wording to PRE-RELEASE, matching GitHub's release flag.
+- Made release body, publication date and assets tolerant of nullable GitHub API fields. The display date falls back from `published_at` to `created_at`.
+- Kept the request independent from `UpdateUtil`, added the GitHub API User-Agent/API version headers, kept the 100-release page size and sort by the effective publication date.
+- The error state now displays a short API/network detail; an empty release history remains distinct from a failed request.
+- Markdown and asset links are restricted to valid HTTP/HTTPS URLs before opening an external app.
+
+### Original app-update popup audit
+
+The popup and installer code was compared against the PR base commit `28196d8bebb77a655e10f0a5c6acd705b8d32102`. These files have identical Git blob hashes to the base version:
+
+- `app/src/main/java/com/kirinyt/app/util/UiUtil.kt`
+- `app/src/main/java/com/kirinyt/app/MainActivity.kt`
+- `app/src/main/java/com/kirinyt/app/util/UpdateUtil.kt`
+- `app/src/main/java/com/kirinyt/app/ui/more/settings/updating/UpdateSettingsModule.kt`
+- `app/src/main/java/com/kirinyt/app/ui/more/settings/updating/UpdateSettingsFragment.kt`
+
+The original route remains connected:
+
+`MainActivity.callAutoUpdates() → UiUtil.showNewAppUpdateSnackBar() → UiUtil.showNewAppUpdateDialog()`
+
+The dialog still uses the original release model, APK download method and `ApkInstallUtil.installApk()` path. The Settings → Updating → Version action still calls the same dialog. The popup remains gated by the GitHub flavour and the existing `update_app` preference; the selected Stable/Beta setting continues to be handled by the original `UpdateUtil`.
+
+This source audit confirms that the changelog rework did not replace or detach the original popup code. It does not substitute for a real-device test of popup visibility, APK download and Android installer hand-off.
+
+### Verification still required
+
+- [ ] Android CI for the follow-up changelog commit.
+- [ ] Device check of changelog layout in light/dark and accent themes.
+- [ ] Confirm actual published-release ordering, Markdown rendering and asset downloads.
+- [ ] Device check of the original update notification card, alert dialog, APK download and install hand-off.

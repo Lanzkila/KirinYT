@@ -6,6 +6,8 @@
 
 **A powerful Android video and audio downloader powered by yt-dlp.**
 
+**Maintained by [Lanzkila](https://github.com/Lanzkila).**
+
 [English](README.md) · [العربية](translation/README-ar.md) · [Azərbaycanca](translation/README-az.md) · [Español](translation/README-es.md) · [Indonesia](translation/README-id.md) · [日本語](translation/README-ja.md) · [Português](translation/README-pt.md) · [Română](translation/README-ro.md) · [Shqip](translation/README-sq.md) · [Türkçe](translation/README-tr.md) · [简体中文](translation/README-zh_CN.md)
 
 [![KirinYT Release](https://github.com/Lanzkila/KirinYT/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/Lanzkila/KirinYT/actions/workflows/release.yml)
@@ -30,7 +32,7 @@ Minimum Android: Android 7.0 / API 24
 Target SDK: 36
 ```
 
-The source tree keeps the original fork directory layout for easier maintenance and upstream comparison, while the Android package and application identity use `com.kirinyt.app`.
+The source tree uses the KirinYT-owned package layout `com/kirinyt/app`. The Android namespace and application ID remain `com.kirinyt.app` so existing KirinYT installations retain the same app identity.
 
 </details>
 
@@ -55,6 +57,8 @@ The source tree keeps the original fork directory layout for easier maintenance 
 - Video cutting by timestamp or chapter
 - Audio/video metadata editing
 - Split media by chapters
+- Built-in local audio/video player with background playback and picture-in-picture
+- Reusable audio/video download profiles
 - Download history and logs
 - Re-download cancelled or failed items
 - Search and URL input inside the app
@@ -152,13 +156,15 @@ The Android app module is located at:
 app/
 ```
 
+Project planning and development tracking: [Roadmap](docs/roadmap.txt).
+
 Main source code:
 
 ```text
-app/src/main/java/com/deniscerri/ytdl/
+app/src/main/java/com/kirinyt/app/
 ```
 
-The directory path is retained from the fork layout. Source files inside it use the KirinYT package namespace:
+Main, unit-test and instrumentation-test source files use the KirinYT-owned folder layout and package namespace:
 
 ```kotlin
 package com.kirinyt.app
@@ -185,7 +191,7 @@ Do not rename external runtime package identifiers unless the corresponding depe
 <details>
 <summary><strong>✦ Contributing</strong></summary>
 
-Bug fixes, improvements and new KirinYT-specific features are welcome.
+Bug fixes, improvements and new KirinYT-specific features are welcome. See the [Contribution Guide](docs/CONTRIBUTING.md) for reporting and pull-request guidelines.
 
 Before submitting changes:
 

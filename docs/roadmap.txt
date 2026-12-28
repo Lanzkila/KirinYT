@@ -1,0 +1,37 @@
+[WIP] KirinYT feature development
+
+[WIP] Kirin Player
+- [WIP] Local audio/video file picker and persistent queue
+- [WIP] Media3 playback screen with seek, speed, shuffle and repeat
+- [WIP] Background playback through MediaSessionService
+- [WIP] Video picture-in-picture
+
+[WIP] Download Profiles
+- [WIP] Save, apply and delete audio/video presets
+- [WIP] Exclude source-specific format IDs, crop coordinates and cut ranges
+- [WIP] Refresh the active download editor after applying a preset
+
+[DONE] Branch created from main: feat/kirin-player-download-profiles
+
+[WIP] KirinYT source identity cleanup
+- [WIP] Move main, unit-test and instrumentation sources to com/kirinyt/app
+- [WIP] Verify package declarations, namespace, imports and all Android build variants
+- [WIP] Preserve applicationId com.kirinyt.app for installation compatibility
+
+[WIP] Premium launcher icon redesign
+- [WIP] Redesign the five existing choices: Default, Terminal, Music, Download and Video
+- [WIP] Keep activity-alias names, ThemeUtil.availableIcons order and stored preference key unchanged
+- [WIP] Refresh adaptive icon backgrounds and Android 7+ fallback resources
+- [WIP] Improve the Settings icon grid preview with matching rounded-square framing
+
+[WIP] In-app Changelog redesign and updater audit
+- [WIP] Refresh the release-history header, release cards and status badges
+- [WIP] Keep full Markdown notes and existing GitHub asset downloads
+- [WIP] Harden release-date fallback, API errors and external link handling
+- [WIP] Verify original app-update popup code path remains unchanged
+- [WIP] Run Android build/unit tests and perform device verification
+
+[WIP] Queued download platform badges
+- [WIP] Detect supported platforms using normalized, exact host matching
+- [WIP] Display a brand-colored platform badge in queued download cards
+- [WIP] Test short links, subdomains, aliases and lookalike domains

@@ -85,6 +85,18 @@
 
         <include layout="@layout/format_item" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/download_profiles_button"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="6dp"
+                android:text="@string/download_profiles"
+                app:icon="@drawable/baseline_archive_24"
+                app:iconGravity="textStart" />
+
+
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/outputPath"
