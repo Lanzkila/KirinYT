@@ -1,9 +1,6 @@
 name: Android CI
 
 on:
-  push:
-    branches:
-      - feat/kirin-player-download-profiles
   pull_request:
     branches: [main]
   workflow_dispatch:
