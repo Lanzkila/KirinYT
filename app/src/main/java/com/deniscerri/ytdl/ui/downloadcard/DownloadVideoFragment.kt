@@ -536,6 +536,26 @@ class DownloadVideoFragment(private var resultItem: ResultItem? = null, private 
             }
         }
 
+
+            view.findViewById<com.google.android.material.button.MaterialButton>(R.id.download_profiles_button)
+                .setOnClickListener {
+                    DownloadProfilesDialog.show(requireActivity(), downloadItem) {
+                        DownloadProfilesDialog.refreshVideoUi(view, requireActivity(), downloadItem)
+                        val updatedSize = UiUtil.populateFormatCard(
+                            requireContext(),
+                            view.findViewById(R.id.format_card_constraintLayout),
+                            downloadItem.format,
+                            if (downloadItem.videoPreferences.removeAudio) emptyList() else {
+                                downloadItem.allFormats.filter {
+                                    downloadItem.videoPreferences.audioFormatIDs.contains(it.format_id)
+                                }
+                            },
+                            showSize = downloadItem.downloadSections.isEmpty()
+                        )
+                        formatViewModel.checkFreeSpace(updatedSize, downloadItem.downloadPath)
+                    }
+                }
+
         lifecycleScope.launch {
             formatViewModel.noFreeSpace.collectLatest {
                 if (it != null) {

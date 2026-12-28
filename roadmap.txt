@@ -1,0 +1,14 @@
+[WIP] KirinYT feature development
+
+[WIP] Kirin Player
+- [WIP] Local audio/video file picker and persistent queue
+- [WIP] Media3 playback screen with seek, speed, shuffle and repeat
+- [WIP] Background playback through MediaSessionService
+- [WIP] Video picture-in-picture
+
+[WIP] Download Profiles
+- [WIP] Save, apply and delete audio/video presets
+- [WIP] Exclude source-specific format IDs, crop coordinates and cut ranges
+- [WIP] Refresh the active download editor after applying a preset
+
+[DONE] Branch created from main: feat/kirin-player-download-profiles

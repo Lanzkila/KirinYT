@@ -406,6 +406,22 @@ class DownloadAudioFragment(private var resultItem: ResultItem? = null, private 
             }
         }
 
+
+        view.findViewById<com.google.android.material.button.MaterialButton>(R.id.download_profiles_button)
+            .setOnClickListener {
+                DownloadProfilesDialog.show(requireActivity(), downloadItem) {
+                    DownloadProfilesDialog.refreshAudioUi(view, requireActivity(), downloadItem)
+                    val updatedSize = UiUtil.populateFormatCard(
+                        requireContext(),
+                        view.findViewById(R.id.format_card_constraintLayout),
+                        downloadItem.format,
+                        null,
+                        showSize = downloadItem.downloadSections.isEmpty()
+                    )
+                    formatViewModel.checkFreeSpace(updatedSize, downloadItem.downloadPath)
+                }
+            }
+
         lifecycleScope.launch {
             formatViewModel.noFreeSpace.collectLatest {
                 if (it != null) {

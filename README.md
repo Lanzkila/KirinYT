@@ -55,6 +55,7 @@ The source tree keeps the original fork directory layout for easier maintenance 
 - Video cutting by timestamp or chapter
 - Audio/video metadata editing
 - Split media by chapters
+- Reusable audio/video download profiles
 - Download history and logs
 - Re-download cancelled or failed items
 - Search and URL input inside the app

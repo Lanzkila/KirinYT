@@ -595,4 +595,20 @@
     <string name="changelog_release_beta">BETA</string>
 
     <string name="no_browser_found">No app available to open this link.</string>
+
+    <string name="download_profiles">Download profiles</string>
+    <string name="save_current_profile">Save current settings as profile</string>
+    <string name="profile_name">Profile name</string>
+    <string name="save_profile">Save profile</string>
+    <string name="apply_profile">Apply profile</string>
+    <string name="delete_profile">Delete profile</string>
+    <string name="profile_saved">Download profile saved</string>
+    <string name="profile_applied">Download profile applied</string>
+    <string name="profile_deleted">Download profile deleted</string>
+    <string name="profile_name_required">Enter a profile name</string>
+    <string name="profiles_limit">Maximum of 30 download profiles reached</string>
+    <string name="profile_delete_confirmation">Delete this download profile?</string>
+    <string name="profile_replace_confirmation">If a profile with this name already exists, saving will replace it.</string>
+    <string name="apply_profile_description">Apply these audio, video, output folder and processing settings to the current download. Source-specific format, crop and cut selections are kept separate.</string>
+    <string name="profile_type_mismatch">This profile belongs to a different download type.</string>
 </resources>
