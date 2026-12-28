@@ -4,7 +4,6 @@ import android.util.Log
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
-import java.io.Reader
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern
 
@@ -24,34 +23,43 @@ internal class StreamProcessExtractor(
     }
 
     override fun run() {
+        val currentLine = StringBuilder()
+
         try {
-            val currentLine = StringBuilder()
-            var nextChar: Int
+            // ProcessBuilder exposes process output as bytes. Decode UTF-8 explicitly so
+            // Japanese, Chinese, emoji and other multibyte metadata survive intact.
+            InputStreamReader(stream, StandardCharsets.UTF_8).use { reader ->
+                while (true) {
+                    val nextChar = reader.read()
+                    if (nextChar == -1) break
 
-            while (stream.read().also { nextChar = it } != -1) {
-                val c = nextChar.toChar()
-
-                if (c == '\r' || c == '\n') {
-                    if (currentLine.isNotEmpty()) {
-                        val line = currentLine.toString()
-
-                        // 1. Process progress updates for UI callback
-                        processOutputLine(line)
-
-                        // 2. Prevent OOM: Don't store rapid \r progress lines in the permanent buffer.
-                        // Only save actual newlines or capped logs for debugging.
-                        if (c == '\n' && buffer.length < 500_000) {
-                            buffer.append(line).append("\n")
+                    val character = nextChar.toChar()
+                    if (character == '\r' || character == '\n') {
+                        if (currentLine.isNotEmpty()) {
+                            emitLine(currentLine.toString(), persist = character == '\n')
+                            currentLine.setLength(0)
                         }
-
-                        currentLine.setLength(0)
+                    } else {
+                        currentLine.append(character)
                     }
-                } else {
-                    currentLine.append(c)
                 }
+            }
+
+            // Some tools finish their final status line without a trailing newline.
+            if (currentLine.isNotEmpty()) {
+                emitLine(currentLine.toString(), persist = true)
             }
         } catch (e: IOException) {
             Log.e(TAG, "failed to read stream", e)
+        }
+    }
+
+    private fun emitLine(line: String, persist: Boolean) {
+        processOutputLine(line)
+
+        // Do not store rapid carriage-return progress updates in the permanent log.
+        if (persist && buffer.length < MAX_BUFFER_LENGTH) {
+            buffer.append(line).append('\n')
         }
     }
 
@@ -100,6 +108,7 @@ internal class StreamProcessExtractor(
 
     companion object {
         private val TAG = StreamProcessExtractor::class.java.simpleName
+        private const val MAX_BUFFER_LENGTH = 500_000
         private const val ETA: Long = -1
         private const val PERCENT = -1.0f
         private const val GROUP_PERCENT = 1
