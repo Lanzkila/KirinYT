@@ -126,7 +126,8 @@ class ChangelogAdapter(
 
     private fun openUrl(url: String) {
         val uri = runCatching { Uri.parse(url) }.getOrNull()
-        if (uri == null || uri.scheme !in VALID_LINK_SCHEMES || uri.host.isNullOrBlank()) {
+        val scheme = uri?.scheme
+        if (uri == null || scheme == null || scheme !in VALID_LINK_SCHEMES || uri.host.isNullOrBlank()) {
             Toast.makeText(activity, R.string.no_browser_found, Toast.LENGTH_SHORT).show()
             return
         }

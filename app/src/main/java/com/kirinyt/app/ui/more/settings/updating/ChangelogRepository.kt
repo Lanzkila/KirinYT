@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Release-history data source for Settings → Updating → Changelog.
@@ -79,6 +80,8 @@ class ChangelogRepository {
                         .toList()
                 )
             }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             Log.e(TAG, "Unable to load GitHub releases", error)
             Result.failure(error)
