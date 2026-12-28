@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/ic_launcher_alt_download_background" />
-    <item android:drawable="@drawable/ic_launcher_alt_download" />
+    <item android:drawable="@drawable/kirinyt_gemini_download" />
 </layer-list>
