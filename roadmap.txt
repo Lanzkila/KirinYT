@@ -12,3 +12,8 @@
 - [WIP] Refresh the active download editor after applying a preset
 
 [DONE] Branch created from main: feat/kirin-player-download-profiles
+
+[WIP] KirinYT source identity cleanup
+- [WIP] Move main, unit-test and instrumentation sources to com/kirinyt/app
+- [WIP] Verify package declarations, namespace, imports and all Android build variants
+- [WIP] Preserve applicationId com.kirinyt.app for installation compatibility
