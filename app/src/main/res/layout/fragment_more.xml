@@ -29,6 +29,21 @@
                 android:contentDescription="@string/app_name" />
 
             <TextView
+                android:id="@+id/player"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/kirin_player"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true"
+                android:background="?android:attr/selectableItemBackground"
+                android:paddingHorizontal="15dp"
+                android:paddingVertical="15dp"
+                android:drawablePadding="35dp"
+                android:textSize="16sp"
+                app:drawableStartCompat="@drawable/ic_music" />
+
+            <TextView
                 android:id="@+id/terminal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

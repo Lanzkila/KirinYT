@@ -21,6 +21,7 @@ import com.kirinyt.app.R
 import com.kirinyt.app.database.viewmodel.DownloadViewModel
 import com.kirinyt.app.ui.more.settings.SettingsActivity
 import com.kirinyt.app.ui.more.terminal.TerminalActivity
+import com.kirinyt.app.ui.player.KirinPlayerActivity
 import com.kirinyt.app.util.NavbarUtil
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
@@ -29,6 +30,7 @@ import kotlin.system.exitProcess
 class MoreFragment : Fragment() {
     private lateinit var mainSharedPreferences: SharedPreferences
     private lateinit var mainSharedPreferencesEditor: SharedPreferences.Editor
+    private lateinit var player: TextView
     private lateinit var terminal: TextView
     private lateinit var logs: TextView
     private lateinit var commandTemplates: TextView
@@ -54,6 +56,7 @@ class MoreFragment : Fragment() {
 
         mainSharedPreferences =  PreferenceManager.getDefaultSharedPreferences(requireContext())
         mainSharedPreferencesEditor = mainSharedPreferences.edit()
+        player = view.findViewById(R.id.player)
         terminal = view.findViewById(R.id.terminal)
         logs = view.findViewById(R.id.logs)
         commandTemplates = view.findViewById(R.id.command_templates)
@@ -79,6 +82,10 @@ class MoreFragment : Fragment() {
         terminal.isVisible = !showingTerminal
         downloads.isVisible = !showingDownloads
         downloadQueue.isVisible = !showingDownloadQueue
+
+        player.setOnClickListener {
+            startActivity(Intent(requireContext(), KirinPlayerActivity::class.java))
+        }
 
         terminal.setOnClickListener {
             val intent = Intent(context, TerminalActivity::class.java)

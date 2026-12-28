@@ -55,6 +55,7 @@ The source tree keeps the original fork directory layout for easier maintenance 
 - Video cutting by timestamp or chapter
 - Audio/video metadata editing
 - Split media by chapters
+- Built-in local audio/video player with background playback and picture-in-picture
 - Reusable audio/video download profiles
 - Download history and logs
 - Re-download cancelled or failed items

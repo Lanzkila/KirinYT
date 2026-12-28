@@ -611,4 +611,27 @@
     <string name="profile_replace_confirmation">If a profile with this name already exists, saving will replace it.</string>
     <string name="apply_profile_description">Apply these audio, video, output folder and processing settings to the current download. Source-specific format, crop and cut selections are kept separate.</string>
     <string name="profile_type_mismatch">This profile belongs to a different download type.</string>
+
+    <string name="kirin_player">Kirin Player</string>
+    <string name="player_add_files">Add files</string>
+    <string name="player_shuffle">Shuffle</string>
+    <string name="player_shuffle_on">Shuffle on</string>
+    <string name="player_repeat">Repeat</string>
+    <string name="player_repeat_all">Repeat all</string>
+    <string name="player_repeat_one">Repeat one</string>
+    <string name="player_speed">Playback speed</string>
+    <string name="player_speed_value">Speed: %1$.2f×</string>
+    <string name="player_speed_value_default">Speed: 1×</string>
+    <string name="player_pip">Picture-in-Picture</string>
+    <string name="player_pip_unavailable">Picture-in-Picture needs Android 8.0 or later.</string>
+    <string name="player_pip_video_only">Picture-in-Picture is available for video playback.</string>
+    <string name="player_pip_failed">Could not enter Picture-in-Picture mode.</string>
+    <string name="player_nothing_playing">Nothing playing</string>
+    <string name="player_queue_empty">Queue is empty</string>
+    <string name="player_queue_count">Queue · %1$d item(s)</string>
+    <string name="player_no_supported_files">Choose supported audio or video files.</string>
+    <string name="player_unknown_track">Unknown media</string>
+    <string name="player_track_number">Track %1$d</string>
+    <string name="player_now_playing">Now playing: %1$s</string>
+    <string name="player_connection_failed">Could not connect to player: %1$s</string>
 </resources>
