@@ -30,3 +30,8 @@
 - [WIP] Harden release-date fallback, API errors and external link handling
 - [WIP] Verify original app-update popup code path remains unchanged
 - [WIP] Run Android build/unit tests and perform device verification
+
+[WIP] Queued download platform badges
+- [WIP] Detect supported platforms using normalized, exact host matching
+- [WIP] Display a brand-colored platform badge in queued download cards
+- [WIP] Test short links, subdomains, aliases and lookalike domains

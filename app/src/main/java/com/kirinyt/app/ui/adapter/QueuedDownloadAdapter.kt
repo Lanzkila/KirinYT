@@ -3,6 +3,7 @@ package com.kirinyt.app.ui.adapter
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -24,6 +25,7 @@ import com.kirinyt.app.database.enums.DownloadType
 import com.kirinyt.app.database.models.DownloadItemSimple
 import com.kirinyt.app.util.Extensions.loadThumbnail
 import com.kirinyt.app.util.FileUtil
+import com.kirinyt.app.util.PlatformBadgeResolver
 import com.kirinyt.app.util.UiUtil
 import com.google.android.material.card.MaterialCardView
 
@@ -108,6 +110,18 @@ class QueuedDownloadAdapter(onItemClickListener: OnItemClickListener, activity: 
             else -> type.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 R.drawable.ic_terminal_formatcard, 0,0,0
             )
+        }
+
+        // PLATFORM BADGE --------------------------------
+        val platformBadge = card.findViewById<TextView>(R.id.platform_badge)
+        val platform = PlatformBadgeResolver.resolve(item.url)
+        if (platform == null) {
+            platformBadge.isVisible = false
+        } else {
+            platformBadge.text = platform.name
+            platformBadge.backgroundTintList = ColorStateList.valueOf(platform.backgroundColor)
+            platformBadge.setTextColor(platform.textColor)
+            platformBadge.isVisible = true
         }
 
         val formatNote = card.findViewById<TextView>(R.id.format_note)
@@ -263,7 +277,7 @@ class QueuedDownloadAdapter(onItemClickListener: OnItemClickListener, activity: 
             }
 
             override fun areContentsTheSame(oldItem: DownloadItemSimple, newItem: DownloadItemSimple): Boolean {
-                return oldItem.id == newItem.id && oldItem.title == newItem.title && oldItem.author == newItem.author && oldItem.thumb == newItem.thumb && oldItem.queueOrder == newItem.queueOrder
+                return oldItem.id == newItem.id && oldItem.url == newItem.url && oldItem.title == newItem.title && oldItem.author == newItem.author && oldItem.thumb == newItem.thumb && oldItem.queueOrder == newItem.queueOrder
             }
         }
     }
