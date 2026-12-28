@@ -629,6 +629,44 @@ jobs:
             "$APKSIGNER" verify --verbose --print-certs "$APK"
           done
 
+          # The bundled aria2c must be a self-contained Android executable.
+          # Only public Android system libraries are allowed; libz.so.1 must not be required.
+          command -v readelf >/dev/null
+          ARIA2_TMP="$(mktemp -d)"
+          trap 'rm -rf "$ARIA2_TMP"' EXIT
+
+          for ABI in arm64-v8a armeabi-v7a x86 x86_64; do
+            APK="$APK_DIR/KirinYT-$RELEASE_VERSION-$ABI-release.apk"
+            ABI_TMP="$ARIA2_TMP/$ABI"
+            BIN="$ABI_TMP/libaria2c.so"
+            mkdir -p "$ABI_TMP"
+
+            unzip -p "$APK" "lib/$ABI/libaria2c.so" > "$BIN"
+            [[ -s "$BIN" ]] || {
+              echo "::error::Missing aria2c executable for $ABI in $APK"
+              exit 1
+            }
+
+            NEEDED="$(readelf -d "$BIN" | sed -n 's/.*Shared library: \\[(.*)\\]/\\1/p')"
+            while IFS= read -r DEPENDENCY; do
+              [[ -z "$DEPENDENCY" ]] && continue
+              case "$DEPENDENCY" in
+                libc.so|libm.so|libdl.so|liblog.so) ;;
+                *)
+                  echo "::error::Unexpected aria2c dependency for $ABI: $DEPENDENCY"
+                  exit 1
+                  ;;
+              esac
+            done <<< "$NEEDED"
+
+            if grep -Fxq "libz.so.1" <<< "$NEEDED"; then
+              echo "::error::aria2c for $ABI still requires unavailable libz.so.1"
+              exit 1
+            fi
+
+            echo "Verified self-contained aria2c for $ABI (DT_NEEDED: ${NEEDED:-none})."
+          done
+
           (
             cd "$APK_DIR"
             sha256sum "${REQUIRED_APKS[@]}" > SHA256SUMS.txt

@@ -18,7 +18,7 @@ def properties = new Properties()
 def versionMajor = 1
 def versionMinor = 9
 def versionPatch = 6
-def versionBuild = 1 // new pre-release build for the Python helper linker fix
+def versionBuild = 2 // static aria2c build removes the missing libz.so.1 dependency
 // The same APK is first published as a GitHub Pre-release and then promoted in place.
 def isBeta = false
 def kirinYTUpdateRepository = System.getenv("GITHUB_REPOSITORY") ?: (project.findProperty("KIRINYT_GITHUB_REPOSITORY") ?: "Lanzkila/KirinYT")
@@ -177,17 +177,17 @@ dependencies {
     coreLibraryDesugaring "com.android.tools:desugar_jdk_libs_nio:2.1.5"
 
     githubImplementation "io.github.deniscerri:ytdlnis_packages.python:3.14.6"
-    githubImplementation "io.github.junkfood02.youtubedl-android:aria2c:0.18.1"
+    githubImplementation "io.github.deniscerri:ytdlnis_packages.aria2c:3.1.0"
     githubImplementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2"
     //githubImplementation "io.github.deniscerri:ytdlnis_packages.deno:2.7.7"
 
     fossImplementation "io.github.deniscerri:ytdlnis_packages.python:3.14.6"
-    fossImplementation "io.github.junkfood02.youtubedl-android:aria2c:0.18.1"
+    fossImplementation "io.github.deniscerri:ytdlnis_packages.aria2c:3.1.0"
     fossImplementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2"
     //fossImplementation "io.github.deniscerri:ytdlnis_packages.deno:2.7.7"
 
     izzyImplementation "io.github.junkfood02.youtubedl-android:library:0.18.1"
-    izzyImplementation "io.github.junkfood02.youtubedl-android:aria2c:0.18.1"
+    izzyImplementation "io.github.deniscerri:ytdlnis_packages.aria2c:3.1.0"
     izzyImplementation "io.github.junkfood02.youtubedl-android:ffmpeg:0.17.2"
 
     implementation "androidx.appcompat:appcompat:1.7.1"
