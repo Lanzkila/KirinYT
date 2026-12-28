@@ -970,12 +970,24 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             downDir.mkdirs()
         }
 
+        val isBilibiliDownload = BilibiliDownloadPolicy.isBilibiliDownload(
+            downloadItem.url,
+            downloadItem.playlistURL
+        )
+
         val aria2 = sharedPreferences.getBoolean("aria2", false)
         if (aria2) {
             ytDlRequest.addOption("--downloader", "libaria2c.so")
-            //request.addOption("--external-downloader-args", "aria2c:\"--summary-interval=1\"")
-            //ytDlRequest.addOption("--no-check-certificates")
-            //request.addOption("--external-downloader-args", "aria2c:\"--check-certificate=false\"")
+
+            if (isBilibiliDownload) {
+                // Bilibili's CDN rejects open-ended/unbounded range requests. Its extractor
+                // supplies a 10 MiB http_chunk_size that the native downloader understands;
+                // aria2c does not consume that extractor-specific downloader option.
+                ytDlRequest.addOption(
+                    "--downloader",
+                    BilibiliDownloadPolicy.NATIVE_HTTP_DOWNLOADER
+                )
+            }
         }
 
         val concurrentFragments = sharedPreferences.getInt("concurrent_fragments", 1)
@@ -1117,12 +1129,21 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
 
             if (canUseWriteInfoJson && downloadItem.playlistURL.isNullOrBlank()) {
                 val infoJsonURL = downloadItem.url
-                val infoJsonFile = getInfoJsonFile(infoJsonURL)
-                //ignore info file if its older than 5 hours. puny measure to prevent expired formats in some cases
-                if (infoJsonFile != null && System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)) {
-                    request.addOption("--load-info-json", infoJsonFile.absolutePath)
-                }else {
+
+                if (isBilibiliDownload) {
+                    // Bilibili format URLs are signed CDN URLs. Re-extract at download time
+                    // instead of reusing cached URLs from the format-selection screen.
                     ytDlRequest.addWriteInfoJson(infoJsonURL)
+                } else {
+                    val infoJsonFile = getInfoJsonFile(infoJsonURL)
+                    // Ignore cached info after five hours to reduce the chance of expired URLs.
+                    if (infoJsonFile != null &&
+                        System.currentTimeMillis() - infoJsonFile.lastModified() <= (1000 * 60 * 60 * 5)
+                    ) {
+                        request.addOption("--load-info-json", infoJsonFile.absolutePath)
+                    } else {
+                        ytDlRequest.addWriteInfoJson(infoJsonURL)
+                    }
                 }
             }
 
