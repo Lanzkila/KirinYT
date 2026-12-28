@@ -156,6 +156,8 @@ The Android app module is located at:
 app/
 ```
 
+Project planning and development tracking: [Roadmap](docs/roadmap.txt).
+
 Main source code:
 
 ```text
@@ -189,7 +191,7 @@ Do not rename external runtime package identifiers unless the corresponding depe
 <details>
 <summary><strong>✦ Contributing</strong></summary>
 
-Bug fixes, improvements and new KirinYT-specific features are welcome.
+Bug fixes, improvements and new KirinYT-specific features are welcome. See the [Contribution Guide](docs/CONTRIBUTING.md) for reporting and pull-request guidelines.
 
 Before submitting changes:
 
