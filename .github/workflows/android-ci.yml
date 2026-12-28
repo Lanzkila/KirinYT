@@ -42,3 +42,45 @@ jobs:
 
       - name: Verify GitHub debug build and unit tests
         run: ./gradlew --no-daemon :app:assembleGithubDebug :app:testGithubDebugUnitTest
+
+  platform-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: "21"
+          distribution: "temurin"
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Grant execute permission
+        run: chmod +x gradlew
+
+      - name: Probe yt-dlp runtime and platform connectivity on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            set +e
+            ./gradlew --no-daemon :app:connectedGithubDebugAndroidTest --stacktrace
+            gradle_status=$?
+            adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W
+            exit "$gradle_status"
