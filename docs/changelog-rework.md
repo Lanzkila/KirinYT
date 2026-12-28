@@ -124,7 +124,7 @@ The first implementation included extra filters and actions that were not wanted
 - [ ] Build and inspect the Changelog screen on device in light/dark and accent themes.
 - [ ] Verify release ordering, Markdown links, and existing APK asset links on device.
 
-Version `1.9.6` is prepared from the current Stable baseline `1.9.3`. The first run will publish `v1.9.6` as Pre-release; after testing, a second run with Stable selected will promote the same release and same APK in place. No `v1.9.6` release has been published and no APK has been produced yet.
+The earlier release-workflow notes above describe the planned `v1.9.6` pre-release-to-stable promotion process at the time they were written. A fresh GitHub Releases API check on 28 December 2026 confirms that `v1.9.6` is now published as Stable (published 30 November 2026) and includes ABI APKs plus `SHA256SUMS.txt`. The latest published prerelease in the same response is `v1.9.5.9-beta` (published 14 November 2026). The current branch still builds as `1.9.6`; therefore, an up-to-date `1.9.6` installation should not display an app-update popup until a newer applicable release exists. This release-state check is separate from the changelog screen's UI build and device verification.
 
 
 ## Follow-up refresh — 28 December 2026
