@@ -2,6 +2,11 @@ name: KirinYT Release
 run-name: ${{ inputs.run_title != '' && format('{0} — {1}', inputs.release_channel == 'prerelease' && 'Pre-release' || 'Stable', inputs.run_title) || (inputs.release_channel == 'prerelease' && 'Publish KirinYT Pre-release' || (inputs.release_channel == 'stable' && 'Publish KirinYT Stable' || github.event.head_commit.message || 'Publish KirinYT Release')) }}
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/trigger/.kirin-prerelease-trigger"
   workflow_dispatch:
     inputs:
       publish_release:
@@ -89,7 +94,10 @@ jobs:
                   ).splitlines()
               )
               stable_trigger = ".github/triggers/release.trigger" in changed
-              prerelease_trigger = ".github/triggers/prerelease.trigger" in changed
+              prerelease_trigger = (
+                  ".github/trigger/.kirin-prerelease-trigger" in changed
+                  or ".github/triggers/prerelease.trigger" in changed
+              )
 
               if stable_trigger and prerelease_trigger:
                   raise SystemExit("Stable and Pre-release trigger files changed in the same push")
