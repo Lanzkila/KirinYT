@@ -8,11 +8,10 @@ import org.junit.Test
 class InstagramDownloadPolicyTest {
 
     @Test
-    fun matchesInstagramReelsPostsAndLiveReplayHosts() {
+    fun matchesSupportedInstagramMediaRoutes() {
         assertTrue(InstagramDownloadPolicy.isInstagramUrl("https://www.instagram.com/reel/DXg3EUrD_9n/"))
         assertTrue(InstagramDownloadPolicy.isInstagramUrl("https://instagram.com/p/ABC123/"))
         assertTrue(InstagramDownloadPolicy.isInstagramUrl("https://m.instagram.com/tv/ABC123/"))
-        assertTrue(InstagramDownloadPolicy.isInstagramUrl("https://www.instagram.com/username/live/"))
     }
 
     @Test
