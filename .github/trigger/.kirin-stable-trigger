@@ -1,0 +1,5 @@
+KirinYT Stable promotion trigger
+Promote the latest user-tested KirinYT Pre-release to Stable.
+Reuse the existing APK assets and release tag when the configured source version matches a published Pre-release.
+Do not rebuild or replace APKs during a Pre-release-to-Stable promotion.
+Use the Stable release notes from release-notes for the matching version.
