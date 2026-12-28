@@ -1,6 +1,7 @@
 package com.kirinyt.app.ui.player
 
 import android.content.Context
+import androidx.preference.PreferenceManager
 
 /**
  * Eight playback presentations adapted from VidKirin and KirinBrowser.
@@ -59,19 +60,16 @@ internal enum class PlayerStyle(
 }
 
 internal object PlayerStyleStore {
-    private const val PREFERENCES = "kirinyt_player"
-    private const val PLAYER_STYLE = "player_style"
+    private const val PLAYER_STYLE = "player_design"
 
     fun load(context: Context): PlayerStyle {
-        val key = context.applicationContext
-            .getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        val key = PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             .getString(PLAYER_STYLE, PlayerStyle.STORYBOARD.key)
         return PlayerStyle.fromKey(key)
     }
 
     fun save(context: Context, style: PlayerStyle) {
-        context.applicationContext
-            .getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
             .edit()
             .putString(PLAYER_STYLE, style.key)
             .apply()

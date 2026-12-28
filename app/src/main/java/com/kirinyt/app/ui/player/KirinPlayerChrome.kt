@@ -52,7 +52,6 @@ import kotlinx.coroutines.delay
 internal fun KirinPlayerChrome(
     player: Player?,
     style: PlayerStyle,
-    onOpenStylePicker: () -> Unit,
 ) {
     var positionMs by remember(player) { mutableStateOf(0L) }
     var durationMs by remember(player) { mutableStateOf(0L) }
@@ -139,20 +138,7 @@ internal fun KirinPlayerChrome(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
-                Surface(
-                    onClick = onOpenStylePicker,
-                    shape = RoundedCornerShape(50),
-                    color = accent.copy(alpha = 0.25f),
-                    contentColor = Color.White,
-                ) {
-                    Text(
-                        text = "STYLE",
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    )
-                }
+
             }
 
             when (style) {

@@ -60,7 +60,6 @@ class KirinPlayerActivity : AppCompatActivity() {
 
     private var composeController by mutableStateOf<MediaController?>(null)
     private var selectedPlayerStyle by mutableStateOf(PlayerStyle.STORYBOARD)
-    private var showPlayerStylePicker by mutableStateOf(false)
 
     private val playerListener = object : Player.Listener {
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
@@ -127,19 +126,7 @@ class KirinPlayerActivity : AppCompatActivity() {
                     KirinPlayerChrome(
                         player = composeController,
                         style = selectedPlayerStyle,
-                        onOpenStylePicker = { showPlayerStylePicker = true },
                     )
-                    if (showPlayerStylePicker) {
-                        PlayerStylePickerDialog(
-                            selectedStyle = selectedPlayerStyle,
-                            onSelect = { style ->
-                                selectedPlayerStyle = style
-                                PlayerStyleStore.save(this@KirinPlayerActivity, style)
-                                showPlayerStylePicker = false
-                            },
-                            onDismiss = { showPlayerStylePicker = false },
-                        )
-                    }
                 }
             }
         }
@@ -170,6 +157,11 @@ class KirinPlayerActivity : AppCompatActivity() {
         }
 
         connectController()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        selectedPlayerStyle = PlayerStyleStore.load(this)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
