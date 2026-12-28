@@ -1,6 +1,7 @@
-KirinYT 1.9.6.2 Pre-release
+KirinYT 1.9.6.3 Pre-release
 29 December 2026
-Replace the legacy aria2c 0.18.1 binary with the static Android aria2c 3.1.0 runtime.
-Remove the libz.so.1 dynamic linker failure by using the self-contained aria2c executable.
-Validate DT_NEEDED for arm64-v8a, armeabi-v7a, x86 and x86_64 before publishing.
+Use the five Gemini-generated artworks for the Default, Terminal, Music, Download and Video launcher choices.
+Add matching Android 13+ monochrome themed glyphs for the dragon, wolf, kitsune, koi and shisa icons.
+Fix Bilibili CDN downloads by using yt-dlp native HTTP transfer with bounded chunk handling and fresh signed URLs.
+Preserve Japanese, Chinese and other UTF-8 download titles in process output.
 Run unit tests, build and sign all APK variants, verify package ID, version, signatures and checksums.
