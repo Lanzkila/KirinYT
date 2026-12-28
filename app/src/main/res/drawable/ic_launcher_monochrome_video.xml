@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <!-- Keep the glyph inside the adaptive icon safe zone. -->
+    <group android:scaleX="0.85" android:scaleY="0.85" android:pivotX="256" android:pivotY="256">
     <path android:pathData="M149,186 C116,169 111,130 136,112 C157,92 184,105 196,125 C213,101 235,88 256,88 C277,88 299,101 316,125 C328,105 355,92 376,112 C401,130 396,169 363,186 C385,223 379,277 351,308 C328,340 291,367 256,392 C221,367 184,340 161,308 C133,277 127,223 149,186 Z" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="25" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M155,186 C174,179 190,185 199,202 M357,186 C338,179 322,185 313,202 M183,235 Q211,210 239,235 M329,235 Q301,210 273,235 M239,273 Q256,289 273,273 M256,289 L256,309 M256,309 C243,324 224,328 207,319 M256,309 C269,324 288,328 305,319" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M205,345 C217,331 235,326 256,326 C277,326 295,331 307,345 M220,348 L220,364 M256,349 L256,370 M292,348 L292,364 M136,232 C119,250 122,275 142,289 M376,232 C393,250 390,275 370,289" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="19" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    </group>
 </vector>
