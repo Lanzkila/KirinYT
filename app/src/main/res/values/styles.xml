@@ -15,7 +15,7 @@
 
     <style name="Divider.Horizontal" parent="Divider">
         <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">1dp</item> // You can change thickness here.
+        <item name="android:layout_height">1dp</item>
         <item name="android:layout_marginBottom">10dp</item>
     </style>
 
@@ -36,6 +36,11 @@
     <style name="CircleImageView">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="AppIconPreviewShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
     </style>
 
     <style name="ShapeAppearanceOverlay.Avatar2" parent="ShapeAppearance.MaterialComponents.SmallComponent">
@@ -73,12 +78,10 @@
         <item name="android:windowIsFloating">false</item>
     </style>
 
-    <style name="PreferenceTheme" parent="PreferenceThemeOverlay">
-        <item name="singleLineTitle">false</item>
-    </style>
-
     <style name="MyZeroSizeTextAppearance">
         <item name="android:textSize">0sp</item>
     </style>
-
+    <style name="PreferenceTheme" parent="PreferenceThemeOverlay">
+        <item name="singleLineTitle">false</item>
+    </style>
 </resources>
