@@ -301,3 +301,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.hero-stats { display: flex; flex-wrap: wrap; gap: 27px; margin-top: 28px; }
+.hero-stats > div { display: flex; flex-direction: column; gap: 4px; }
+.hero-stats b { color: #dcecff; font-size: 17px; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.hero-stats span { color: #71879e; font-size: 8px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+@media (max-width: 760px) { .hero-stats { justify-content: center; gap: 32px; } }
