@@ -85,7 +85,13 @@ def find_android_apk(apk_dir: pathlib.Path) -> pathlib.Path:
                 names = set(archive.namelist())
                 has_python = "lib/x86_64/libpython.zip.so" in names
                 has_aria = "lib/x86_64/libaria2c.zip.so" in names
-                if has_python and has_aria and "res/raw/ytdlp" in names:
+                has_ytdlp = any(
+                    name == "res/raw/ytdlp"
+                    or name == "res/raw/ytdlp.py"
+                    or name.startswith("res/raw/ytdlp.")
+                    for name in names
+                )
+                if has_python and has_aria and has_ytdlp:
                     return apk
         except (OSError, zipfile.BadZipFile):
             continue
@@ -138,7 +144,7 @@ def extract_bundled_ytdlp(apk_path: pathlib.Path, destination: pathlib.Path) -> 
         if resource is None:
             candidates = [
                 name for name in archive.namelist()
-                if name.endswith("/raw/ytdlp") or name.endswith("/raw/ytdlp.py")
+                if name.endswith("/raw/ytdlp") or name.startswith("res/raw/ytdlp.")
             ]
             if candidates:
                 resource = archive.read(candidates[0])
