@@ -75,6 +75,14 @@
 
     </PreferenceCategory>
 
+    <PreferenceCategory android:title="Player">
+        <Preference
+            android:icon="@drawable/baseline_video_file_24"
+            app:key="player_design"
+            app:summary="@string/player_design_summary"
+            app:title="@string/player_design" />
+    </PreferenceCategory>
+
     <PreferenceCategory android:title="YouTube">
         <ListPreference
             android:icon="@drawable/baseline_recommend_24"
