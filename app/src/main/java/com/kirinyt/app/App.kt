@@ -40,7 +40,9 @@ class App : Application() {
         applicationScope.launch((Dispatchers.IO)) {
             try {
                 createNotificationChannels()
-                initLibraries()
+                if (!BuildConfig.KIRINYT_CI_SMOKE_TEST) {
+                    initLibraries()
+                }
 
                 val appVer = sharedPreferences.getString("version", "")!!
                 if(appVer.isEmpty() || appVer != BuildConfig.VERSION_NAME){
