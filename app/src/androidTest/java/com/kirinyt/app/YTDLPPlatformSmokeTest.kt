@@ -8,6 +8,11 @@ import com.kirinyt.app.core.RuntimeManager
 import com.kirinyt.app.core.models.YTDLRequest
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
+import java.util.UUID
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,8 +31,10 @@ class YTDLPPlatformSmokeTest {
         // App.onCreate initializes libraries asynchronously. Instrumentation can begin
         // before that background task has completed, so initialize explicitly here.
         val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
-        RuntimeManager.init(context)
+        Log.i(TAG, "RUNTIME_INIT_BEGIN")
+        RuntimeManager.initForPlatformSmokeTest(context)
         RuntimeManager.assertInit()
+        Log.i(TAG, "RUNTIME_INIT_DONE python=${RuntimeManager.pythonLocation.isAvailable} aria2=${RuntimeManager.aria2Location.isAvailable}")
     }
 
     @Test
@@ -35,12 +42,12 @@ class YTDLPPlatformSmokeTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val versionRequest = YTDLRequest(emptyList())
             .addOption("--version")
-        val version = RuntimeManager.execute(versionRequest, usingCacheDir = false).out.trim()
+        val version = executeWithTimeout(versionRequest, timeoutSeconds = 30).out.trim()
 
         val listRequest = YTDLRequest(emptyList())
             .addOption("--list-extractors")
             .addOption("--no-warnings")
-        val output = RuntimeManager.execute(listRequest, usingCacheDir = false).out
+        val output = executeWithTimeout(listRequest, timeoutSeconds = 30).out
         val extractors = output.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
 
         val expectedPlatforms = listOf(
@@ -99,7 +106,7 @@ class YTDLPPlatformSmokeTest {
                 .addOption("--extractor-retries", 0)
 
             try {
-                val result = RuntimeManager.execute(request, usingCacheDir = false)
+                val result = executeWithTimeout(request, timeoutSeconds = 30)
                 val jsonLine = result.out.lineSequence()
                     .map { it.trim() }
                     .lastOrNull { it.startsWith("{") && it.endsWith("}") }
@@ -164,7 +171,7 @@ class YTDLPPlatformSmokeTest {
                     .addOption("-o", "%(id)s.%(ext)s")
 
                 try {
-                    val result = RuntimeManager.execute(request, usingCacheDir = false)
+                    val result = executeWithTimeout(request, timeoutSeconds = 45)
                     val downloadedFile = outputDir.walkTopDown()
                         .firstOrNull { it.isFile && it.length() > 0L }
 
@@ -198,6 +205,35 @@ class YTDLPPlatformSmokeTest {
         }
     }
 
+    private fun executeWithTimeout(
+        request: YTDLRequest,
+        timeoutSeconds: Long
+    ): com.kirinyt.app.core.models.ExecuteResponse {
+        val processId = "platform-smoke-${UUID.randomUUID()}"
+        val future = commandExecutor.submit<com.kirinyt.app.core.models.ExecuteResponse> {
+            RuntimeManager.execute(
+                request,
+                processId = processId,
+                usingCacheDir = false
+            )
+        }
+
+        return try {
+            future.get(timeoutSeconds, TimeUnit.SECONDS)
+        } catch (timeout: TimeoutException) {
+            val process = RuntimeManager.idProcessMap[processId]
+            RuntimeManager.destroyProcessById(processId)
+            process?.destroyForcibly()
+            future.cancel(true)
+            Log.e(TAG, "COMMAND_TIMEOUT seconds=$timeoutSeconds")
+            throw IllegalStateException("yt-dlp command exceeded ${timeoutSeconds}s and was terminated", timeout)
+        } catch (error: ExecutionException) {
+            val cause = error.cause
+            if (cause is Exception) throw cause
+            throw error
+        }
+    }
+
     private data class Sample(
         val name: String,
         val url: String
@@ -205,5 +241,8 @@ class YTDLPPlatformSmokeTest {
 
     companion object {
         private const val TAG = "KirinYTPlatformSmoke"
+        private val commandExecutor = Executors.newCachedThreadPool { runnable ->
+            Thread(runnable, "KirinYT-platform-smoke").apply { isDaemon = true }
+        }
     }
 }
