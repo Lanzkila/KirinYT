@@ -86,27 +86,19 @@ abstract class PackageBase {
         val baseDir = File(context.noBackupFilesDir, RuntimeManager.BASENAME)
         val packageDir = File(baseDir, "$packagesRoot/$packageFolderName")
         val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        //try init bundled
         val bundledZip = File(context.applicationInfo.nativeLibraryDir, bundledZipName)
-        val installedPackage = if (apkPackage.isNotBlank()) {
-            runCatching { context.packageManager.getApplicationInfo(apkPackage, 0) }.getOrNull()
-        } else {
-            null
-        }
-
-        if (installedPackage != null) {
-            // Prefer the installed helper APK. Unpacking both the app bundle and helper
-            // APK duplicates large runtime archives and slows first launch needlessly.
-            val apkBundledZip = File(installedPackage.nativeLibraryDir, bundledZipName)
-            val runtimeZip = if (apkBundledZip.exists()) apkBundledZip else bundledZip
-            initBundled(
-                context,
-                runtimeZip,
-                getDownloadedDir(context),
-                packageApkVersion = getDownloadedPackageAppVersion(context)
-            )
-        } else {
-            // Fall back to the runtime bundled inside the main app.
-            initBundled(context, bundledZip, packageDir)
+        initBundled(context, bundledZip, packageDir)
+        if (apkPackage.isNotBlank()) {
+            //try init from package apk
+            try {
+                context.packageManager.getApplicationInfo(apkPackage, 0)
+            } catch(e: Exception) {
+                null
+            }?.apply {
+                val apkBundledZip = File(this.nativeLibraryDir, bundledZipName)
+                initBundled(context, apkBundledZip, getDownloadedDir(context), packageApkVersion = getDownloadedPackageAppVersion(context))
+            }
         }
 
         location = getLocation(context, baseDir)
