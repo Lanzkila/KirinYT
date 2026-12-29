@@ -1,6 +1,10 @@
 package com.kirinyt.app.ui.player
 
+import android.app.Activity
+import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.view.View
+import android.widget.FrameLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -33,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import kotlinx.coroutines.delay
@@ -58,6 +64,10 @@ import kotlinx.coroutines.delay
 internal fun KirinPlayerChrome(
     player: Player?,
     style: PlayerStyle,
+    activity: Activity,
+    videoSurface: View,
+    feedbackHost: FrameLayout,
+    gesturePreferences: SharedPreferences,
     shuffleEnabled: Boolean,
     repeatMode: Int,
     playbackSpeed: Float,
@@ -157,12 +167,42 @@ internal fun KirinPlayerChrome(
             else -> Color(0xE51D1D23)
         }
 
-        Box(
-            modifier = Modifier.fillMaxSize().clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-            ) {
-                if (!locked) controlsVisible = !controlsVisible
+        val currentPlayerState = rememberUpdatedState(player)
+        val currentDurationState = rememberUpdatedState(durationMs)
+        val currentLockedState = rememberUpdatedState(locked)
+
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { context ->
+                KirinPlayerGestureLayer(
+                    context = context,
+                    activity = activity,
+                    videoSurface = videoSurface,
+                    feedbackHost = feedbackHost,
+                    prefs = gesturePreferences,
+                    initiallyEnabled = !locked,
+                    onSingleTap = {
+                        if (!currentLockedState.value) controlsVisible = !controlsVisible
+                    },
+                    onDoubleTap = { leftHalf ->
+                        val activePlayer = currentPlayerState.value
+                        if (!currentLockedState.value && activePlayer != null &&
+                            currentDurationState.value > 0L
+                        ) {
+                            val target = if (leftHalf) {
+                                (activePlayer.currentPosition - 10_000L).coerceAtLeast(0L)
+                            } else {
+                                (activePlayer.currentPosition + 10_000L)
+                                    .coerceAtMost(currentDurationState.value)
+                            }
+                            activePlayer.seekTo(target)
+                            controlsVisible = true
+                        }
+                    },
+                )
+            },
+            update = { gestureLayer ->
+                gestureLayer.updateGesturesEnabled(!locked)
             },
         )
 
