@@ -1,9 +1,9 @@
-KirinYT 1.9.7 Pre-release
+KirinYT 1.9.7.1 Pre-release
 30 December 2026
-Publish the Android source changes since the v1.9.6.3 pre-release as KirinYT 1.9.7 for device testing.
-Include the built-in local media player, playback queue, background playback and eight selectable player layouts.
-Include reusable audio/video download profiles and the related queue and settings improvements.
-Include the Instagram download policy, launcher icon safe-area corrections, and Android platform smoke validation.
-Use release-notes/v1.9.7.md as the curated release notes.
-Run unit tests, build and sign the five GitHub APK variants, verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
-Publish this build as a GitHub Pre-release only. Do not promote it to Stable automatically.
+Build the merged KirinYT main branch after the v1.9.7 pre-release for device testing.
+Restore the original dragon + play artwork as the default launcher icon.
+Add five selectable vector launcher designs: Fox, Phoenix, Koi, Guardian Lion and Serpent.
+Match launcher foreground scale to the YTDLnis reference safe-area dimensions.
+Use release-notes/v1.9.7.1.md as the curated release notes.
+Run unit tests, build and sign all five GitHub APK variants, verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
+Publish as a GitHub Pre-release only. Do not promote it to Stable automatically.
