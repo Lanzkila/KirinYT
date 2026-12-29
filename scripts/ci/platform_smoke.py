@@ -83,12 +83,8 @@ def find_android_apk(apk_dir: pathlib.Path) -> pathlib.Path:
         try:
             with zipfile.ZipFile(apk) as archive:
                 names = set(archive.namelist())
-                has_python = any(
-                    name.endswith("/lib/x86_64/libpython.zip.so") for name in names
-                )
-                has_aria = any(
-                    name.endswith("/lib/x86_64/libaria2c.zip.so") for name in names
-                )
+                has_python = "lib/x86_64/libpython.zip.so" in names
+                has_aria = "lib/x86_64/libaria2c.zip.so" in names
                 if has_python and has_aria and "res/raw/ytdlp" in names:
                     return apk
         except (OSError, zipfile.BadZipFile):
