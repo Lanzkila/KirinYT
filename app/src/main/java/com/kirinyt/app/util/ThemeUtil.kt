@@ -63,17 +63,19 @@ object ThemeUtil {
     ) {
         object Default : AppIcon(R.string.defaultValue, R.mipmap.ic_launcher, "Default")
         object Fox : AppIcon(R.string.icon_fox, R.mipmap.ic_launcher_light, "LightIcon")
-        object Music : AppIcon(R.string.audio, R.mipmap.ic_launcher_dark, "DarkIcon")
+        object Phoenix : AppIcon(R.string.icon_phoenix, R.mipmap.ic_launcher_dark, "DarkIcon")
         object Koi : AppIcon(R.string.icon_koi, R.mipmap.ic_launcher_blue, "BlueIcon")
         object GuardianLion : AppIcon(R.string.icon_guardian_lion, R.mipmap.ic_launcher_green, "GreenIcon")
+        object Serpent : AppIcon(R.string.icon_serpent, R.mipmap.ic_launcher_serpent, "SerpentIcon")
     }
 
     val availableIcons = listOf(
         AppIcon.Default,
         AppIcon.Fox,
-        AppIcon.Music,
+        AppIcon.Phoenix,
         AppIcon.Koi,
         AppIcon.GuardianLion,
+        AppIcon.Serpent,
     )
 
     fun recreateMain() {
@@ -165,6 +167,7 @@ object ThemeUtil {
             "darkicon" -> "DarkIcon"
             "blueicon" -> "BlueIcon"
             "greenicon" -> "GreenIcon"
+            "serpenticon" -> "SerpentIcon"
             else -> "Default"
         }
 

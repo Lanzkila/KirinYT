@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:left="13dp"
-        android:top="13dp"
-        android:right="13dp"
-        android:bottom="13dp">
-        <bitmap
-            android:src="@drawable/kirinyt_gemini_download"
-            android:gravity="fill" />
-    </item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <group android:pivotX="256" android:pivotY="256" android:scaleX="0.68" android:scaleY="0.72" android:translateX="1" android:translateY="52">
+
+        <path android:pathData="M156,207 C130,192 126,166 143,143 C169,108 211,88 249,96 C281,103 299,128 296,153 C293,176 274,191 253,184 C233,177 228,157 239,143 C216,134 192,145 178,164 C164,183 166,201 184,216 C173,220 163,215 156,207 Z" android:fillColor="#102C42" android:strokeColor="#61E8F4" android:strokeWidth="12" android:strokeLineJoin="round"/>
+        <path android:pathData="M356,171 C382,186 386,212 369,235 C343,270 301,290 263,282 C231,275 213,250 216,225 C219,202 238,187 259,194 C279,201 284,221 273,236 C295,245 320,233 334,215 C348,197 345,178 329,162 C340,160 349,165 356,171 Z" android:fillColor="#2B1F46" android:strokeColor="#B16AFF" android:strokeWidth="12" android:strokeLineJoin="round"/>
+        <path android:pathData="M148,145 L106,112 L115,165 L94,193 L143,197 Z" android:fillColor="#102C42" android:strokeColor="#61E8F4" android:strokeWidth="9" android:strokeLineJoin="round"/>
+        <path android:pathData="M363,230 L406,263 L397,210 L418,182 L369,179 Z" android:fillColor="#2B1F46" android:strokeColor="#B16AFF" android:strokeWidth="9" android:strokeLineJoin="round"/>
+        <path android:pathData="M183,174 C194,166 205,164 216,167" android:fillColor="@android:color/transparent" android:strokeColor="#D5FBFF" android:strokeWidth="7" android:strokeLineCap="round"/>
+        <path android:pathData="M329,224 C318,232 307,234 296,231" android:fillColor="@android:color/transparent" android:strokeColor="#E5C9FF" android:strokeWidth="7" android:strokeLineCap="round"/>
+        <path android:pathData="M166,150 C176,139 190,131 204,126 M346,250 C336,261 322,269 308,274" android:fillColor="@android:color/transparent" android:strokeColor="#61B7D4" android:strokeWidth="7" android:strokeLineCap="round"/>
+
+        <path android:pathData="M204,178 L204,267 Q204,281 217,274 L301,228 Q315,220 301,212 L217,166 Q204,159 204,178 Z" android:fillColor="#07101E" android:strokeColor="#07101E" android:strokeWidth="15"/>
+        <path android:pathData="M211,178 L211,260 Q211,269 220,264 L295,223 Q304,218 295,213 L220,173 Q211,168 211,178 Z" android:fillColor="#75DDF4"/>
+        <path android:pathData="M214,180 L214,256" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"/>
+
+    </group>
+</vector>
