@@ -974,6 +974,10 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             downloadItem.url,
             downloadItem.playlistURL
         )
+        val isInstagramDownload = InstagramDownloadPolicy.isInstagramDownload(
+            downloadItem.url,
+            downloadItem.playlistURL
+        )
 
         val aria2 = sharedPreferences.getBoolean("aria2", false)
         if (aria2) {
@@ -986,6 +990,13 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
                 ytDlRequest.addOption(
                     "--downloader",
                     BilibiliDownloadPolicy.NATIVE_HTTP_DOWNLOADER
+                )
+            } else if (isInstagramDownload) {
+                // Instagram's signed CDN URLs can fail when fetched through aria2c.
+                // Keep Reels and accessible Live replays on yt-dlp's native HTTP downloader.
+                ytDlRequest.addOption(
+                    "--downloader",
+                    InstagramDownloadPolicy.NATIVE_HTTP_DOWNLOADER
                 )
             }
         }
@@ -1130,9 +1141,9 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
             if (canUseWriteInfoJson && downloadItem.playlistURL.isNullOrBlank()) {
                 val infoJsonURL = downloadItem.url
 
-                if (isBilibiliDownload) {
-                    // Bilibili format URLs are signed CDN URLs. Re-extract at download time
-                    // instead of reusing cached URLs from the format-selection screen.
+                if (isBilibiliDownload || isInstagramDownload) {
+                    // These extractors provide CDN URLs that should be refreshed at download time.
+                    // Re-extract metadata instead of loading cached media URLs from format selection.
                     ytDlRequest.addWriteInfoJson(infoJsonURL)
                 } else {
                     val infoJsonFile = getInfoJsonFile(infoJsonURL)
