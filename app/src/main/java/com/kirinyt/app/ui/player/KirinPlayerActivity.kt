@@ -38,6 +38,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
@@ -161,6 +162,10 @@ class KirinPlayerActivity : AppCompatActivity() {
                     KirinPlayerChrome(
                         player = composeController,
                         style = selectedPlayerStyle,
+                        activity = this@KirinPlayerActivity,
+                        videoSurface = playerView.videoSurfaceView ?: playerView,
+                        feedbackHost = playerContainer,
+                        gesturePreferences = PreferenceManager.getDefaultSharedPreferences(this@KirinPlayerActivity),
                         shuffleEnabled = composeShuffleEnabled,
                         repeatMode = composeRepeatMode,
                         playbackSpeed = composePlaybackSpeed,
