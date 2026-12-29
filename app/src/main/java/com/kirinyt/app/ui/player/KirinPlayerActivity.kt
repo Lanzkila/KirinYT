@@ -695,11 +695,6 @@ class KirinPlayerActivity : AppCompatActivity() {
                 (playerContainer.parent as? View)?.layoutParams = it
                 normalPlayerColumnParams = null
             }
-            fullscreenQueuePane?.let { pane ->
-                pane.visibility = normalQueuePaneVisibility ?: View.VISIBLE
-                fullscreenQueuePane = null
-                normalQueuePaneVisibility = null
-            }
             normalSystemUiVisibility?.let {
                 window.decorView.systemUiVisibility = it
                 normalSystemUiVisibility = null
