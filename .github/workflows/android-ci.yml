@@ -85,31 +85,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -memory 2048
           disable-animations: true
           script: |
-            set -Eeuo pipefail
-
             adb wait-for-device
-
-            wait_for_android_service() {
-              local service="$1"
-              echo "Waiting for Android service: $service"
-              if ! timeout 300s bash -c 'until adb shell service check "$1" 2>&1 | grep -qi "found"; do sleep 2; done' _ "$service"; then
-                echo "::error::Android service '$service' did not become available."
-                echo "sys.boot_completed=$(adb shell getprop sys.boot_completed || true)"
-                adb shell service list | grep -E 'package|activity' || true
-                adb logcat -b all -d -t 1500 | tail -n 300 || true
-                return 1
-              fi
-              adb shell service check "$service"
-            }
-
-            # The emulator action waits for sys.boot_completed, but framework
-            # services may still be starting. Do not install APKs until both
-            # Package Manager and Activity Manager are actually available.
-            wait_for_android_service package
-            wait_for_android_service activity
-
-            set +e
-            ./gradlew --no-daemon :app:connectedGithubDebugAndroidTest --stacktrace
-            gradle_status=$?
-            adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W || true
-            exit "$gradle_status"
+            # android-emulator-runner executes script lines in separate shells.
+            # Keep each compound command on one line so shell state is not lost.
+            timeout 300s sh -c 'until adb shell service check package 2>&1 | grep -qi found; do sleep 2; done' || { echo "::error::Package Manager did not become available"; adb shell getprop sys.boot_completed || true; adb shell service list | grep -E "package|activity" || true; adb logcat -b all -d -t 1500 | tail -n 300 || true; exit 1; }
+            timeout 300s sh -c 'until adb shell service check activity 2>&1 | grep -qi found; do sleep 2; done' || { echo "::error::Activity Manager did not become available"; adb shell getprop sys.boot_completed || true; adb shell service list | grep -E "package|activity" || true; adb logcat -b all -d -t 1500 | tail -n 300 || true; exit 1; }
+            bash -c './gradlew --no-daemon :app:connectedGithubDebugAndroidTest --stacktrace; result=$?; adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W || true; exit "$result"'
