@@ -83,8 +83,13 @@ def find_android_apk(apk_dir: pathlib.Path) -> pathlib.Path:
         try:
             with zipfile.ZipFile(apk) as archive:
                 names = set(archive.namelist())
-                has_python = "lib/x86_64/libpython.zip.so" in names
-                has_aria = "lib/x86_64/libaria2c.zip.so" in names
+                # Python is a zipped runtime; aria2c 3.1.0 is a standalone
+                # static executable and intentionally has no .zip.so payload.
+                has_python = (
+                    "lib/x86_64/libpython.so" in names
+                    and "lib/x86_64/libpython.zip.so" in names
+                )
+                has_aria = "lib/x86_64/libaria2c.so" in names
                 has_ytdlp = any(
                     name == "res/raw/ytdlp"
                     or name == "res/raw/ytdlp.py"
@@ -98,7 +103,7 @@ def find_android_apk(apk_dir: pathlib.Path) -> pathlib.Path:
 
     inspected = ", ".join(apk.name for apk in apks)
     raise RuntimeError(
-        "No built APK contains res/raw/ytdlp and both x86_64 helper runtimes. "
+        "No built APK contains res/raw/ytdlp, the x86_64 Python runtime and the static aria2c executable. "
         f"Inspected: {inspected}"
     )
 
@@ -127,13 +132,23 @@ def validate_runtime_apk(apk_path: pathlib.Path, runtime: str) -> None:
     payload = f"lib/x86_64/lib{runtime}.zip.so"
     with zipfile.ZipFile(apk_path) as archive:
         names = set(archive.namelist())
-        missing = [name for name in (executable, payload) if name not in names]
-        if missing:
-            raise RuntimeError(f"{apk_path.name} is missing: {', '.join(missing)}")
+        if executable not in names:
+            raise RuntimeError(f"{apk_path.name} is missing executable: {executable}")
         check_elf_x86_64(archive.read(executable), f"{apk_path.name}:{executable}")
-        check_zip_payload(archive.read(payload), f"{apk_path.name}:{payload}")
-    log(f"APK_RUNTIME_PASS name={apk_path.name} runtime={runtime} abi=x86_64")
 
+        # Python's standard library is delivered in libpython.zip.so.
+        # aria2c 3.1.0 is statically linked and only ships libaria2c.so.
+        payload_present = payload in names
+        if runtime == "python" and not payload_present:
+            raise RuntimeError(f"{apk_path.name} is missing Python runtime archive: {payload}")
+        if payload_present:
+            check_zip_payload(archive.read(payload), f"{apk_path.name}:{payload}")
+
+    payload_status = "present" if payload_present else "not-required-static-runtime"
+    log(
+        f"APK_RUNTIME_PASS name={apk_path.name} runtime={runtime} "
+        f"abi=x86_64 payload={payload_status}"
+    )
 
 def extract_bundled_ytdlp(apk_path: pathlib.Path, destination: pathlib.Path) -> pathlib.Path:
     with zipfile.ZipFile(apk_path) as archive:
