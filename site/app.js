@@ -55,6 +55,12 @@ function setReleaseCard(kind, release) {
   title.textContent = release.name || release.tag_name || (isStable ? 'Latest stable' : 'Latest pre-release');
   date.textContent = formatDate(release.published_at);
   link.href = release.html_url || RELEASES_URL;
+  if (isStable) {
+    const heroDownload = $('heroDownload');
+    const bottomDownload = $('bottomDownload');
+    if (heroDownload) heroDownload.href = link.href;
+    if (bottomDownload) bottomDownload.href = link.href;
+  }
 }
 
 async function loadReleaseChannels() {
