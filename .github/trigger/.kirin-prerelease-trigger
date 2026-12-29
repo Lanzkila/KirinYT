@@ -1,7 +1,9 @@
-KirinYT 1.9.6.3 Pre-release
-29 December 2026
-Use the five Gemini-generated artworks for the Default, Terminal, Music, Download and Video launcher choices.
-Add matching Android 13+ monochrome themed glyphs for the dragon, wolf, kitsune, koi and shisa icons.
-Fix Bilibili CDN downloads by using yt-dlp native HTTP transfer with bounded chunk handling and fresh signed URLs.
-Preserve Japanese, Chinese and other UTF-8 download titles in process output.
-Run unit tests, build and sign all APK variants, verify package ID, version, signatures and checksums.
+KirinYT 1.9.7 Pre-release
+30 December 2026
+Publish the Android source changes since the v1.9.6.3 pre-release as KirinYT 1.9.7 for device testing.
+Include the built-in local media player, playback queue, background playback and eight selectable player layouts.
+Include reusable audio/video download profiles and the related queue and settings improvements.
+Include the Instagram download policy, launcher icon safe-area corrections, and Android platform smoke validation.
+Use release-notes/v1.9.7.md as the curated release notes.
+Run unit tests, build and sign the five GitHub APK variants, verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
+Publish this build as a GitHub Pre-release only. Do not promote it to Stable automatically.
