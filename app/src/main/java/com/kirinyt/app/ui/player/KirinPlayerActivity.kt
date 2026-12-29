@@ -34,6 +34,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -48,6 +49,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.kirinyt.app.R
 import com.kirinyt.app.services.KirinPlayerService
 
+@UnstableApi
 class KirinPlayerActivity : AppCompatActivity() {
     private lateinit var playerView: PlayerView
     private lateinit var playerToolbar: MaterialToolbar
