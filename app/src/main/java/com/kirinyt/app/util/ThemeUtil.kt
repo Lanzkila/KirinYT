@@ -62,18 +62,18 @@ object ThemeUtil {
         val activityAlias: String
     ) {
         object Default : AppIcon(R.string.defaultValue, R.mipmap.ic_launcher, "Default")
-        object Terminal : AppIcon(R.string.terminal, R.mipmap.ic_launcher_light, "LightIcon")
+        object Fox : AppIcon(R.string.icon_fox, R.mipmap.ic_launcher_light, "LightIcon")
         object Music : AppIcon(R.string.audio, R.mipmap.ic_launcher_dark, "DarkIcon")
-        object Download : AppIcon(R.string.download, R.mipmap.ic_launcher_blue, "BlueIcon")
-        object Video : AppIcon(R.string.video, R.mipmap.ic_launcher_green, "GreenIcon")
+        object Koi : AppIcon(R.string.icon_koi, R.mipmap.ic_launcher_blue, "BlueIcon")
+        object GuardianLion : AppIcon(R.string.icon_guardian_lion, R.mipmap.ic_launcher_green, "GreenIcon")
     }
 
     val availableIcons = listOf(
         AppIcon.Default,
-        AppIcon.Terminal,
+        AppIcon.Fox,
         AppIcon.Music,
-        AppIcon.Download,
-        AppIcon.Video,
+        AppIcon.Koi,
+        AppIcon.GuardianLion,
     )
 
     fun recreateMain() {

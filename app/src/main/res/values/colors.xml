@@ -6,6 +6,10 @@
     <color name="light_grey">#A6A6A6</color>
     <color name="icon_bg">#FFFFFF</color>
     <color name="icon_fg">#db2e2e</color>
+    <color name="kirinyt_icon_bg_default">#FFFFFF</color>
+    <color name="kirinyt_icon_bg_fox">#101A2D</color>
+    <color name="kirinyt_icon_bg_koi">#FFFFFF</color>
+    <color name="kirinyt_icon_bg_guardian">#171522</color>
 
 
     <color name="blue_md_theme_light_primary">#0058CB</color>
