@@ -84,7 +84,12 @@ object RuntimeManager {
         PackageItem("Aria2c", Aria2c)
     )
 
-    fun init(appContext: Context) {
+    fun init(appContext: Context) = initInternal(appContext, smokeTest = false)
+
+    /** Initializes only Python and aria2c for the CI platform smoke suite. */
+    fun initForPlatformSmokeTest(appContext: Context) = initInternal(appContext, smokeTest = true)
+
+    private fun initInternal(appContext: Context, smokeTest: Boolean) {
         if (initialized) return
 
         synchronized(initLock) {
@@ -102,7 +107,14 @@ object RuntimeManager {
                     val deno = Deno.getInstance()
 
                     coroutineScope {
-                        val packages = listOf(python, ffmpeg, aria2c, nodeJS, quickJS, deno)
+                        // CI probes only need Python to run yt-dlp and aria2c to compare
+                        // the external downloader. Skip unpacking optional FFmpeg/JS runtimes
+                        // on the slow software-emulated CI device.
+                        val packages = if (smokeTest) {
+                            listOf(python, aria2c)
+                        } else {
+                            listOf(python, ffmpeg, aria2c, nodeJS, quickJS, deno)
+                        }
                         packages.map { pkg ->
                             async {
                                 pkg.init(appContext)
@@ -110,13 +122,13 @@ object RuntimeManager {
                         }.awaitAll()
                     }
 
-                    //find location of libraries either from bundled or downloaded paths
+                    // Find locations either from installed helper APKs or the app bundle.
                     pythonLocation = python.location
-                    ffmpegLocation = ffmpeg.location
+                    ffmpegLocation = if (smokeTest) ffmpeg.getLocation(appContext, baseDir) else ffmpeg.location
                     aria2Location = aria2c.location
-                    nodeLocation = nodeJS.location
-                    denoLocation = deno.location
-                    quickJsLocation = quickJS.location
+                    nodeLocation = if (smokeTest) nodeJS.getLocation(appContext, baseDir) else nodeJS.location
+                    denoLocation = if (smokeTest) deno.getLocation(appContext, baseDir) else deno.location
+                    quickJsLocation = if (smokeTest) quickJS.getLocation(appContext, baseDir) else quickJS.location
 
                     val ytdlpDir = File(baseDir, ytdlpDirName)
                     ytdlpPath = File(ytdlpDir, ytdlpBin)
