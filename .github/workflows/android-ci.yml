@@ -112,7 +112,8 @@ jobs:
             bash -c 'for attempt in 1 2; do if adb install -r "$RUNNER_TEMP/aria2c-x86_64.apk"; then exit 0; fi; echo "::warning::aria2c install attempt $attempt failed; reapplying CI verifier settings before retry"; adb shell settings put global verifier_verify_adb_installs 0; adb shell settings put global package_verifier_enable 0; sleep 5; done; echo "::error::aria2c helper APK could not be installed after retry"; adb logcat -d -v brief | grep -iE "package.?verifier|verification|INSTALL_FAILED" | tail -n 100 || true; exit 1'
             adb shell pm path com.deniscerri.ytdl.python
             adb shell pm path com.deniscerri.ytdl.aria2c
-            emulator_abi="$(adb shell getprop ro.product.cpu.abi | tr -d '\r')"
-            echo "Emulator ABI: $emulator_abi"
-            test "$emulator_abi" = "x86_64"
-            bash -c "./gradlew --no-daemon -PkirinytCiTestAbi=$emulator_abi :app:connectedGithubDebugAndroidTest --stacktrace; result=\$?; adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W || true; exit \"\$result\""
+            adb shell getprop ro.product.cpu.abi
+            # This AVD is explicitly configured as x86_64. android-emulator-runner
+            # executes each script line in a separate shell, so do not pass shell
+            # variables from one line into another.
+            bash -c './gradlew --no-daemon -PkirinytCiTestAbi=x86_64 :app:connectedGithubDebugAndroidTest --stacktrace; result=$?; adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W || true; exit "$result"'
