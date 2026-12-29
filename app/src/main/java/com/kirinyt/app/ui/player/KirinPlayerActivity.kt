@@ -389,9 +389,279 @@ class KirinPlayerActivity : AppCompatActivity() {
             }
         )
         speedButton.text = getString(R.string.player_speed_value, player.playbackParameters.speed)
+        composeShuffleEnabled = player.shuffleModeEnabled
+        composeRepeatMode = player.repeatMode
+        composePlaybackSpeed = player.playbackParameters.speed
+        composeResizeMode = resizeModeForIndex(resizeModeIndex)
+        composeControlsLocked = playerControlsLocked
         pictureInPictureButton.isVisible =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
                 mediaItem?.mediaMetadata?.mediaType == MediaMetadata.MEDIA_TYPE_VIDEO
+    }
+
+    private data class TrackChoice(
+        val group: androidx.media3.common.Tracks.Group,
+        val trackIndex: Int,
+        val label: String,
+        val selected: Boolean,
+    )
+
+    private fun resizeModeForIndex(index: Int): Int = when (index.coerceIn(0, 2)) {
+        1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+        2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
+        else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
+    }
+
+    private fun cycleResizeMode() {
+        resizeModeIndex = (resizeModeIndex + 1) % 3
+        composeResizeMode = resizeModeForIndex(resizeModeIndex)
+        playerView.resizeMode = composeResizeMode
+        getPreferences(MODE_PRIVATE).edit().putInt("player_resize_mode", resizeModeIndex).apply()
+        val label = when (resizeModeIndex) {
+            1 -> "Zoom"
+            2 -> "Fill"
+            else -> "Fit"
+        }
+        Toast.makeText(this, "Video display: " + label, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setPlaybackSpeed(speed: Float) {
+        if (!speed.isFinite()) return
+        val safeSpeed = speed.coerceIn(0.25f, 3f)
+        controller?.playbackParameters = PlaybackParameters(safeSpeed, 1f)
+        composePlaybackSpeed = safeSpeed
+        refreshPlayerUi()
+    }
+
+    private fun skipToPreviousItem() {
+        val player = controller ?: return
+        if (player.currentPosition > 3_000L || !player.hasPreviousMediaItem()) {
+            player.seekTo(0L)
+        } else {
+            player.seekToPreviousMediaItem()
+        }
+        player.play()
+    }
+
+    private fun skipToNextItem() {
+        val player = controller ?: return
+        if (player.hasNextMediaItem()) {
+            player.seekToNextMediaItem()
+            player.play()
+        } else {
+            Toast.makeText(this, "No next item in the queue.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showQueueDialog() {
+        val player = controller ?: return
+        if (player.mediaItemCount == 0) {
+            Toast.makeText(this, R.string.player_queue_empty, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = List(player.mediaItemCount) { index ->
+            val title = player.getMediaItemAt(index).mediaMetadata.title?.toString()
+            (if (index == player.currentMediaItemIndex) "▶  " else "") +
+                (title?.takeIf { it.isNotBlank() } ?: getString(R.string.player_track_number, index + 1))
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Queue / Playlist")
+            .setSingleChoiceItems(labels.toTypedArray(), player.currentMediaItemIndex) { dialog, index ->
+                player.seekToDefaultPosition(index)
+                player.play()
+                dialog.dismiss()
+            }
+            .setNeutralButton("Add media") { _, _ ->
+                openFilesLauncher.launch(arrayOf("audio/*", "video/*"))
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showAudioTrackPicker() {
+        showTrackSelection(C.TRACK_TYPE_AUDIO, "Audio track")
+    }
+
+    private fun showSubtitleOptions() {
+        val options = arrayOf("Select subtitle track", "Open external subtitle", "Turn subtitles off")
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Subtitles")
+            .setItems(options) { _, selected ->
+                when (selected) {
+                    0 -> showTrackSelection(C.TRACK_TYPE_TEXT, "Subtitle track")
+                    1 -> openSubtitleLauncher.launch(arrayOf("text/*", "application/x-subrip", "application/octet-stream"))
+                    else -> {
+                        val player = controller ?: return@setItems
+                        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                            .clearOverridesOfType(C.TRACK_TYPE_TEXT)
+                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                            .build()
+                    }
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showTrackSelection(trackType: Int, title: String) {
+        val player = controller ?: return
+        val choices = mutableListOf<TrackChoice>()
+        player.currentTracks.groups.forEach { group ->
+            if (group.type == trackType) {
+                for (index in 0 until group.length) {
+                    if (!group.isTrackSupported(index)) continue
+                    val format = group.getTrackFormat(index)
+                    val base = format.label?.takeIf { it.isNotBlank() }
+                        ?: format.language?.takeIf { it.isNotBlank() }
+                        ?: if (trackType == C.TRACK_TYPE_AUDIO) "Audio track" else "Subtitle track"
+                    val detail = if (format.language != null && format.language != base) {
+                        base + " · " + format.language
+                    } else base
+                    choices += TrackChoice(group, index, detail, group.isTrackSelected(index))
+                }
+            }
+        }
+        if (choices.isEmpty()) {
+            Toast.makeText(this, "No supported " + title.lowercase() + " found.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val firstChoice = if (trackType == C.TRACK_TYPE_TEXT) "Off" else "Automatic"
+        val labels = listOf(firstChoice) + choices.map { it.label }
+        val selectedIndex = choices.indexOfFirst { it.selected }.let {
+            if (trackType == C.TRACK_TYPE_TEXT && it < 0) 0 else if (it >= 0) it + 1 else 0
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setSingleChoiceItems(labels.toTypedArray(), selectedIndex) { dialog, selected ->
+                val builder = player.trackSelectionParameters.buildUpon()
+                    .clearOverridesOfType(trackType)
+                if (trackType == C.TRACK_TYPE_TEXT && selected == 0) {
+                    builder.setTrackTypeDisabled(trackType, true)
+                } else {
+                    builder.setTrackTypeDisabled(trackType, false)
+                    if (selected > 0) {
+                        val choice = choices[selected - 1]
+                        builder.setOverrideForType(
+                            TrackSelectionOverride(choice.group.mediaTrackGroup, choice.trackIndex)
+                        )
+                    }
+                }
+                player.trackSelectionParameters = builder.build()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun attachExternalSubtitle(uri: Uri?) {
+        if (uri == null) return
+        val player = controller ?: return
+        runCatching {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val currentIndex = player.currentMediaItemIndex
+        val current = player.currentMediaItem ?: return
+        val extension = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        val mimeType = when (extension) {
+            "vtt" -> MimeTypes.TEXT_VTT
+            "srt" -> MimeTypes.APPLICATION_SUBRIP
+            else -> contentResolver.getType(uri) ?: MimeTypes.APPLICATION_SUBRIP
+        }
+        val subtitle = MediaItem.SubtitleConfiguration.Builder(uri)
+            .setMimeType(mimeType)
+            .setLanguage("und")
+            .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+            .build()
+        val updated = current.buildUpon()
+            .setSubtitleConfigurations(current.localConfiguration?.subtitleConfigurations.orEmpty() + subtitle)
+            .build()
+        val items = List(player.mediaItemCount) { index ->
+            if (index == currentIndex) updated else player.getMediaItemAt(index)
+        }
+        val position = player.currentPosition
+        val wasPlaying = player.playWhenReady
+        player.setMediaItems(items, currentIndex, position)
+        player.prepare()
+        player.playWhenReady = wasPlaying
+        Toast.makeText(this, "External subtitle added.", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showPlayerStyleDialog() {
+        val styles = PlayerStyle.entries
+        val labels = styles.map { it.title }.toTypedArray()
+        val selected = styles.indexOf(selectedPlayerStyle).coerceAtLeast(0)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.player_design)
+            .setSingleChoiceItems(labels, selected) { dialog, index ->
+                selectedPlayerStyle = styles[index]
+                PlayerStyleStore.save(this, selectedPlayerStyle)
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun togglePlayerFullscreen() {
+        playerFullscreen = !playerFullscreen
+        applyPlayerChromeVisibility()
+    }
+
+    private fun setPlayerControlsLocked(locked: Boolean) {
+        playerControlsLocked = locked
+        composeControlsLocked = locked
+        applyPlayerChromeVisibility()
+    }
+
+    private fun applyPlayerChromeVisibility() {
+        if (!::playerToolbar.isInitialized) return
+        val pip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && isInPictureInPictureMode
+        val hideOutside = playerFullscreen || playerControlsLocked || pip
+        playerToolbar.isVisible = !hideOutside
+        nowPlaying.isVisible = !hideOutside
+        queueSummary.isVisible = !hideOutside
+        queueList.isVisible = !hideOutside
+        (controls.parent as? View)?.isVisible = false
+
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            (queueSummary.parent as? View)?.isVisible = !hideOutside
+        }
+
+        if (playerFullscreen && !pip) {
+            if (normalPlayerContainerParams == null) {
+                val current = playerContainer.layoutParams
+                normalPlayerContainerParams = if (current is LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams(current)
+                } else {
+                    ViewGroup.LayoutParams(current)
+                }
+            }
+            playerContainer.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+            if (normalSystemUiVisibility == null) {
+                normalSystemUiVisibility = window.decorView.systemUiVisibility
+            }
+            window.decorView.systemUiVisibility =
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+        } else {
+            normalPlayerContainerParams?.let {
+                playerContainer.layoutParams = it
+                normalPlayerContainerParams = null
+            }
+            normalSystemUiVisibility?.let {
+                window.decorView.systemUiVisibility = it
+                normalSystemUiVisibility = null
+            }
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("player_fullscreen", playerFullscreen)
+        outState.putBoolean("player_controls_locked", playerControlsLocked)
+        super.onSaveInstanceState(outState)
     }
 
     private fun enterPictureInPictureIfSupported() {
@@ -430,10 +700,8 @@ class KirinPlayerActivity : AppCompatActivity() {
         newConfig: Configuration
     ) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        controls.isVisible = !isInPictureInPictureMode
-        queueSummary.isVisible = !isInPictureInPictureMode
-        queueList.isVisible = !isInPictureInPictureMode
         playerChromeView.isVisible = !isInPictureInPictureMode
+        applyPlayerChromeVisibility()
         playerView.useController = false
     }
 
