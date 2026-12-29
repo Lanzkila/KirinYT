@@ -17,8 +17,8 @@ secrets {
 def properties = new Properties()
 def versionMajor = 1
 def versionMinor = 9
-def versionPatch = 6
-def versionBuild = 2 // static aria2c build removes the missing libz.so.1 dependency
+def versionPatch = 7
+def versionBuild = 0
 // The same APK is first published as a GitHub Pre-release and then promoted in place.
 def isBeta = false
 def kirinYTUpdateRepository = System.getenv("GITHUB_REPOSITORY") ?: (project.findProperty("KIRINYT_GITHUB_REPOSITORY") ?: "Lanzkila/KirinYT")
