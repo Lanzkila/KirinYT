@@ -8,6 +8,7 @@ import com.kirinyt.app.core.RuntimeManager
 import com.kirinyt.app.core.models.YTDLRequest
 import org.json.JSONObject
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -20,11 +21,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class YTDLPPlatformSmokeTest {
 
+    @Before
+    fun initializeRuntime() {
+        // App.onCreate initializes libraries asynchronously. Instrumentation can begin
+        // before that background task has completed, so initialize explicitly here.
+        val context = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext
+        RuntimeManager.init(context)
+        RuntimeManager.assertInit()
+    }
+
     @Test
     fun bundledRuntimeHasTheExpectedPlatformExtractors() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        RuntimeManager.assertInit()
-
         val versionRequest = YTDLRequest(emptyList())
             .addOption("--version")
         val version = RuntimeManager.execute(versionRequest, usingCacheDir = false).out.trim()
@@ -63,8 +71,6 @@ class YTDLPPlatformSmokeTest {
 
     @Test
     fun probesPublicMediaPagesAcrossMajorPlatforms() {
-        RuntimeManager.assertInit()
-
         val samples = listOf(
             Sample("YouTube", "https://www.youtube.com/watch?v=BaW_jenozKc"),
             Sample("Bilibili", "https://www.bilibili.com/video/BV13x41117TL"),
@@ -125,8 +131,6 @@ class YTDLPPlatformSmokeTest {
     @Test
     fun comparesRealTransfersUsingAria2AndNativeHttp() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        RuntimeManager.assertInit()
-
         val samples = listOf(
             Sample("YouTube", "https://www.youtube.com/watch?v=BaW_jenozKc"),
             Sample("Instagram", "https://www.instagram.com/reel/Chunk8-jurw/"),
