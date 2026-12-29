@@ -626,7 +626,18 @@ class KirinPlayerActivity : AppCompatActivity() {
         (controls.parent as? View)?.isVisible = false
 
         if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            (queueSummary.parent as? View)?.isVisible = !hideOutside
+            val queuePane = queueSummary.parent as? View
+            if (queuePane != null) {
+                if (hideOutside && normalQueuePaneVisibility == null) {
+                    fullscreenQueuePane = queuePane
+                    normalQueuePaneVisibility = queuePane.visibility
+                } else if (!hideOutside && fullscreenQueuePane != null) {
+                    fullscreenQueuePane?.visibility = normalQueuePaneVisibility ?: View.VISIBLE
+                    fullscreenQueuePane = null
+                    normalQueuePaneVisibility = null
+                }
+                queuePane.isVisible = !hideOutside
+            }
         }
 
         if (playerFullscreen && !pip) {
@@ -655,9 +666,9 @@ class KirinPlayerActivity : AppCompatActivity() {
                         }
                     }
                     val sidePane = rootRow.getChildAt(1)
-                    if (fullscreenQueuePane == null) {
+                    if (fullscreenQueuePane !== sidePane) {
                         fullscreenQueuePane = sidePane
-                        normalQueuePaneVisibility = sidePane.visibility
+                        if (normalQueuePaneVisibility == null) normalQueuePaneVisibility = sidePane.visibility
                     }
                     sidePane.visibility = View.GONE
                     playerColumn.layoutParams = LinearLayout.LayoutParams(
