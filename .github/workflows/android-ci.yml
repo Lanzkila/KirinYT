@@ -45,7 +45,9 @@ jobs:
 
   platform-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Emulator boot + instrumentation must share a larger budget than the
+    # Gradle test command alone; network probes are bounded individually.
+    timeout-minutes: 60
     # GitHub-hosted Linux runners do not expose a hardware CPU accelerator.
     # Newer Android Emulator builds require this opt-in for TCG software emulation.
     env:
@@ -116,4 +118,4 @@ jobs:
             # This AVD is explicitly configured as x86_64. android-emulator-runner
             # executes each script line in a separate shell, so do not pass shell
             # variables from one line into another.
-            bash -c 'timeout 15m ./gradlew --no-daemon -PkirinytCiTestAbi=x86_64 -PkirinytCiSmokeTest=true :app:connectedGithubDebugAndroidTest --stacktrace; result=$?; adb logcat -d -v brief -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W || true; exit "$result"'
+            bash -c 'timeout 35m ./gradlew --no-daemon -PkirinytCiTestAbi=x86_64 -PkirinytCiSmokeTest=true :app:connectedGithubDebugAndroidTest --stacktrace; result=$?; echo "::group::KirinYT platform-smoke device logs"; adb logcat -d -v threadtime -s KirinYTPlatformSmoke:I KirinYTPlatformSmoke:W KirinYTPlatformSmoke:E || true; echo "::endgroup::"; exit "$result"'
