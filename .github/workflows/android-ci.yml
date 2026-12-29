@@ -74,6 +74,17 @@ jobs:
       - name: Grant execute permission
         run: chmod +x gradlew
 
+      - name: Download x86_64 helper runtime APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 \
+            --output "$RUNNER_TEMP/python-x86_64.apk" \
+            https://github.com/deniscerri/ytdlnis-packages/releases/download/python-3.14.6/app-x86_64-release.apk
+          curl --fail --location --retry 3 \
+            --output "$RUNNER_TEMP/aria2c-x86_64.apk" \
+            https://github.com/deniscerri/ytdlnis-packages/releases/download/aria2c-3.1.0/app-aria2c-x86_64-release.apk
+
       - name: Probe yt-dlp runtime and platform connectivity on Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -86,6 +97,10 @@ jobs:
           disable-animations: true
           script: |
             adb wait-for-device
+            adb install -r "$RUNNER_TEMP/python-x86_64.apk"
+            adb install -r "$RUNNER_TEMP/aria2c-x86_64.apk"
+            adb shell pm path com.deniscerri.ytdl.python
+            adb shell pm path com.deniscerri.ytdl.aria2c
             # android-emulator-runner executes script lines in separate shells.
             # Keep each compound command on one line so shell state is not lost.
             timeout 300s sh -c 'until adb shell service check package 2>&1 | grep -qi found; do sleep 2; done' || { echo "::error::Package Manager did not become available"; adb shell getprop sys.boot_completed || true; adb shell service list | grep -E "package|activity" || true; adb logcat -b all -d -t 1500 | tail -n 300 || true; exit 1; }
