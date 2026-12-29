@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:left="13dp"
-        android:top="13dp"
-        android:right="13dp"
-        android:bottom="13dp">
-        <bitmap
-            android:src="@drawable/kirinyt_gemini_terminal"
-            android:gravity="fill" />
-    </item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+    <group android:pivotX="256" android:pivotY="256" android:scaleX="0.668" android:scaleY="0.708" android:translateX="0" android:translateY="50.3">
+
+        <path android:pathData="M256,48 C226,76 197,98 162,84 L106,58 L122,148 C102,173 94,207 105,244 C121,291 180,315 256,322 C332,315 391,291 407,244 C418,207 410,173 390,148 L406,58 L350,84 C315,98 286,76 256,48 Z" android:fillColor="#14263E" android:strokeColor="#5CEBF4" android:strokeWidth="14" android:strokeLineJoin="round"/>
+        <path android:pathData="M137,111 L172,128 C190,139 205,143 223,142 M375,111 L340,128 C322,139 307,143 289,142" android:fillColor="@android:color/transparent" android:strokeColor="#B6F7FF" android:strokeWidth="9" android:strokeLineCap="round"/>
+        <path android:pathData="M142,192 C164,168 198,164 222,185 C203,211 171,218 142,192 Z" android:fillColor="#65EAF5" android:strokeColor="#07101E" android:strokeWidth="7"/>
+        <path android:pathData="M370,192 C348,168 314,164 290,185 C309,211 341,218 370,192 Z" android:fillColor="#B96BFF" android:strokeColor="#07101E" android:strokeWidth="7"/>
+        <path android:pathData="M256,194 L242,215 L256,229 L270,215 Z" android:fillColor="#101A2B" android:strokeColor="#E6FBFF" android:strokeWidth="5"/>
+        <path android:pathData="M178,263 C203,284 227,295 256,300 C285,295 309,284 334,263" android:fillColor="@android:color/transparent" android:strokeColor="#3B9EBE" android:strokeWidth="10" android:strokeLineCap="round"/>
+
+        <path android:pathData="M204,178 L204,267 Q204,281 217,274 L301,228 Q315,220 301,212 L217,166 Q204,159 204,178 Z" android:fillColor="#07101E" android:strokeColor="#07101E" android:strokeWidth="15"/>
+        <path android:pathData="M211,178 L211,260 Q211,269 220,264 L295,223 Q304,218 295,213 L220,173 Q211,168 211,178 Z" android:fillColor="#72F0F7"/>
+        <path android:pathData="M214,180 L214,256" android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round"/>
+
+    </group>
+</vector>

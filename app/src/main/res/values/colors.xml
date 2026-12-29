@@ -7,9 +7,11 @@
     <color name="icon_bg">#FFFFFF</color>
     <color name="icon_fg">#db2e2e</color>
     <color name="kirinyt_icon_bg_default">#FFFFFF</color>
-    <color name="kirinyt_icon_bg_fox">#101A2D</color>
-    <color name="kirinyt_icon_bg_koi">#FFFFFF</color>
+    <color name="kirinyt_icon_bg_fox">#081A2B</color>
+    <color name="kirinyt_icon_bg_koi">#071A29</color>
     <color name="kirinyt_icon_bg_guardian">#171522</color>
+    <color name="kirinyt_icon_bg_phoenix">#180D27</color>
+    <color name="kirinyt_icon_bg_serpent">#101B29</color>
 
 
     <color name="blue_md_theme_light_primary">#0058CB</color>

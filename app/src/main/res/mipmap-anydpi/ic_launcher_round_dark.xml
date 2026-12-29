@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/kirinyt_gemini_music" />
+    <item android:drawable="@color/kirinyt_icon_bg_phoenix" />
+    <item android:drawable="@drawable/kirinyt_icon_foreground_phoenix" />
 </layer-list>

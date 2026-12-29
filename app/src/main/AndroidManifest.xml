@@ -517,6 +517,29 @@
         </activity-alias>
 
 
+
+        <activity-alias
+            android:name=".SerpentIcon"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_serpent"
+            android:roundIcon="@mipmap/ic_launcher_round_serpent"
+            android:configChanges="locale"
+            android:launchMode="singleTask"
+            android:targetActivity=".MainActivity"
+            android:windowSoftInputMode="adjustPan">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/txt" />
+            </intent-filter>
+        </activity-alias>
+
         <activity
             android:name=".ui.more.cookies.WebViewActivity"
             android:configChanges="locale"
