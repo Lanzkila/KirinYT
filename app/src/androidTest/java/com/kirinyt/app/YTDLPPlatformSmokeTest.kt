@@ -105,8 +105,9 @@ class YTDLPPlatformSmokeTest {
                 .addOption("--retries", 0)
                 .addOption("--extractor-retries", 0)
 
+            Log.i(TAG, "PROBE_BEGIN platform=${sample.name}")
             try {
-                val result = executeWithTimeout(request, timeoutSeconds = 30)
+                val result = executeWithTimeout(request, timeoutSeconds = 20)
                 val jsonLine = result.out.lineSequence()
                     .map { it.trim() }
                     .lastOrNull { it.startsWith("{") && it.endsWith("}") }
@@ -170,8 +171,9 @@ class YTDLPPlatformSmokeTest {
                     .addOption("-P", outputDir.absolutePath)
                     .addOption("-o", "%(id)s.%(ext)s")
 
+                Log.i(TAG, "TRANSFER_BEGIN platform=${sample.name} downloader=${mode.first}")
                 try {
-                    val result = executeWithTimeout(request, timeoutSeconds = 45)
+                    val result = executeWithTimeout(request, timeoutSeconds = 30)
                     val downloadedFile = outputDir.walkTopDown()
                         .firstOrNull { it.isFile && it.length() > 0L }
 
