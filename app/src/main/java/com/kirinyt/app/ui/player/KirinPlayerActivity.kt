@@ -70,6 +70,9 @@ class KirinPlayerActivity : AppCompatActivity() {
     private var playerFullscreen = false
     private var playerControlsLocked = false
     private var normalPlayerContainerParams: ViewGroup.LayoutParams? = null
+    private var normalPlayerColumnParams: LinearLayout.LayoutParams? = null
+    private var fullscreenQueuePane: View? = null
+    private var normalQueuePaneVisibility: Int? = null
     private var normalSystemUiVisibility: Int? = null
 
     private var composeShuffleEnabled by mutableStateOf(false)
@@ -639,6 +642,32 @@ class KirinPlayerActivity : AppCompatActivity() {
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT,
             )
+
+            // The landscape layout places the video column beside a queue pane.
+            // Expand the video column to the full window while fullscreen is active.
+            if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                val playerColumn = playerContainer.parent as? LinearLayout
+                val rootRow = playerColumn?.parent as? LinearLayout
+                if (playerColumn != null && rootRow != null) {
+                    if (normalPlayerColumnParams == null) {
+                        (playerColumn.layoutParams as? LinearLayout.LayoutParams)?.let {
+                            normalPlayerColumnParams = LinearLayout.LayoutParams(it)
+                        }
+                    }
+                    val sidePane = rootRow.getChildAt(1)
+                    if (fullscreenQueuePane == null) {
+                        fullscreenQueuePane = sidePane
+                        normalQueuePaneVisibility = sidePane.visibility
+                    }
+                    sidePane.visibility = View.GONE
+                    playerColumn.layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        0f,
+                    )
+                }
+            }
+
             if (normalSystemUiVisibility == null) {
                 normalSystemUiVisibility = window.decorView.systemUiVisibility
             }
@@ -650,6 +679,15 @@ class KirinPlayerActivity : AppCompatActivity() {
             normalPlayerContainerParams?.let {
                 playerContainer.layoutParams = it
                 normalPlayerContainerParams = null
+            }
+            normalPlayerColumnParams?.let {
+                (playerContainer.parent as? View)?.layoutParams = it
+                normalPlayerColumnParams = null
+            }
+            fullscreenQueuePane?.let { pane ->
+                pane.visibility = normalQueuePaneVisibility ?: View.VISIBLE
+                fullscreenQueuePane = null
+                normalQueuePaneVisibility = null
             }
             normalSystemUiVisibility?.let {
                 window.decorView.systemUiVisibility = it
