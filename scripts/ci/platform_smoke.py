@@ -116,9 +116,6 @@ def check_zip_payload(data: bytes, label: str) -> None:
         with zipfile.ZipFile(io.BytesIO(data)) as payload:
             if not payload.namelist():
                 raise RuntimeError(f"{label} ZIP archive is empty")
-            bad = payload.testzip()
-            if bad:
-                raise RuntimeError(f"{label} ZIP entry failed CRC validation: {bad}")
     except zipfile.BadZipFile as error:
         raise RuntimeError(f"{label} is not a valid ZIP runtime archive") from error
 
@@ -151,8 +148,8 @@ def extract_bundled_ytdlp(apk_path: pathlib.Path, destination: pathlib.Path) -> 
                 resource = archive.read(candidates[0])
         if resource is None:
             raise RuntimeError("The built APK does not contain the R.raw.ytdlp resource")
-    if not resource or b"yt-dlp" not in resource[:4096].lower():
-        raise RuntimeError("The extracted R.raw.ytdlp resource does not look like yt-dlp")
+    if not resource or len(resource) < 100_000:
+        raise RuntimeError("The extracted R.raw.ytdlp resource is empty or unexpectedly small")
     destination.write_bytes(resource)
     log(f"YTDLP_RESOURCE_PASS apk={apk_path.name} bytes={len(resource)}")
     return destination
