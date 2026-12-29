@@ -358,4 +358,7 @@
     <string name="use_alarm_manager">Guna AlarmManager selain WorkManager untuk Penjadualan</string>
     <string name="player_design">Reka bentuk pemain</string>
     <string name="player_design_summary">Pilih susun atur kawalan pemain video.</string>
+    <string name="icon_fox">Musang</string>
+    <string name="icon_koi">Ikan Koi</string>
+    <string name="icon_guardian_lion">Singa Penjaga</string>
 </resources>
