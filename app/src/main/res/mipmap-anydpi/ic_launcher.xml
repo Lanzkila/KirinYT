@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/kirinyt_gemini_launcher" />
+    <item android:drawable="@color/kirinyt_icon_bg_default" />
+    <item android:drawable="@drawable/kirinyt_icon_foreground_default" />
 </layer-list>
