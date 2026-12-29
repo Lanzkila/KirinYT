@@ -1,6 +1,10 @@
 package com.kirinyt.app.ui.player
 
 import android.content.ComponentName
+import android.media.AudioManager
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.content.Intent
 import android.content.res.Configuration
 import android.net.Uri
@@ -26,10 +30,13 @@ import androidx.core.view.isVisible
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -42,6 +49,8 @@ import com.kirinyt.app.services.KirinPlayerService
 
 class KirinPlayerActivity : AppCompatActivity() {
     private lateinit var playerView: PlayerView
+    private lateinit var playerToolbar: MaterialToolbar
+    private lateinit var playerContainer: android.widget.FrameLayout
     private lateinit var playerChromeView: ComposeView
     private lateinit var nowPlaying: TextView
     private lateinit var queueSummary: TextView
@@ -57,6 +66,17 @@ class KirinPlayerActivity : AppCompatActivity() {
     private var pendingItems: List<MediaItem>? = null
     private lateinit var queueAdapter: PlayerQueueAdapter
     private var appliedOrientation: Int = Configuration.ORIENTATION_UNDEFINED
+    private var resizeModeIndex = 0
+    private var playerFullscreen = false
+    private var playerControlsLocked = false
+    private var normalPlayerContainerParams: ViewGroup.LayoutParams? = null
+    private var normalSystemUiVisibility: Int? = null
+
+    private var composeShuffleEnabled by mutableStateOf(false)
+    private var composeRepeatMode by mutableStateOf(Player.REPEAT_MODE_OFF)
+    private var composePlaybackSpeed by mutableStateOf(1f)
+    private var composeResizeMode by mutableStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
+    private var composeControlsLocked by mutableStateOf(false)
 
     private var composeController by mutableStateOf<MediaController?>(null)
     private var selectedPlayerStyle by mutableStateOf(PlayerStyle.STORYBOARD)
@@ -87,6 +107,10 @@ class KirinPlayerActivity : AppCompatActivity() {
         }
     }
 
+    private val openSubtitleLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri -> attachExternalSubtitle(uri) }
+
     private val openFilesLauncher = registerForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
@@ -102,14 +126,22 @@ class KirinPlayerActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         appliedOrientation = resources.configuration.orientation
+        playerFullscreen = savedInstanceState?.getBoolean("player_fullscreen", false) == true
+        playerControlsLocked = savedInstanceState?.getBoolean("player_controls_locked", false) == true
+        resizeModeIndex = getPreferences(MODE_PRIVATE).getInt("player_resize_mode", 0).coerceIn(0, 2)
         setContentView(R.layout.activity_kirin_player)
 
         playerView = findViewById(R.id.player_view)
+        playerToolbar = findViewById(R.id.player_toolbar)
+        playerContainer = findViewById(R.id.player_container)
+        composeResizeMode = resizeModeForIndex(resizeModeIndex)
+        playerView.resizeMode = composeResizeMode
         playerChromeView = findViewById(R.id.player_chrome)
         nowPlaying = findViewById(R.id.player_now_playing)
         queueSummary = findViewById(R.id.player_queue_summary)
         queueList = findViewById(R.id.player_queue_list)
         controls = findViewById(R.id.player_controls)
+        (controls.parent as? View)?.isVisible = false
         shuffleButton = findViewById(R.id.player_shuffle)
         repeatButton = findViewById(R.id.player_repeat)
         speedButton = findViewById(R.id.player_speed)
@@ -126,12 +158,33 @@ class KirinPlayerActivity : AppCompatActivity() {
                     KirinPlayerChrome(
                         player = composeController,
                         style = selectedPlayerStyle,
+                        shuffleEnabled = composeShuffleEnabled,
+                        repeatMode = composeRepeatMode,
+                        playbackSpeed = composePlaybackSpeed,
+                        resizeMode = composeResizeMode,
+                        locked = composeControlsLocked,
+                        onBack = { finish() },
+                        onPrevious = { skipToPreviousItem() },
+                        onNext = { skipToNextItem() },
+                        onToggleShuffle = { toggleShuffle() },
+                        onToggleRepeat = { toggleRepeat() },
+                        onAudioTracks = { showAudioTrackPicker() },
+                        onSubtitles = { showSubtitleOptions() },
+                        onResize = { cycleResizeMode() },
+                        onQueue = { showQueueDialog() },
+                        onAddFiles = { openFilesLauncher.launch(arrayOf("audio/*", "video/*")) },
+                        onPictureInPicture = { enterPictureInPictureIfSupported() },
+                        onFullscreen = { togglePlayerFullscreen() },
+                        onPlayerStyle = { showPlayerStyleDialog() },
+                        onLockChanged = { setPlayerControlsLocked(it) },
+                        onSpeedChanged = { setPlaybackSpeed(it) },
+                        onVolumeChanged = { controller?.volume = it.coerceIn(0f, 1f) },
                     )
                 }
             }
         }
 
-        findViewById<MaterialToolbar>(R.id.player_toolbar).setNavigationOnClickListener { finish() }
+        playerToolbar.setNavigationOnClickListener { finish() }
         findViewById<MaterialButton>(R.id.player_add_files).setOnClickListener {
             openFilesLauncher.launch(arrayOf("audio/*", "video/*"))
         }
@@ -157,6 +210,7 @@ class KirinPlayerActivity : AppCompatActivity() {
         }
 
         connectController()
+        playerContainer.post { applyPlayerChromeVisibility() }
     }
 
     override fun onResume() {
