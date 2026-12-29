@@ -22,6 +22,7 @@ def versionBuild = 2 // static aria2c build removes the missing libz.so.1 depend
 // The same APK is first published as a GitHub Pre-release and then promoted in place.
 def isBeta = false
 def kirinYTUpdateRepository = System.getenv("GITHUB_REPOSITORY") ?: (project.findProperty("KIRINYT_GITHUB_REPOSITORY") ?: "Lanzkila/KirinYT")
+def kirinytCiSmokeTest = project.findProperty("kirinytCiSmokeTest") == "true"
 
 def versionExt = ""
 if (versionBuild > 0) {
@@ -58,6 +59,7 @@ android {
         versionName "${versionMajor}.${versionMinor}.${versionPatch}${versionExt}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField "String", "KIRINYT_UPDATE_REPOSITORY", "\"${kirinYTUpdateRepository}\""
+        buildConfigField "boolean", "KIRINYT_CI_SMOKE_TEST", "${kirinytCiSmokeTest}"
         archivesBaseName = "KirinYT-$versionName"
         vectorDrawables {
             useSupportLibrary true
