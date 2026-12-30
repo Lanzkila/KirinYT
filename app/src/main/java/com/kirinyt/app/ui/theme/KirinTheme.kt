@@ -2,7 +2,6 @@ package com.kirinyt.app.ui.theme
 
 import android.content.Context
 import android.util.TypedValue
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
@@ -17,9 +16,10 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
+import android.content.res.Configuration
 import androidx.core.content.ContextCompat
 import com.google.android.material.R as MaterialR
 
@@ -41,7 +41,8 @@ object KirinBrand {
 @Composable
 fun KirinTheme(content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val darkTheme = isSystemInDarkTheme()
+    val configuration = LocalConfiguration.current
+    val darkTheme = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     val scheme = remember(context, darkTheme) {
         val primary = context.resolveThemeColor(
             MaterialR.attr.colorPrimary,
