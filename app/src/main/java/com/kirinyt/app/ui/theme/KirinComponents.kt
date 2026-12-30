@@ -1,68 +1,89 @@
 package com.kirinyt.app.ui.theme
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
+/** SealPlus-style Material 3 page structure, with KirinYT keeping its own brand. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun KirinPage(
+    title: String,
     modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
+    content: LazyListScope.() -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    Scaffold(
+        modifier = modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.systemBars,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
+                },
+                scrollBehavior = scrollBehavior,
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 )
             )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-            content = content
-        )
+        }
+    ) { insets ->
+        Box(
+            modifier = Modifier.fillMaxSize().padding(insets),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().widthIn(max = 640.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp),
+                content = content
+            )
+        }
     }
 }
 
@@ -73,24 +94,20 @@ fun KirinHeroPanel(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
-    Surface(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(28.dp),
-        color = Color.Transparent,
-        shadowElevation = 3.dp
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(
             modifier = Modifier
                 .background(
                     Brush.linearGradient(
-                        listOf(
-                            KirinBrand.Slate,
-                            KirinBrand.Night,
-                            Color(0xFF3C2927)
-                        )
+                        listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
                     )
                 )
-                .padding(20.dp),
+                .padding(horizontal = 18.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
@@ -98,15 +115,15 @@ fun KirinHeroPanel(
                     text = "MEDIA WORKSPACE",
                     color = KirinBrand.Jade,
                     style = MaterialTheme.typography.labelLarge,
-                    letterSpacing = 1.4.sp
+                    letterSpacing = 1.2.sp
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(7.dp))
                 Text(
                     text = title,
                     color = Color.White,
-                    style = MaterialTheme.typography.headlineLarge
+                    style = MaterialTheme.typography.headlineMedium
                 )
-                Spacer(Modifier.height(5.dp))
+                Spacer(Modifier.height(4.dp))
                 Text(
                     text = subtitle,
                     color = Color(0xFFD2D9DE),
@@ -114,10 +131,10 @@ fun KirinHeroPanel(
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Image(
+            androidx.compose.foundation.Image(
                 painter = painterResource(logoResource),
                 contentDescription = title,
-                modifier = Modifier.size(72.dp)
+                modifier = Modifier.size(62.dp)
             )
         }
     }
@@ -129,7 +146,10 @@ fun KirinSectionHeading(
     subtitle: String? = null,
     modifier: Modifier = Modifier
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
@@ -138,13 +158,14 @@ fun KirinSectionHeading(
         if (!subtitle.isNullOrBlank()) {
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
+/** Compact reusable preference row with Kirin branding. */
 @Composable
 fun KirinActionCard(
     title: String,
@@ -156,44 +177,44 @@ fun KirinActionCard(
     onLongClick: (() -> Unit)? = null
 ) {
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .animateContentSize(),
-        shape = RoundedCornerShape(20.dp),
+        modifier = modifier.fillMaxWidth()
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
+        shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = CardDefaults.outlinedCardBorder()
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 15.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
-                modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(15.dp))
+                modifier = Modifier.size(42.dp)
+                    .clip(RoundedCornerShape(13.dp))
                     .background(accent.copy(alpha = 0.13f)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(iconResource),
-                    contentDescription = title,
+                    contentDescription = null,
                     tint = accent,
-                    modifier = Modifier.size(23.dp)
+                    modifier = Modifier.size(21.dp)
                 )
             }
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(13.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        fontWeight = FontWeight.SemiBold
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.height(3.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
@@ -206,71 +227,9 @@ fun KirinActionCard(
             Text(
                 text = "›",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontSize = 25.sp,
+                fontSize = 24.sp,
                 fontWeight = FontWeight.Light
             )
         }
     }
 }
-
-/** Compact Compose brand header used by the main search workspace. */
-@Composable
-fun KirinHomeHeader(
-    logoResource: Int,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
-        color = Color.Transparent,
-        shape = RoundedCornerShape(22.dp),
-        shadowElevation = 2.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .background(
-                    Brush.linearGradient(
-                        listOf(
-                            KirinBrand.Night,
-                            KirinBrand.Slate,
-                            Color(0xFF3C2927)
-                        )
-                    )
-                )
-                .padding(horizontal = 18.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "MEDIA WORKSPACE",
-                    color = KirinBrand.Jade,
-                    style = MaterialTheme.typography.labelLarge,
-                    letterSpacing = 1.3.sp
-                )
-                Spacer(Modifier.height(2.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Kirin",
-                        color = Color.White,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                    Text(
-                        text = "YT",
-                        color = KirinBrand.Ember,
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                }
-                Text(
-                    text = "Find  •  Download  •  Play",
-                    color = Color(0xFFD2D9DE),
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            Image(
-                painter = painterResource(logoResource),
-                contentDescription = "KirinYT",
-                modifier = Modifier.size(48.dp)
-            )
-        }
-    }
-}
-
