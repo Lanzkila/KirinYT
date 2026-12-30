@@ -630,10 +630,12 @@ private fun PlayerTimeline(
         if (previewFrame != null) {
             val previewWidth = if (compact) 112.dp else 136.dp
             val horizontalRange = (maxWidth - previewWidth).coerceAtLeast(0.dp)
+            val previewOffset = (maxWidth * currentFraction - previewWidth / 2)
+                .coerceIn(0.dp, horizontalRange)
             Surface(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .offset(x = horizontalRange * currentFraction)
+                    .offset(x = previewOffset)
                     .width(previewWidth)
                     .height(if (compact) 58.dp else 70.dp),
                 shape = RoundedCornerShape(9.dp),
