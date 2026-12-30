@@ -268,10 +268,10 @@ fun KirinSegmentedTabs(
     ) {
         items.forEachIndexed { index, item ->
             val selected = index == selectedIndex
-            val tabContainerColor by animateColorAsState(
+            val tabContainerColor = animateColorAsState(
                 targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                 label = "kirin-tab-selection"
-            )
+            ).value
             Row(
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.small)
