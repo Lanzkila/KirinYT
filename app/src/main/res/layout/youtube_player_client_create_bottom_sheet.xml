@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical" android:background="?attr/colorSurface" android:clipToPadding="false">
 
 
     <androidx.core.widget.NestedScrollView
@@ -13,7 +13,7 @@
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent" android:fillViewport="true" android:background="?attr/colorSurface" android:clipToPadding="false" android:paddingBottom="20dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -37,7 +37,7 @@
                     android:text="@string/player_client"
                     android:textSize="20sp"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"/>
+                    app:layout_constraintTop_toTopOf="parent" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
 
 
                 <TextView
@@ -48,7 +48,7 @@
                     android:textSize="12sp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
-                    tools:ignore="HardcodedText" />
+                    tools:ignore="HardcodedText" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="4dp" />
 
                 <Button
                     android:id="@+id/client_delete"
@@ -83,16 +83,16 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:id="@+id/contentLinear"
-                android:padding="15dp">
+                android:padding="0dp" android:paddingHorizontal="20dp" android:paddingTop="16dp" android:paddingBottom="24dp">
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/title"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/player_client"
                     android:tag="title"
-                    android:paddingBottom="10dp">
+                    android:paddingBottom="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
@@ -105,7 +105,7 @@
                     android:id="@+id/suggestedLabel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/suggested" />
+                    android:text="@string/suggested" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="4dp" />
 
                 <HorizontalScrollView
                     android:layout_width="match_parent"
@@ -116,9 +116,9 @@
                     <com.google.android.material.chip.ChipGroup
                         android:id="@+id/chipGroup"
                         android:layout_width="wrap_content"
-                        app:chipSpacingVertical="-10dp"
+                        app:chipSpacingVertical="4dp"
                         app:singleSelection="true"
-                        app:chipSpacing="0dp"
+                        app:chipSpacing="6dp"
                         android:layout_height="wrap_content"
                         app:singleLine="true">
 
@@ -131,18 +131,18 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="10dp"
-                    android:text="@string/potoken"/>
+                    android:text="@string/potoken" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurfaceVariant" android:layout_marginTop="12dp"/>
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/po_token_gvs"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:tag="potoken_gvs"
                     android:hint="GVS"
                     app:endIconDrawable="@drawable/ic_clipboard"
                     app:endIconMode="custom"
-                    android:paddingBottom="10dp">
+                    android:paddingBottom="8dp">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
@@ -153,14 +153,14 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/po_token_player"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:tag="potoken_player"
                     android:hint="Player"
                     app:endIconDrawable="@drawable/ic_clipboard"
                     app:endIconMode="custom"
-                    android:paddingBottom="10dp"
+                    android:paddingBottom="8dp"
                     tools:ignore="HardcodedText">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -172,14 +172,14 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/po_token_subs"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:tag="potoken_subs"
                     android:hint="Subs"
                     app:endIconDrawable="@drawable/ic_clipboard"
                     app:endIconMode="custom"
-                    android:paddingBottom="10dp"
+                    android:paddingBottom="8dp"
                     tools:ignore="HardcodedText">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -191,14 +191,14 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/url_regex"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:tag="url_regex"
                     android:hint="URL Regex"
                     app:endIconDrawable="@drawable/ic_plus"
                     app:endIconMode="custom"
-                    android:paddingBottom="10dp"
+                    android:paddingBottom="8dp"
                     tools:ignore="HardcodedText">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -211,9 +211,9 @@
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/urlRegexChipGroup"
                     android:layout_width="wrap_content"
-                    app:chipSpacingVertical="-10dp"
+                    app:chipSpacingVertical="4dp"
                     app:singleSelection="true"
-                    app:chipSpacing="0dp"
+                    app:chipSpacing="6dp"
                     android:layout_height="wrap_content"
                     app:singleLine="false" />
 
@@ -221,7 +221,7 @@
                     android:id="@+id/use_only_po_token"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/use_only_po_token"/>
+                    android:text="@string/use_only_po_token" android:paddingTop="10dp" android:textColor="?attr/colorOnSurface"/>
 
             </LinearLayout>
         </LinearLayout>

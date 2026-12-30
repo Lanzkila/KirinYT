@@ -7,12 +7,16 @@
     android:checkable="true"
     android:clickable="true"
     android:focusable="true"
-    android:backgroundTint="@android:color/transparent"
+    app:cardBackgroundColor="?attr/colorSurface"
+    app:cardCornerRadius="16dp"
+    app:strokeColor="?attr/colorOutline"
     app:checkedIcon="@null"
     app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-    app:strokeWidth="0dp"
+    app:strokeWidth="1dp"
+    android:layout_marginHorizontal="12dp"
+    android:layout_marginVertical="5dp"
     app:cardPreventCornerOverlap="true"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content" app:cardElevation="0dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -28,7 +32,7 @@
             android:focusable="false"
             android:paddingVertical="16dp"
             android:paddingStart="0dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="12dp"
             android:visibility="gone"
             android:tintMode="src_in"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -42,24 +46,24 @@
             android:id="@+id/title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold"
-            android:layout_marginEnd="20dp"
+            android:layout_marginEnd="12dp"
             app:layout_constraintEnd_toStartOf="@+id/materialSwitch"
             app:layout_constraintStart_toEndOf="@id/drag_view"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium" />
 
         <com.google.android.material.chip.ChipGroup
-            android:layout_marginEnd="20dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginTop="8dp"
             app:layout_constraintEnd_toStartOf="@+id/materialSwitch"
             app:layout_constraintStart_toEndOf="@id/drag_view"
             app:layout_constraintTop_toBottomOf="@+id/title"
             app:layout_constraintHorizontal_bias="0.0"
             android:id="@+id/content"
-            app:chipSpacing="0dp"
+            app:chipSpacing="6dp"
             android:layout_width="0dp"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content" app:chipSpacingVertical="4dp">
 
         </com.google.android.material.chip.ChipGroup>
 
@@ -70,7 +74,7 @@
             android:layout_height="wrap_content"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" android:minWidth="48dp" android:minHeight="48dp" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity">
+    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity" android:background="?attr/colorSurface" android:clipToPadding="false">
 
 
     <RelativeLayout
@@ -19,11 +19,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentTop="true"
-            android:layout_marginStart="15dp"
-            android:layout_marginEnd="15dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginEnd="20dp"
+            android:layout_marginBottom="8dp"
             android:text="@string/add"
-            app:chipIcon="@drawable/ic_plus" />
+            app:chipIcon="@drawable/ic_plus" android:layout_marginTop="12dp" />
 
         <TextView
             android:id="@+id/drag"
@@ -37,7 +37,7 @@
             app:drawableStartCompat="@drawable/ic_drag_handle"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" android:minWidth="48dp" android:minHeight="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:textColor="?attr/colorOnSurfaceVariant" android:gravity="center" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:orientation="vertical"
@@ -45,7 +45,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_below="@id/newClient"
-            android:layout_alignParentBottom="true" />
+            android:layout_alignParentBottom="true" android:clipToPadding="false" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingBottom="16dp" />
 
     </RelativeLayout>
 
