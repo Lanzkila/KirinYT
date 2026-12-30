@@ -18,6 +18,8 @@ import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceGroupAdapter
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
+import androidx.core.graphics.drawable.DrawableCompat
+import android.graphics.Color
 import com.kirinyt.app.util.ApkInstallUtil
 
 
@@ -29,6 +31,7 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     override fun findPref(key: String) = findPreference<Preference>(key)
     @SuppressLint("NotifyDataSetChanged")
     override fun refreshUI() {
+        applySettingsIconColors()
         listView.adapter?.notifyDataSetChanged()
     }
     override fun getHostContext() = requireActivity()
@@ -49,6 +52,37 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     override fun onStart() {
         super.onStart()
         (activity as? SettingsActivity)?.changeTopAppbarTitle(getString(title))
+        applySettingsIconColors()
+    }
+
+    private fun applySettingsIconColors() {
+        val palette = intArrayOf(
+            Color.rgb(76, 132, 231),
+            Color.rgb(27, 160, 151),
+            Color.rgb(231, 143, 57),
+            Color.rgb(143, 105, 218),
+            Color.rgb(211, 91, 118),
+            Color.rgb(88, 157, 91),
+            Color.rgb(56, 151, 196),
+            Color.rgb(196, 143, 49),
+            Color.rgb(164, 103, 173),
+            Color.rgb(104, 143, 73),
+            Color.rgb(74, 119, 171),
+            Color.rgb(205, 108, 74),
+        )
+
+        getPreferences(preferenceScreen, mutableListOf()).forEach { preference ->
+            val originalIcon = preference.icon ?: return@forEach
+            val identity = preference.key?.takeIf { it.isNotBlank() }
+                ?: preference.title?.toString()?.takeIf { it.isNotBlank() }
+                ?: return@forEach
+            val paletteIndex = Math.floorMod(identity.hashCode(), palette.size)
+            val icon = DrawableCompat.wrap(
+                originalIcon.constantState?.newDrawable(resources) ?: originalIcon
+            ).mutate()
+            DrawableCompat.setTint(icon, palette[paletteIndex])
+            preference.icon = icon
+        }
     }
 
     fun getPreferences(p: Preference, list: MutableList<Preference>) : List<Preference> {
