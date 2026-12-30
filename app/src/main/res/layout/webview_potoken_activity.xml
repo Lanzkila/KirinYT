@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="?attr/colorSurface"
-        android:elevation="1dp"
+        android:elevation="0dp"
         android:fitsSystemWindows="true"
         app:elevation="1dp"
         app:layout_constraintStart_toStartOf="parent"
@@ -40,7 +40,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                tools:ignore="PrivateResource" android:minHeight="40dp" />
+                tools:ignore="PrivateResource" android:minHeight="48dp" />
 
         </com.google.android.material.appbar.MaterialToolbar>
 

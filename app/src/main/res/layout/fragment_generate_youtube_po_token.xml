@@ -4,12 +4,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity" android:background="?attr/colorSurface" android:clipToPadding="false">
+    tools:context="com.kirinyt.app.ui.more.settings.advanced.generateyoutubepotokens.GenerateYoutubePoTokensFragment" android:background="?attr/colorSurface" android:clipToPadding="false">
 
     <ScrollView
         android:id="@+id/scroll_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
         <LinearLayout
             android:id="@+id/main_content"
@@ -37,7 +40,7 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/bgutils_potoken_provider_switch"
                         android:layout_width="match_parent"
-                        android:layout_height="64dp"
+                        android:layout_height="56dp"
                         android:paddingHorizontal="16dp"
                         android:background="?attr/colorSurfaceContainer"
                         android:text="BgUtils POT Provider"
@@ -68,7 +71,8 @@
                                 android:id="@+id/bgutils_pot_script_radio"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:paddingHorizontal="5dp"
+                                android:minHeight="48dp"
+                                android:paddingHorizontal="8dp"
                                 android:text="@string/bgutils_pot_generation_script"/>
 
                             <TextView
@@ -81,7 +85,8 @@
                                 android:id="@+id/bgutils_pot_server_radio"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:paddingHorizontal="5dp"
+                                android:minHeight="48dp"
+                                android:paddingHorizontal="8dp"
                                 android:text="@string/bgutils_pot_generation_server"/>
 
                             <TextView
@@ -106,7 +111,7 @@
                             app:icon="@drawable/ic_retries"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            app:layout_constraintTop_toTopOf="parent" android:minHeight="48dp" />
 
 
 
@@ -134,7 +139,7 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/manual_potoken_generator_switch"
                         android:layout_width="match_parent"
-                        android:layout_height="64dp"
+                        android:layout_height="56dp"
                         android:paddingHorizontal="16dp"
                         android:background="?attr/colorSurfaceContainer"
                         android:text="@string/manual_po_token_generator"
@@ -190,7 +195,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_gvs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_gvs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="44dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -235,7 +240,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_player" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_player" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="44dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -280,7 +285,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_subs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_subs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="44dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -325,7 +330,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_visitordata" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_visitordata" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="44dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -371,7 +376,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_playerclients" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_playerclients" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="44dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -391,12 +396,12 @@
                             app:icon="@drawable/baseline_stars_24"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="12dp" />
+                            app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="12dp" android:minHeight="48dp" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/use_visitor_data"
                             android:layout_width="match_parent"
-                            android:layout_height="70dp"
+                            android:layout_height="56dp"
                             android:checked="true"
                             android:paddingHorizontal="20dp"
                             android:text="@string/visitor_data"

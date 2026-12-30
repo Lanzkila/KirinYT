@@ -35,7 +35,7 @@
                     android:maxLines="3"
                     android:ellipsize="end"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false" />
 
@@ -55,8 +55,8 @@
 
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/download_button_type"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginHorizontal="10dp"
                 android:clickable="false"
                 android:stateListAnimator="@null"
@@ -100,7 +100,7 @@
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:clickable="true"
                     android:stateListAnimator="@null"
                     android:elevation="0dp"
@@ -131,7 +131,7 @@
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:clickable="false"
                     app:chipIcon="@drawable/ic_format"
                     android:stateListAnimator="@null"
@@ -145,7 +145,7 @@
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:clickable="false"
                     android:stateListAnimator="@null"
                     android:elevation="0dp"
@@ -158,7 +158,7 @@
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:clickable="false"
                     android:stateListAnimator="@null"
                     android:elevation="0dp"
@@ -172,7 +172,7 @@
                     style="@style/Widget.Material3.Chip.Assist"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minHeight="40dp"
+                    android:minHeight="48dp"
                     android:clickable="false"
                     android:stateListAnimator="@null"
                     android:elevation="0dp"
@@ -234,46 +234,46 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:gravity="end"
-            android:layout_margin="10dp"
+            android:gravity="center_vertical"
+            android:layout_marginHorizontal="10dp"
+            android:layout_marginVertical="8dp"
             android:orientation="horizontal">
 
             <Button
                 style="@style/Widget.Material3.Button.OutlinedButton.Icon"
                 android:id="@+id/bottomsheet_remove_button"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
             android:minHeight="48dp"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="4dp"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
                 app:icon="@drawable/ic_baseline_delete_outline_24"
-                android:text="@string/Remove" />
+                android:text="@string/Remove" android:layout_weight="1" android:minWidth="0dp" android:paddingHorizontal="4dp" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
 
             <Button
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:id="@+id/bottomsheet_open_file_button"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
             android:minHeight="48dp"
                 android:text="@string/Open_File"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
-                android:layout_marginEnd="10dp"
-                app:icon="@drawable/ic_open_file"
-                />
+                android:layout_marginEnd="4dp"
+                app:icon="@drawable/ic_open_file" android:layout_weight="1" android:minWidth="0dp" android:paddingHorizontal="4dp" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
 
             <Button
                 android:id="@+id/bottomsheet_redownload_button"
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
             android:minHeight="48dp"
-                android:layout_marginEnd="10dp"
+                android:layout_marginEnd="4dp"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
                 android:text="@string/redownload"
-                app:icon="@drawable/ic_refresh" />
+                app:icon="@drawable/ic_refresh" android:layout_weight="1" android:minWidth="0dp" android:paddingHorizontal="4dp" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
 
         </LinearLayout>
 

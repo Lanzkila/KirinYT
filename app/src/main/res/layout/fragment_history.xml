@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.coordinatorlayout.widget.CoordinatorLayout android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="?attr/colorSurface"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:android="http://schemas.android.com/apk/res/android">
 
@@ -18,7 +19,7 @@
             android:id="@+id/history_toolbar"
             app:navigationIcon="@drawable/ic_back"
             android:layout_width="match_parent"
-            android:layout_height="64dp"
+            android:layout_height="?attr/actionBarSize"
             android:paddingStart="8dp"
             android:paddingEnd="8dp"
             app:title="@string/downloads"
@@ -38,7 +39,7 @@
             android:paddingBottom="4dp"
             android:background="@drawable/kirin_filter_surface">
             <HorizontalScrollView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:scrollbars="none"
                 android:layout_height="wrap_content">
 
@@ -134,8 +135,8 @@
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerviewhistorys"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:clipToPadding="false"
             android:paddingTop="8dp"
             android:paddingBottom="120dp"
@@ -143,8 +144,10 @@
             android:orientation="vertical"
             android:scrollbars="none"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
         </androidx.recyclerview.widget.RecyclerView>
 
