@@ -8,6 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.core.os.bundleOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -20,13 +25,13 @@ import com.kirinyt.app.MainActivity
 import com.kirinyt.app.R
 import com.kirinyt.app.database.viewmodel.DownloadCardViewModel
 import com.kirinyt.app.database.viewmodel.DownloadViewModel
-import com.kirinyt.app.util.Extensions.createBadge
 import com.kirinyt.app.util.NavbarUtil
 import com.kirinyt.app.util.NotificationUtil
 import com.kirinyt.app.util.UiUtil
+import com.kirinyt.app.ui.theme.KirinTheme
+import com.kirinyt.app.ui.theme.KirinSegmentedTabs
+import com.kirinyt.app.ui.theme.KirinTabItem
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -38,14 +43,21 @@ class DownloadQueueMainFragment : Fragment(){
     private lateinit var downloadCardViewModel: DownloadCardViewModel
     private lateinit var topAppBar: MaterialToolbar
     private lateinit var workManager: WorkManager
-    private lateinit var tabLayout: TabLayout
+    private lateinit var tabsComposeView: ComposeView
     private lateinit var viewPager2: ViewPager2
     private lateinit var fragmentAdapter : DownloadListFragmentAdapter
     private lateinit var mainActivity: MainActivity
     private lateinit var notificationUtil: NotificationUtil
     private lateinit var sharedPreferences: SharedPreferences
 
-    private var selectedTabIndex = 0
+    private var selectedTabIndex by mutableIntStateOf(0)
+    private var showCountDownloads = false
+    private var activeCount by mutableIntStateOf(0)
+    private var queuedCount by mutableIntStateOf(0)
+    private var scheduledCount by mutableIntStateOf(0)
+    private var cancelledCount by mutableIntStateOf(0)
+    private var erroredCount by mutableIntStateOf(0)
+    private var savedCount by mutableIntStateOf(0)
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -79,7 +91,7 @@ class DownloadQueueMainFragment : Fragment(){
             mainActivity.onBackPressedDispatcher.onBackPressed()
         }
 
-        tabLayout = view.findViewById(R.id.download_tablayout)
+        tabsComposeView = view.findViewById(R.id.download_tabs)
         viewPager2 = view.findViewById(R.id.download_viewpager)
 
         (viewPager2.getChildAt(0) as? RecyclerView)?.apply {
@@ -98,41 +110,40 @@ class DownloadQueueMainFragment : Fragment(){
         viewPager2.adapter = fragmentAdapter
         viewPager2.isSaveFromParentEnabled = false
 
-        TabLayoutMediator(tabLayout, viewPager2) { tab, position ->
-            when (position) {
-                0 -> tab.text = getString(R.string.running)
-                1 -> tab.text = getString(R.string.in_queue)
-                2 -> tab.text = getString(R.string.scheduled)
-                3 -> tab.text = getString(R.string.cancelled)
-                4 -> tab.text = getString(R.string.errored)
-                5 -> tab.text = getString(R.string.saved)
+        tabsComposeView.setViewCompositionStrategy(
+            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+        )
+        tabsComposeView.setContent {
+            KirinTheme {
+                KirinSegmentedTabs(
+                    items = listOf(
+                        KirinTabItem(getString(R.string.running), if (showCountDownloads) activeCount else null),
+                        KirinTabItem(getString(R.string.in_queue), if (showCountDownloads) queuedCount else null),
+                        KirinTabItem(getString(R.string.scheduled), if (showCountDownloads) scheduledCount else null),
+                        KirinTabItem(getString(R.string.cancelled), if (showCountDownloads) cancelledCount else null),
+                        KirinTabItem(getString(R.string.errored), if (showCountDownloads) erroredCount else null),
+                        KirinTabItem(getString(R.string.saved), if (showCountDownloads) savedCount else null)
+                    ),
+                    selectedIndex = selectedTabIndex,
+                    onSelect = { position ->
+                        selectedTabIndex = position
+                        viewPager2.setCurrentItem(position, true)
+                    }
+                )
             }
-        }.attach()
-
-        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-                viewPager2.setCurrentItem(tab!!.position, true)
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab?) {
-            }
-
-            override fun onTabReselected(tab: TabLayout.Tab?) {
-            }
-        })
+        }
 
         viewPager2.registerOnPageChangeCallback(object: ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                tabLayout.selectTab(tabLayout.getTabAt(position))
-                initMenu()
                 selectedTabIndex = position
+                initMenu()
             }
         })
         viewPager2.setCurrentItem(selectedTabIndex, false)
         initMenu()
 
         if (arguments?.getString("tab") != null){
-            tabLayout.getTabAt(4)!!.select()
+            selectedTabIndex = 4
             viewPager2.postDelayed( {
                 viewPager2.setCurrentItem(4, false)
                 val reconfigureID = arguments?.getLong("reconfigure")
@@ -158,50 +169,25 @@ class DownloadQueueMainFragment : Fragment(){
 
         arguments?.clear()
 
-        if (sharedPreferences.getBoolean("show_count_downloads", false)){
+        showCountDownloads = sharedPreferences.getBoolean("show_count_downloads", false)
+        if (showCountDownloads) {
             lifecycleScope.launch {
-                downloadViewModel.activeDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(0)?.apply {
-                        createBadge(it)
-                    }
-                }
+                downloadViewModel.activeDownloadsCount.collectLatest { activeCount = it }
             }
             lifecycleScope.launch {
-                downloadViewModel.queuedDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(1)?.apply {
-                        createBadge(it)
-                    }
-                }
+                downloadViewModel.queuedDownloadsCount.collectLatest { queuedCount = it }
             }
             lifecycleScope.launch {
-                downloadViewModel.scheduledDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(2)?.apply {
-                        createBadge(it)
-                    }
-                }
+                downloadViewModel.scheduledDownloadsCount.collectLatest { scheduledCount = it }
             }
             lifecycleScope.launch {
-                downloadViewModel.cancelledDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(3)?.apply {
-                        createBadge(it)
-                    }
-                }
+                downloadViewModel.cancelledDownloadsCount.collectLatest { cancelledCount = it }
             }
             lifecycleScope.launch {
-                downloadViewModel.erroredDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(4)?.apply {
-                        removeBadge()
-                        if (it > 0) createBadge(it)
-                    }
-                }
+                downloadViewModel.erroredDownloadsCount.collectLatest { erroredCount = it }
             }
             lifecycleScope.launch {
-                downloadViewModel.savedDownloadsCount.collectLatest {
-                    tabLayout.getTabAt(5)?.apply {
-                        removeBadge()
-                        if (it > 0) createBadge(it)
-                    }
-                }
+                downloadViewModel.savedDownloadsCount.collectLatest { savedCount = it }
             }
         }
 
@@ -232,7 +218,7 @@ class DownloadQueueMainFragment : Fragment(){
     }
 
     fun scrollToActive(){
-        tabLayout.getTabAt(0)!!.select()
+        selectedTabIndex = 0
         viewPager2.setCurrentItem(0, true)
     }
 
