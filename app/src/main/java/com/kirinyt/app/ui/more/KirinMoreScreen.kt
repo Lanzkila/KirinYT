@@ -21,6 +21,7 @@ internal data class KirinMoreAction(
     val description: String,
     val iconResource: Int,
     val accent: androidx.compose.ui.graphics.Color,
+    val onLongClick: (() -> Unit)? = null,
     val onClick: () -> Unit
 )
 
@@ -54,7 +55,8 @@ internal fun KirinMoreScreen(sections: List<KirinMoreSection>) {
                         description = action.description,
                         iconResource = action.iconResource,
                         accent = action.accent,
-                        onClick = action.onClick
+                        onClick = action.onClick,
+                        onLongClick = action.onLongClick
                     )
                 }
             }

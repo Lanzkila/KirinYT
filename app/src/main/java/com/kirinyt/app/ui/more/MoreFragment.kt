@@ -157,7 +157,8 @@ class MoreFragment : Fragment() {
                         title = getString(R.string.kill_app),
                         description = getString(R.string.confirm_terminate),
                         iconResource = R.drawable.ic_power,
-                        accent = Color(0xFFE06D59)
+                        accent = Color(0xFFE06D59),
+                        onLongClick = { showTerminateConfirmationDialog(skipPreference = true) }
                     ) { showTerminateConfirmationDialog() }
                 )
             )
