@@ -3,30 +3,40 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSurface"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="8dp">
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/live_from_start"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="10dp"
-        android:text="@string/live_from_start" />
+        android:text="@string/live_from_start"
+        android:minHeight="56dp"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="8dp" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/wait_for_video"
         android:layout_width="match_parent"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:text="@string/wait_for_video"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="8dp" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:weightSum="5"
-        android:paddingHorizontal="20dp"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="8dp"
         android:id="@+id/wait_for_video_settings"
-        android:layout_marginBottom="10dp"
+        android:layout_marginBottom="8dp"
         android:orientation="horizontal">
 
         <TextView
@@ -35,7 +45,8 @@
             android:layout_height="wrap_content"
             android:layout_marginVertical="10dp"
             android:text="@string/retry_every"
-            android:textSize="15sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="?attr/colorOnSurface"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/every_nr"
             app:layout_constraintStart_toStartOf="parent"
@@ -43,17 +54,18 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/every_nr"
-            style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:layout_marginStart="20dp"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="88dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
             app:layout_constraintEnd_toStartOf="@id/textView8">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="number"
-                android:padding="15dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="8dp"
                 android:text="1"
                 android:textAlignment="center" />
 
@@ -65,6 +77,8 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="10dp"
             android:maxLines="2"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:text="@string/minutes"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

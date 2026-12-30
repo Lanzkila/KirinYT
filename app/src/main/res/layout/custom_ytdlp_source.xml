@@ -1,29 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView android:id="@+id/sampleCustomSource"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/sampleCustomSource"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
     android:checkable="true"
     android:clickable="true"
     android:focusable="true"
-    android:backgroundTint="@android:color/transparent"
-    app:checkedIcon="@null"
-    app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-    app:strokeWidth="0dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
     app:cardPreventCornerOverlap="true"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    app:checkedIcon="@null"
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:paddingBottom="5dp"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:minHeight="72dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="4dp"
+        android:paddingVertical="8dp">
 
         <RadioButton
             android:id="@+id/sampleRadioBtn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:buttonTint="?attr/colorPrimary"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -32,40 +37,48 @@
             android:id="@+id/sampleTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:textSize="18sp"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="4dp"
             android:clickable="false"
+            android:ellipsize="end"
             android:focusable="false"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@+id/options"
+            app:layout_constraintEnd_toStartOf="@id/options"
             app:layout_constraintStart_toEndOf="@id/sampleRadioBtn"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="@id/sampleRadioBtn" />
 
         <TextView
             android:id="@+id/sampleRepo"
-            android:layout_width="wrap_content"
-            android:clickable="false"
-            android:focusable="false"
-            app:layout_constraintHorizontal_bias="0.0"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            app:layout_constraintEnd_toStartOf="@+id/options"
-            app:layout_constraintStart_toEndOf="@id/sampleRadioBtn"
+            android:clickable="false"
+            android:ellipsize="middle"
+            android:focusable="false"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@id/options"
+            app:layout_constraintStart_toStartOf="@id/sampleTitle"
             app:layout_constraintTop_toBottomOf="@id/sampleTitle" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/options"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:clickable="false"
-            android:focusable="false"
-            android:padding="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="14dp"
             android:tintMode="src_in"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/baseline_more_vert_24"
             app:tint="?attr/colorControlNormal"
-            tools:ignore="ContentDescription" />
+            />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

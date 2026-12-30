@@ -4,7 +4,11 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:tools="http://schemas.android.com/tools"
-    android:orientation="vertical">
+    android:orientation="vertical"
+            android:background="?attr/colorSurface"
+            android:clipToPadding="false"
+    android:paddingBottom="12dp"
+        >
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -20,7 +24,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            app:menu="@menu/download_multiple_menu" />
+            app:menu="@menu/download_multiple_menu"
+            android:elevation="0dp"
+            app:backgroundTint="?attr/colorSurfaceContainer"
+        />
 
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
@@ -34,13 +41,23 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/downloadHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:orientation="horizontal"
-            android:paddingTop="20dp">
+            android:paddingTop="20dp"
+            android:paddingBottom="10dp"
+        >
 
             <com.facebook.shimmer.ShimmerFrameLayout
                 android:layout_width="0dp"
@@ -61,7 +78,10 @@
                     android:maxLines="2"
                     android:singleLine="false"
                     android:text="@string/loading"
-                    android:textSize="25sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+            android:textColor="?attr/colorOnSurface"
+            android:fontFamily="sans-serif-medium"
+        />
 
             </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -70,12 +90,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/download"
-                android:textSize="20sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 android:maxLines="2"
                 android:singleLine="false"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+            android:textColor="?attr/colorOnSurface"
+            android:lineSpacingExtra="2dp"
+        />
 
             <com.facebook.shimmer.ShimmerFrameLayout
                 android:layout_width="0dp"
@@ -105,16 +128,21 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/configure_download"
-                android:textSize="12sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
+                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+        />
 
             <Button
                 android:id="@+id/bottomsheet_schedule_button"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_marginEnd="10dp"
                 android:contentDescription="@string/schedule"
                 app:icon="@drawable/ic_clock"
@@ -127,6 +155,7 @@
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
@@ -146,19 +175,23 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:orientation="horizontal"
-            android:paddingTop="20dp">
+            android:paddingTop="20dp"
+            android:paddingBottom="10dp"
+        >
 
             <TextView
                 android:id="@+id/bottom_sheet_edit_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/edit"
-                android:textSize="25sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 android:maxLines="2"
                 android:singleLine="false"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+            android:textColor="?attr/colorOnSurface"
+            />
 
 
             <TextView
@@ -166,16 +199,20 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/edit_selected"
-                android:textSize="12sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_edit_title" />
+                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_edit_title"
+            android:layout_marginTop="4dp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+        />
 
             <Button
                 android:id="@+id/bottomsheet_ok_button"
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
@@ -200,7 +237,11 @@
                 app:layout_constraintEnd_toStartOf="@+id/selectActionButtons"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="parent"
+            android:gravity="center_vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+        >
 
                 <TextView
                     android:id="@+id/count"
@@ -211,14 +252,18 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.0"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+            android:textColor="?attr/colorPrimary"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:fontFamily="sans-serif-medium"
+        />
 
                 <TextView
                     android:id="@+id/filesize"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingStart="0dp"
-                    android:paddingTop="10dp"
+                    android:paddingTop="0dp"
                     android:paddingEnd="20dp"
                     android:text="@string/file_size"
                     android:textStyle="bold"
@@ -226,7 +271,11 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.0"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+            android:gravity="center_vertical"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+        />
 
             </LinearLayout>
 
@@ -234,10 +283,12 @@
                 android:id="@+id/selectActionButtons"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="20dp"
+                android:layout_marginEnd="16dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="parent"
+            android:gravity="center_vertical"
+        >
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/selectRangeBtn"
@@ -245,6 +296,8 @@
                     style="@style/Widget.Material3.Button.IconButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
                     android:contentDescription="@string/select_between"
                     app:icon="@drawable/baseline_format_list_numbered_24"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -257,6 +310,8 @@
                     style="@style/Widget.Material3.Button.IconButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
                     android:contentDescription="@string/select"
                     app:icon="@drawable/ic_select_all"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -268,6 +323,8 @@
                     style="@style/Widget.Material3.Button.IconButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
                     android:contentDescription="@string/sort_by"
                     app:icon="@drawable/ic_down"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -280,6 +337,8 @@
                     style="@style/Widget.Material3.Button.IconButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
                     android:contentDescription="@string/settings"
                     app:icon="@drawable/baseline_more_vert_24"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -297,7 +356,9 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingBottom="85dp"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            android:clipToPadding="false"
+        />
 
 
     </LinearLayout>

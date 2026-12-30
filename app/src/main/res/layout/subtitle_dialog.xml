@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:padding="20dp"
+    android:padding="16dp"
+    android:background="?attr/colorSurface"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <com.google.android.material.textfield.TextInputLayout
@@ -11,6 +12,7 @@
         style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -33,9 +35,10 @@
 
         <TextView
             android:layout_width="match_parent"
-            android:textColor="?attr/colorPrimary"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textStyle="bold"
-            android:paddingVertical="15dp"
+            android:textSize="14sp"
+            android:paddingVertical="12dp"
             android:layout_height="wrap_content"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -45,7 +48,6 @@
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="170dp"
-            app:layout_constraintHeight_max="50dp"
             app:layout_constraintVertical_bias="0.0"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -55,8 +57,8 @@
                 android:id="@+id/subtitle_suggested_chipgroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:chipSpacingVertical="-7dp"
-                app:chipSpacingHorizontal="5dp"
+                app:chipSpacingVertical="4dp"
+                app:chipSpacingHorizontal="6dp"
                 app:selectionRequired="false"
                 app:singleSelection="false">
 
@@ -69,9 +71,10 @@
     <TextView
         android:id="@+id/all_subs"
         android:layout_width="match_parent"
-        android:textColor="?attr/colorPrimary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textStyle="bold"
-        android:paddingVertical="15dp"
+        android:textSize="14sp"
+        android:paddingVertical="12dp"
         android:layout_height="wrap_content"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -91,8 +94,8 @@
             android:id="@+id/subtitle_all_chipgroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:chipSpacingVertical="-7dp"
-            app:chipSpacingHorizontal="5dp"
+            app:chipSpacingVertical="4dp"
+            app:chipSpacingHorizontal="6dp"
             app:selectionRequired="false"
             app:singleSelection="false">
 

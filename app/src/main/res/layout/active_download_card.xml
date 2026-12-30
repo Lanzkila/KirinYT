@@ -18,9 +18,11 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             app:cardCornerRadius="20dp"
-            app:cardElevation="0dp"
+            app:cardElevation="1dp"
+            app:cardMaxElevation="3dp"
+            app:strokeColor="@color/kirin_media_card_stroke"
+            app:strokeWidth="1dp"
             android:checkable="true"
-            app:strokeWidth="0dp"
             app:cardPreventCornerOverlap="true"
             android:layout_margin="10dp">
 
@@ -30,6 +32,14 @@
                 android:scaleType="centerCrop"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/kirin_media_card_scrim"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
@@ -47,19 +57,19 @@
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/download_type"
                     style="?attr/materialIconButtonFilledTonalStyle"
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:layout_margin="10dp"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_margin="8dp"
                     android:insetLeft="0dp"
                     android:insetTop="0dp"
                     android:insetRight="0dp"
                     android:insetBottom="0dp"
-                    app:backgroundTint="?attr/colorSurface"
+                    app:backgroundTint="?attr/colorSurfaceContainerHigh"
                     app:icon="@drawable/ic_music"
                     app:iconGravity="textStart"
                     app:iconPadding="0dp"
                     android:contentDescription="@string/preferred_download_type"
-                    app:iconSize="11dp"
+                    app:iconSize="18dp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
@@ -77,23 +87,27 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <com.google.android.material.chip.ChipGroup
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:layout_gravity="center_vertical|end"
                         android:orientation="horizontal"
                         android:outlineProvider="none"
-                        android:paddingHorizontal="10dp"
-                        app:chipSpacingHorizontal="0dp">
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="2dp"
+                        app:chipSpacingHorizontal="6dp">
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/format_note"
+                            style="@style/Widget.Material3.Chip.Assist"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:clickable="false"
                             android:outlineProvider="none"
                             app:chipStrokeColor="@android:color/transparent"
-                            android:textSize="11sp"
-                            app:chipBackgroundColor="?attr/colorSurface"
+                            android:textSize="12sp"
+                            android:includeFontPadding="false"
+                            app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             app:chipMinTouchTargetSize="0dp"
                             app:chipStrokeWidth="0.5dp"
                             app:layout_constraintBottom_toBottomOf="parent"
@@ -126,11 +140,13 @@
                         android:maxLines="2"
                         android:paddingStart="10dp"
                         android:paddingEnd="5dp"
+                        android:fontFamily="sans-serif-medium"
+                        android:includeFontPadding="false"
                         android:shadowDx="2"
                         android:shadowDy="2"
                         android:shadowRadius="1"
                         android:textColor="#FFF"
-                        android:textSize="15sp"
+                        android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -144,10 +160,12 @@
                         android:paddingStart="10dp"
                         android:paddingEnd="10dp"
                         android:paddingBottom="5dp"
+                        android:fontFamily="sans-serif"
+                        android:includeFontPadding="false"
                         android:shadowDx="2"
                         android:shadowDy="2"
                         android:shadowRadius="1"
-                        android:textSize="11sp"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
 
@@ -170,15 +188,15 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/active_download_resume"
                         style="?attr/materialIconButtonFilledStyle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="48dp"
                         android:contentDescription="@string/resume"
-                        android:layout_height="wrap_content"
+                        android:layout_height="48dp"
                         android:padding="8dp"
-                        app:backgroundTint="?attr/colorSurface"
-                        app:cornerRadius="15dp"
+                        app:backgroundTint="?attr/colorSecondaryContainer"
+                        app:cornerRadius="16dp"
                         app:icon="@drawable/exomedia_ic_play_arrow_white"
-                        app:iconSize="30dp"
-                        app:iconTint="?android:textColorPrimary"
+                        app:iconSize="24dp"
+                        app:iconTint="?attr/colorOnSecondaryContainer"
                         app:layout_constraintBottom_toTopOf="@+id/output"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/linearlayout2_horizontalscrollview"
@@ -187,15 +205,15 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/active_download_delete"
                         style="?attr/materialIconButtonFilledStyle"
-                        android:layout_width="wrap_content"
+                        android:layout_width="48dp"
                         android:contentDescription="@string/Remove"
-                        android:layout_height="wrap_content"
-                        app:backgroundTint="?attr/colorSurface"
-                        app:cornerRadius="15dp"
+                        android:layout_height="48dp"
+                        app:backgroundTint="?attr/colorSecondaryContainer"
+                        app:cornerRadius="16dp"
                         android:padding="8dp"
                         app:icon="@drawable/baseline_close_24"
-                        app:iconSize="30dp"
-                        app:iconTint="?android:textColorPrimary"
+                        app:iconSize="24dp"
+                        app:iconTint="?attr/colorOnSecondaryContainer"
                         app:layout_constraintBottom_toTopOf="@+id/output"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toBottomOf="@+id/linearlayout2_horizontalscrollview"
@@ -220,7 +238,8 @@
                     android:shadowRadius="2"
                     android:textStyle="bold"
                     android:textColor="#FFF"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
+                    android:includeFontPadding="false"
                     app:layout_constraintVertical_bias="1.0"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"

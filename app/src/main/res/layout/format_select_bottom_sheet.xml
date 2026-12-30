@@ -4,23 +4,33 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="vertical"
-    android:layout_height="wrap_content">
-
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSurface"
+    android:clipToPadding="false">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingBottom="10dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:orientation="horizontal"
-            android:paddingTop="20dp">
+            android:paddingTop="12dp">
 
             <TextView
                 android:id="@+id/bottom_sheet_title"
@@ -31,7 +41,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/format"
-                android:textSize="20sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
                 app:layout_constraintEnd_toStartOf="@+id/format_buttons"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
@@ -45,7 +56,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/select_format"
-                android:textSize="12sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintEnd_toStartOf="@+id/format_buttons"
                 app:layout_constraintStart_toStartOf="parent"
@@ -54,7 +66,8 @@
             <LinearLayout
                 android:id="@+id/format_buttons"
                 android:layout_width="wrap_content"
-                android:layout_height="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -64,6 +77,8 @@
                     android:id="@+id/format_filter"
                     style="@style/Widget.Material3.Button.IconButton.Filled"
                     android:layout_width="wrap_content"
+                    android:minWidth="48dp"
+                    android:minHeight="48dp"
                     android:stateListAnimator="@null"
                     android:layout_height="wrap_content"
                     app:icon="@drawable/baseline_align_horizontal_left_24"
@@ -76,6 +91,7 @@
                     style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:autoLink="all"
                     android:stateListAnimator="@null"
                     android:elevation="0dp"
@@ -93,6 +109,7 @@
                     style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:layout_marginStart="10dp"
                     android:autoLink="all"
                     android:text="@string/ok"
@@ -112,7 +129,11 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
+            android:clipToPadding="false"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:paddingTop="10dp"
+            android:paddingBottom="12dp"
             android:layout_height="wrap_content"
             tools:listitem="@layout/format_item" />
 
@@ -122,7 +143,7 @@
             android:layout_height="match_parent"
             android:visibility="gone"
             android:orientation="vertical"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="12dp"
             android:paddingTop="10dp">
 
             <LinearLayout

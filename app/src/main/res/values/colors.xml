@@ -13,7 +13,6 @@
     <color name="kirinyt_icon_bg_phoenix">#180D27</color>
     <color name="kirinyt_icon_bg_serpent">#101B29</color>
 
-
     <color name="blue_md_theme_light_primary">#0058CB</color>
     <color name="blue_md_theme_light_onPrimary">#FFFFFF</color>
     <color name="blue_md_theme_light_primaryContainer">#D9E2FF</color>
@@ -279,7 +278,6 @@
     <color name="purple_md_theme_dark_inverseSurface">#EAE0E3</color>
     <color name="purple_md_theme_dark_inversePrimary">#9B3489</color>
 
-
     <color name="orange_md_theme_light_primary">#855400</color>
     <color name="orange_md_theme_light_onPrimary">#FFFFFF</color>
     <color name="orange_md_theme_light_primaryContainer">#FFDDB7</color>
@@ -412,5 +410,4 @@
     <color name="monochrome_theme_dark_inverseOnSurface">#404040</color>
     <color name="monochrome_theme_dark_inverseSurface">#C3C3C3</color>
     <color name="monochrome_theme_dark_inversePrimary">#707070</color>
-
 </resources>

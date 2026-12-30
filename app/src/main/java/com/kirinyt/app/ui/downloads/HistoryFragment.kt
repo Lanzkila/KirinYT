@@ -3,8 +3,10 @@ package com.kirinyt.app.ui.downloads
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
+import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Canvas
+import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -63,6 +65,8 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import it.xabaras.android.recyclerview.swipedecorator.RecyclerViewSwipeDecorator
+import com.kirinyt.app.ui.player.KirinPlayerActivity
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -484,6 +488,12 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                 historyViewModel.getByID(itemID)
             }
 
+            if (item != null && filePresent && item.type == DownloadType.video &&
+                openDownloadedVideos(item.downloadPath)
+            ) {
+                return@launch
+            }
+
             UiUtil.showHistoryItemDetailsCard(item, requireActivity(), filePresent, sharedPreferences,
                 removeItem = { it, deleteFile ->
                     historyViewModel.delete(it, deleteFile)
@@ -788,18 +798,40 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         }
 
     override fun onButtonClick(itemID: Long, isPresent: Boolean) {
-        if (isPresent){
-            lifecycleScope.launch {
-                val item = withContext(Dispatchers.IO){
-                    historyViewModel.getByID(itemID)
-                }
+        if (!isPresent) return
+        lifecycleScope.launch {
+            val item = withContext(Dispatchers.IO) {
+                historyViewModel.getByID(itemID)
+            } ?: return@launch
 
-                item?.apply {
-                    FileUtil.shareFileIntent(requireContext(), item.downloadPath)
-                }
+            if (item.type == DownloadType.video) {
+                openDownloadedVideos(item.downloadPath)
+            } else {
+                FileUtil.shareFileIntent(requireContext(), item.downloadPath)
             }
-
         }
+    }
+
+    private fun openDownloadedVideos(paths: List<String>): Boolean {
+        val mediaUris = paths.asSequence()
+            .filter { it.isNotBlank() }
+            .map(::File)
+            .filter { it.isFile }
+            .map(Uri::fromFile)
+            .toCollection(ArrayList())
+
+        if (mediaUris.isEmpty()) {
+            Toast.makeText(requireContext(), "Downloaded video file not found.", Toast.LENGTH_SHORT).show()
+            return false
+        }
+
+        val playerIntent = Intent(requireContext(), KirinPlayerActivity::class.java).apply {
+            action = Intent.ACTION_VIEW
+            setDataAndType(mediaUris.first(), "video/*")
+            putParcelableArrayListExtra(KirinPlayerActivity.EXTRA_MEDIA_URIS, mediaUris)
+        }
+        startActivity(playerIntent)
+        return true
     }
     companion object {
         private const val TAG = "historyFragment"

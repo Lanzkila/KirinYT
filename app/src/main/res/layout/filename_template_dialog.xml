@@ -3,20 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     xmlns:tools="http://schemas.android.com/tools"
-    android:padding="10dp"
-    android:layout_height="wrap_content">
+    android:padding="16dp"
+    android:layout_height="wrap_content"
+    android:fillViewport="false">
 
     <LinearLayout
         android:orientation="vertical"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/filename"
             style="@style/Widget.Material3.TextInputLayout.FilledBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="10dp"
+            android:layout_marginBottom="8dp"
             app:endIconDrawable="@drawable/ic_plus"
             app:endIconMode="custom"
             app:layout_constraintEnd_toEndOf="parent"
@@ -37,7 +38,11 @@
             tools:visibility="visible"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp">
+            android:layout_marginHorizontal="10dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeWidth="1dp"
+            app:shapeAppearance="@style/Kirin.Shape.Medium">
 
             <TextView
                 android:id="@+id/filename_template_preview_text"
@@ -47,6 +52,9 @@
                 android:gravity="center"
                 android:textAlignment="textStart"
                 android:fontFamily="monospace"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="13sp"
+                android:padding="8dp"
                 android:layout_margin="10dp"
                 android:layout_height="match_parent" />
 
@@ -57,6 +65,7 @@
                 android:layout_margin="10dp"
                 android:layout_gravity="center"
                 android:indeterminate="true"
+                android:indeterminateTint="?attr/colorPrimary"
                 android:layout_height="20dp" />
 
             <com.google.android.material.button.MaterialButton
@@ -67,6 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_gravity="center"
                 android:text="@string/preview_filename"
+                android:minHeight="48dp"
                 android:layout_height="match_parent" />
 
         </com.google.android.material.card.MaterialCardView>
@@ -80,7 +90,13 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:padding="10dp"
+                android:paddingHorizontal="10dp"
+                android:clipToPadding="false"
+                android:paddingTop="12dp"
+                android:paddingBottom="8dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -92,6 +108,7 @@
                 android:layout_height="wrap_content"
                 app:layout_constraintHeight_max="200dp"
                 android:paddingHorizontal="10dp"
+                android:clipToPadding="false"
                 app:layout_constraintVertical_bias="0.0"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -101,8 +118,8 @@
                     android:id="@+id/filename_personal_chipgroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:chipSpacingVertical="-7dp"
-                    app:chipSpacingHorizontal="5dp"
+                    app:chipSpacingVertical="4dp"
+                    app:chipSpacingHorizontal="6dp"
                     app:selectionRequired="false"
                     app:singleSelection="true">
 
@@ -121,7 +138,13 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:padding="10dp"
+                android:paddingHorizontal="10dp"
+                android:clipToPadding="false"
+                android:paddingTop="12dp"
+                android:paddingBottom="8dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="14sp"
+                android:textStyle="bold"
                 android:layout_height="wrap_content"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -133,6 +156,7 @@
                 android:layout_height="wrap_content"
                 app:layout_constraintHeight_max="200dp"
                 android:paddingHorizontal="10dp"
+                android:clipToPadding="false"
                 app:layout_constraintVertical_bias="0.0"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -142,8 +166,8 @@
                     android:id="@+id/filename_suggested_chipgroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:chipSpacingVertical="-7dp"
-                    app:chipSpacingHorizontal="5dp"
+                    app:chipSpacingVertical="4dp"
+                    app:chipSpacingHorizontal="6dp"
                     app:selectionRequired="false"
                     app:singleSelection="false">
 

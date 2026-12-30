@@ -29,16 +29,12 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/download_tablayout"
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/download_tabs"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp"
-            android:layout_marginBottom="10dp"
-            android:backgroundTint="@android:color/transparent"
-            app:tabGravity="start"
-            app:tabMinWidth="0dp"
-            app:tabMode="scrollable" />
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="10dp" />
 
         <androidx.viewpager2.widget.ViewPager2
             android:id="@+id/download_viewpager"

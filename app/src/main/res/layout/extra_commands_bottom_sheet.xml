@@ -3,7 +3,8 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:scrollbars="none"
-    android:orientation="vertical"
+    android:clipToPadding="false"
+    android:paddingBottom="8dp"
     android:layout_height="wrap_content"
     android:fillViewport="true">
 
@@ -27,8 +28,13 @@
                 android:id="@+id/current"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20dp"
+                android:layout_marginHorizontal="16dp"
                 android:layout_marginVertical="5dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="0dp"
+                app:strokeColor="?attr/colorOutline"
+                app:strokeWidth="1dp"
                 app:layout_constraintTop_toBottomOf="@+id/title">
 
                 <LinearLayout
@@ -48,10 +54,12 @@
                     <TextView
                         android:textIsSelectable="true"
                         android:id="@+id/currentText"
-                        android:layout_width="wrap_content"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:textSize="14sp"
+                        android:paddingTop="4dp"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         app:layout_constraintStart_toStartOf="parent"
                         app:layout_constraintTop_toTopOf="parent" />
 
@@ -76,6 +84,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
+                android:minHeight="112dp"
+                android:gravity="top|start"
+                android:paddingVertical="10dp"
                 android:inputType="textMultiLine"
                 android:maxLines="2000" />
 
@@ -88,10 +99,10 @@
             <Button
                 android:id="@+id/shortcuts"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_width="wrap_content"
+                android:layout_width="48dp"
                 app:layout_constraintHorizontal_bias="0.0"
                 android:contentDescription="@string/shortcuts"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 app:icon="@drawable/ic_shortcut"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/okButton"
@@ -101,10 +112,10 @@
             <Button
                 android:id="@+id/commands"
                 style="@style/Widget.Material3.Button.IconButton.Filled"
-                android:layout_width="wrap_content"
+                android:layout_width="48dp"
                 android:layout_marginStart="20dp"
                 android:contentDescription="@string/command_templates"
-                android:layout_height="wrap_content"
+                android:layout_height="48dp"
                 app:icon="@drawable/ic_terminal"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -115,8 +126,9 @@
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
-                android:layout_margin="20dp"
+                android:layout_margin="16dp"
                 android:text="@string/ok"
                 app:icon="@drawable/ic_check"
                 android:outlineProvider="none"

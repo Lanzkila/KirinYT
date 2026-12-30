@@ -1,19 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="3dp"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="0dp"
-    app:strokeWidth="0dp">
+    android:layout_marginVertical="4dp"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardBackgroundColor="@color/kirin_player_queue_background"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
+    app:cardMaxElevation="2dp"
+    app:rippleColor="?attr/colorControlHighlight"
+    app:strokeColor="@color/kirin_player_queue_stroke"
+    app:strokeWidth="1dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:minHeight="64dp"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
         android:paddingVertical="10dp">
 
         <TextView
@@ -22,14 +31,18 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="2"
-            android:textAppearance="?attr/textAppearanceBodyLarge" />
+            android:textColor="@color/kirin_player_queue_title"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
+            android:fontFamily="sans-serif-medium" />
 
         <TextView
             android:id="@+id/player_queue_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
+            android:textColor="@color/kirin_player_queue_subtitle"
             android:textAppearance="?attr/textAppearanceBodySmall" />
 
     </LinearLayout>

@@ -38,22 +38,32 @@
                 android:id="@+id/download_card_view"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="18dp"
                 app:cardElevation="0dp"
                 app:checkedIcon="@null"
                 app:cardMaxElevation="12dp"
                 android:checkable="true"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginVertical="15dp"
-                app:strokeWidth="0dp"
+                android:layout_marginHorizontal="10dp"
+                android:layout_marginVertical="10dp"
+                app:strokeColor="?attr/colorOutlineVariant"
+                app:strokeWidth="1dp"
                 app:cardPreventCornerOverlap="true">
 
                 <androidx.appcompat.widget.AppCompatImageView
                     android:id="@+id/downloads_image_view"
                     android:adjustViewBounds="true"
                     android:scaleType="centerCrop"
+                    android:background="?attr/colorSurfaceVariant"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/kirin_media_card_scrim"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
@@ -79,11 +89,9 @@
                             android:paddingTop="10dp"
                             android:paddingEnd="10dp"
                             android:scrollbars="none"
-                            android:shadowColor="@color/black"
-                            android:shadowDx="2"
-                            android:shadowDy="2"
-                            android:shadowRadius="1"
                             android:textColor="#FFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:includeFontPadding="false"
                             android:textSize="15sp"
                             android:textStyle="bold" />
 
@@ -97,12 +105,9 @@
                             android:paddingStart="10dp"
                             android:paddingEnd="10dp"
                             android:scrollbars="none"
-                            android:shadowColor="@color/black"
-                            android:shadowDx="2"
-                            android:shadowDy="2"
-                            android:shadowRadius="1"
                             android:textColor="#FFF"
-                            android:textSize="11sp"
+                        android:includeFontPadding="false"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
 
                     </LinearLayout>
@@ -116,12 +121,9 @@
                         android:maxLines="1"
                         android:padding="10dp"
                         android:scrollbars="none"
-                        android:shadowColor="@color/black"
-                        android:shadowDx="2"
-                        android:shadowDy="2"
-                        android:shadowRadius="1"
                         android:textColor="#FFF"
-                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toStartOf="@+id/downloads_info_time"
@@ -137,12 +139,9 @@
                         android:gravity="bottom"
                         android:maxLines="1"
                         android:scrollbars="none"
-                        android:shadowColor="@color/black"
-                        android:shadowDx="4"
-                        android:shadowDy="4"
-                        android:shadowRadius="10"
                         android:textColor="#FFF"
-                        android:textSize="11sp"
+                        android:includeFontPadding="false"
+                        android:textSize="12sp"
                         android:textStyle="bold"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"

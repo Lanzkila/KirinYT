@@ -3,7 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:orientation="vertical"
+        android:background="?attr/colorSurface"
+    >
 
 
     <androidx.core.widget.NestedScrollView
@@ -12,7 +14,10 @@
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toTopOf="parent"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
+    >
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,6 +26,14 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -34,9 +47,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/template"
-                    android:textSize="20sp"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+        android:textColor="?attr/colorOnSurface"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+    />
 
 
                 <TextView
@@ -44,21 +61,29 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/create_template"
-                    android:textSize="12sp"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
+                    app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
+        android:layout_marginTop="4dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+    />
 
                 <Button
                     android:id="@+id/template_create"
                     style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:minHeight="48dp"
                     android:autoLink="all"
                     android:text="@string/create"
                     app:icon="@drawable/ic_check"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
+                    app:layout_constraintTop_toTopOf="parent"
+        android:textAllCaps="false"
+        android:elevation="0dp"
+        android:stateListAnimator="@null"
+    />
 
 
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -67,7 +92,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="15dp">
+                android:padding="16dp"
+        android:paddingBottom="20dp"
+    >
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/title"
@@ -105,12 +132,17 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/preferredCommandTemplateSwitch"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:checked="false"
                     android:text="@string/preferred_command_template"
                     android:textSize="15sp"
-                    app:layout_constraintEnd_toEndOf="parent" />
+                    app:layout_constraintEnd_toEndOf="parent"
+        android:minHeight="52dp"
+        android:textColor="?attr/colorOnSurface"
+        android:fontFamily="sans-serif-medium"
+        android:paddingVertical="8dp"
+    />
 
                 <View
                     style="@style/Divider.Horizontal"
@@ -125,11 +157,16 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/extraCommandsSwitch"
                         android:layout_width="match_parent"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:checked="false"
                         android:text="@string/extra_command"
                         android:textSize="15sp"
-                        app:layout_constraintEnd_toEndOf="parent" />
+                        app:layout_constraintEnd_toEndOf="parent"
+        android:minHeight="52dp"
+        android:textColor="?attr/colorOnSurface"
+        android:fontFamily="sans-serif-medium"
+        android:paddingVertical="8dp"
+    />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -143,7 +180,9 @@
                             android:layout_marginEnd="20dp"
                             android:visibility="gone"
                             android:checked="true"
-                            android:text="@string/audio" />
+                            android:text="@string/audio"
+        android:textColor="?attr/colorOnSurfaceVariant"
+    />
 
                         <CheckBox
                             android:id="@+id/checkbox_video"
@@ -151,7 +190,9 @@
                             android:layout_height="wrap_content"
                             android:checked="true"
                             android:visibility="gone"
-                            android:text="@string/video" />
+                            android:text="@string/video"
+        android:textColor="?attr/colorOnSurfaceVariant"
+    />
 
                     </LinearLayout>
 
@@ -164,12 +205,17 @@
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/extraCommandDataFetching"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10dp"
                     android:checked="false"
                     android:text="@string/data_fetching_extra_command"
                     android:textSize="15sp"
-                    app:layout_constraintEnd_toEndOf="parent" />
+                    app:layout_constraintEnd_toEndOf="parent"
+        android:minHeight="52dp"
+        android:textColor="?attr/colorOnSurface"
+        android:fontFamily="sans-serif-medium"
+        android:paddingVertical="8dp"
+    />
 
 
                 <com.google.android.material.textfield.TextInputLayout
@@ -194,11 +240,13 @@
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/urlRegexChipGroup"
                     android:layout_width="wrap_content"
-                    app:chipSpacingVertical="-10dp"
+                    app:chipSpacingVertical="4dp"
                     app:singleSelection="true"
                     app:chipSpacing="0dp"
                     android:layout_height="wrap_content"
-                    app:singleLine="false" />
+                    app:singleLine="false"
+        android:layout_marginTop="4dp"
+    />
 
 
                 <androidx.constraintlayout.widget.ConstraintLayout
@@ -221,12 +269,15 @@
                         style="@style/Widget.Material3.Button.TextButton.Icon"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:minHeight="48dp"
                         android:autoLink="all"
                         android:text="@string/edit"
                         app:icon="@drawable/ic_edit"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        app:layout_constraintTop_toTopOf="parent"
+        android:textAllCaps="false"
+    />
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -239,8 +290,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         app:chipSpacing="0dp"
-                        app:chipSpacingVertical="-10dp"
-                        app:singleLine="false">
+                        app:chipSpacingVertical="4dp"
+                        app:singleLine="false"
+        android:layout_marginTop="4dp"
+    >
 
 
                     </com.google.android.material.chip.ChipGroup>

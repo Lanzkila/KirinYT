@@ -4,6 +4,8 @@
     android:orientation="vertical"
     android:layout_height="wrap_content"
     android:fillViewport="true"
+    android:background="?attr/colorSurface"
+    android:clipToPadding="false"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent"
@@ -13,13 +15,23 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="4dp"
+        android:paddingBottom="12dp">
+
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:orientation="horizontal">
 
             <com.facebook.shimmer.ShimmerFrameLayout
@@ -42,7 +54,8 @@
                     android:maxLines="2"
                     android:singleLine="false"
                     android:text="@string/loading"
-                    android:textSize="25sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                    android:textColor="?attr/colorOnSurface" />
 
             </com.facebook.shimmer.ShimmerFrameLayout>
 
@@ -56,7 +69,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/download"
-                android:textSize="20sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                android:textColor="?attr/colorOnSurface"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
@@ -92,7 +106,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/configure_download"
-                android:textSize="12sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintStart_toStartOf="parent"
@@ -103,6 +118,8 @@
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_marginEnd="10dp"
                 android:outlineProvider="none"
                 app:icon="@drawable/ic_clock"
@@ -116,6 +133,7 @@
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
                 android:elevation="0dp"
                 android:outlineProvider="none"
@@ -134,9 +152,19 @@
             android:id="@+id/download_tablayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="10dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginVertical="12dp"
             android:backgroundTint="@android:color/transparent"
             app:tabGravity="start"
+            app:tabTextAppearance="@style/TextAppearance.Material3.LabelLarge"
+            app:tabPaddingStart="16dp"
+            app:tabPaddingEnd="16dp"
+            app:tabIndicatorFullWidth="false"
+            app:tabIndicatorHeight="3dp"
+            app:tabIndicatorColor="?attr/colorPrimary"
+            app:tabTextColor="?attr/colorOnSurfaceVariant"
+            app:tabSelectedTextColor="?attr/colorPrimary"
+            app:tabRippleColor="?attr/colorSecondaryContainer"
             app:tabMinWidth="0dp"
             app:tabMode="scrollable">
 
@@ -176,7 +204,9 @@
                 android:singleLine="true"
                 android:text="@string/app_name"
                 android:textAlignment="textStart"
-                android:textSize="15sp"
+                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:icon="@drawable/ic_link"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_incognito"
@@ -190,6 +220,8 @@
                 android:layout_height="wrap_content"
                 android:layout_margin="10dp"
                 android:layout_marginEnd="16dp"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:alpha="0.3"
                 android:contentDescription="@string/incognito"
                 android:outlineProvider="none"
@@ -218,6 +250,7 @@
                 android:autoLink="all"
                 android:outlineProvider="none"
                 android:text="@string/update"
+                android:minHeight="48dp"
                 app:icon="@drawable/ic_update"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"

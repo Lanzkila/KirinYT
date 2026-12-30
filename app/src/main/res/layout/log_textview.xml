@@ -1,10 +1,15 @@
-<TextView android:id="@+id/content"
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/content"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:fontFamily="monospace"
     android:gravity="bottom"
+    android:includeFontPadding="false"
+    android:lineSpacingExtra="2dp"
     android:paddingHorizontal="10dp"
+    android:paddingVertical="2dp"
     android:scrollbars="none"
+    android:textColor="?attr/colorOnSurface"
     android:textIsSelectable="true"
-    android:textSize="15sp"
-    xmlns:android="http://schemas.android.com/apk/res/android" />
+    android:textSize="14sp" />

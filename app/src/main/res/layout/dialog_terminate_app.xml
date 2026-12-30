@@ -1,23 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:padding="20dp"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:layout_height="match_parent">
+    android:paddingHorizontal="20dp"
+    android:paddingVertical="16dp">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="5dp"
         android:text="@string/confirm_terminate"
-        android:textStyle="bold" />
+        android:textColor="?attr/colorOnSurface"
+        android:textSize="15sp" />
 
     <CheckBox
         android:id="@+id/doNotShowAgain"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textStyle="bold"
-        android:minWidth="0dp"
-        android:text="@string/dont_ask_again"/>
+        android:minHeight="48dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="5dp"
+        android:text="@string/dont_ask_again"
+        android:textColor="?attr/colorOnSurface" />
 
 </LinearLayout>

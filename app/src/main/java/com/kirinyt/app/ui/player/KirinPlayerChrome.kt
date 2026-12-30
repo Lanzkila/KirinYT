@@ -1,8 +1,23 @@
 package com.kirinyt.app.ui.player
 
+import android.app.Activity
+import android.content.Context
+import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.os.Build
+import android.view.View
+import android.widget.FrameLayout
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,42 +31,88 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
- * KirinYT's native Media3 chrome with eight selectable presentations.
- * The player, queue and session remain owned by Media3; only this overlay changes layout.
+ * Complete KirinYT player chrome adapted from VidKirin's control model.
+ * Media3 remains the playback engine; this class owns only the interactive overlay.
  */
 @Composable
 internal fun KirinPlayerChrome(
     player: Player?,
     style: PlayerStyle,
+    activity: Activity,
+    videoSurface: View,
+    feedbackHost: FrameLayout,
+    gesturePreferences: SharedPreferences,
+    shuffleEnabled: Boolean,
+    repeatMode: Int,
+    playbackSpeed: Float,
+    resizeMode: Int,
+    locked: Boolean,
+    fullscreen: Boolean,
+    onBack: () -> Unit,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onToggleShuffle: () -> Unit,
+    onToggleRepeat: () -> Unit,
+    onAudioTracks: () -> Unit,
+    onSubtitles: () -> Unit,
+    onResize: () -> Unit,
+    onQueue: () -> Unit,
+    onAddFiles: () -> Unit,
+    onPictureInPicture: () -> Unit,
+    onFullscreen: () -> Unit,
+    onPlayerStyle: () -> Unit,
+    onLockChanged: (Boolean) -> Unit,
+    onSpeedChanged: (Float) -> Unit,
+    onVolumeChanged: (Float) -> Unit,
+    showTrackNavigation: Boolean = true,
+    showPlaylistActions: Boolean = true,
+    showPictureInPicture: Boolean = true,
 ) {
     var positionMs by remember(player) { mutableStateOf(0L) }
     var durationMs by remember(player) { mutableStateOf(0L) }
@@ -65,6 +126,10 @@ internal fun KirinPlayerChrome(
     var controlsVisible by remember(player) { mutableStateOf(true) }
     var isScrubbing by remember(player) { mutableStateOf(false) }
     var scrubValue by remember(player) { mutableStateOf(0f) }
+    var moreExpanded by remember { mutableStateOf(false) }
+    var speedDialogOpen by remember { mutableStateOf(false) }
+    var volumeDialogOpen by remember { mutableStateOf(false) }
+    var volume by remember(player) { mutableStateOf(player?.volume ?: 1f) }
 
     LaunchedEffect(player) {
         if (player != null) {
@@ -75,14 +140,15 @@ internal fun KirinPlayerChrome(
                 isPlaying = player.isPlaying
                 title = player.currentMediaItem?.mediaMetadata?.title?.toString()
                     ?.takeIf { it.isNotBlank() } ?: "Nothing playing"
-                delay(400)
+                volume = player.volume.coerceIn(0f, 1f)
+                delay(350)
             }
         }
     }
 
-    LaunchedEffect(isPlaying, controlsVisible, isScrubbing) {
-        if (isPlaying && controlsVisible && !isScrubbing) {
-            delay(3_500)
+    LaunchedEffect(isPlaying, controlsVisible, isScrubbing, locked) {
+        if (isPlaying && controlsVisible && !isScrubbing && !locked) {
+            delay(5_000)
             controlsVisible = false
         }
     }
@@ -94,436 +160,378 @@ internal fun KirinPlayerChrome(
     }
     val configuration = LocalConfiguration.current
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxSize(),
+    val currentPosition = if (isScrubbing) {
+        (scrubValue * durationMs).toLong().coerceAtLeast(0L)
+    } else positionMs
+    val storyboardContext = LocalContext.current.applicationContext
+    val storyboardUri = player?.currentMediaItem?.localConfiguration?.uri
+    val storyboardIsVideo =
+        player?.currentMediaItem?.localConfiguration?.mimeType?.startsWith("video/") == true
+    val storyboardFrames by produceState(
+        initialValue = emptyList<PlayerStoryboardFrame>(),
+        storyboardUri,
+        durationMs,
+        storyboardIsVideo,
     ) {
-        val compact = maxHeight < 250.dp
-        val buttonSize = if (compact) 40.dp else 48.dp
-        val currentPosition = if (isScrubbing) {
-            (scrubValue * durationMs).toLong().coerceAtLeast(0L)
+        value = if (storyboardUri == null || durationMs <= 0L || !storyboardIsVideo ||
+            (storyboardUri.scheme != "content" && storyboardUri.scheme != "file")
+        ) {
+            emptyList()
         } else {
-            positionMs
+            loadPlayerStoryboardFrames(storyboardContext, storyboardUri, durationMs)
+        }
+    }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Phone player surfaces stay compact in both portrait and landscape.
+        val compact = isLandscape || maxHeight < 280.dp
+        val transportSize = if (compact) 34.dp else 44.dp
+        val panelWidth = when (style) {
+            PlayerStyle.CINEMA -> 0.96f
+            PlayerStyle.BROWSER_CINEMA -> 0.97f
+            PlayerStyle.FOCUS -> 0.98f
+            PlayerStyle.GLASS -> 0.96f
+            PlayerStyle.STUDIO -> if (isLandscape) 0.82f else 0.99f
+            else -> 1f
+        }
+        val panelShape = when (style) {
+            PlayerStyle.CINEMA -> RoundedCornerShape(24.dp)
+            PlayerStyle.BROWSER_CINEMA -> RoundedCornerShape(18.dp)
+            PlayerStyle.GLASS -> RoundedCornerShape(28.dp)
+            PlayerStyle.STUDIO -> RoundedCornerShape(16.dp)
+            else -> RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp)
+        }
+        val panelColor = when (style) {
+            PlayerStyle.GLASS -> Color(0xB35B6670)
+            PlayerStyle.STUDIO -> Color(0xE5192238)
+            PlayerStyle.YOUTUBE -> Color(0xD9000000)
+            PlayerStyle.FOCUS -> Color(0xCC20262D)
+            PlayerStyle.MINIMAL -> Color(0xAA101418)
+            else -> Color(0xE51D1D23)
         }
 
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Transparent)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                ) { controlsVisible = !controlsVisible },
+        val currentPlayerState = rememberUpdatedState(player)
+        val currentDurationState = rememberUpdatedState(durationMs)
+        val currentLockedState = rememberUpdatedState(locked)
+
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { context ->
+                KirinPlayerGestureLayer(
+                    context = context,
+                    activity = activity,
+                    videoSurface = videoSurface,
+                    feedbackHost = feedbackHost,
+                    prefs = gesturePreferences,
+                    initiallyEnabled = !locked,
+                    onSingleTap = {
+                        if (!currentLockedState.value) controlsVisible = !controlsVisible
+                    },
+                    onDoubleTap = { leftHalf ->
+                        val activePlayer = currentPlayerState.value
+                        if (!currentLockedState.value && activePlayer != null &&
+                            currentDurationState.value > 0L
+                        ) {
+                            val target = if (leftHalf) {
+                                (activePlayer.currentPosition - 10_000L).coerceAtLeast(0L)
+                            } else {
+                                (activePlayer.currentPosition + 10_000L)
+                                    .coerceAtMost(currentDurationState.value)
+                            }
+                            activePlayer.seekTo(target)
+                            controlsVisible = true
+                        }
+                    },
+                )
+            },
+            update = { gestureLayer ->
+                gestureLayer.updateGesturesEnabled(!locked)
+            },
         )
 
-        if (controlsVisible) {
+        if (locked) {
+            Surface(
+                onClick = { onLockChanged(false); controlsVisible = true },
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp)
+                    .semantics { contentDescription = "Unlock player controls" },
+                shape = CircleShape,
+                color = Color(0xCC20242A),
+            ) {
+                Text("UNLOCK", color = Color.White, fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp))
+            }
+        } else if (controlsVisible) {
             Row(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
+                modifier = Modifier.align(Alignment.TopCenter)
                     .fillMaxWidth()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(Color(0xB8000000), Color.Transparent),
-                        ),
-                    )
-                    .padding(horizontal = 12.dp, vertical = if (compact) 4.dp else 8.dp),
+                    .background(Brush.verticalGradient(listOf(Color(0xD9000000), Color.Transparent)))
+                    .padding(horizontal = 10.dp, vertical = if (compact) 3.dp else 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                PlayerActionButton(
+                    label = "‹",
+                    description = "Back",
+                    size = if (compact) 38.dp else 42.dp,
+                    background = Color(0x55303038),
+                    foreground = Color.White,
+                    fontSize = 25.sp,
+                    onClick = onBack,
+                )
                 Text(
                     text = title,
                     color = Color.White,
-                    fontSize = if (compact) 12.sp else 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontSize = if (compact) 11.sp else 13.sp,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).padding(horizontal = 10.dp),
                 )
-
+                PlayerActionButton(
+                    label = "CC",
+                    description = "Subtitle tracks",
+                    size = if (compact) 38.dp else 42.dp,
+                    background = Color(0x55303038),
+                    foreground = Color.White,
+                    fontSize = 11.sp,
+                    onClick = onSubtitles,
+                )
+                Spacer(Modifier.width(5.dp))
+                PlayerActionButton(
+                    label = if (fullscreen) "↙" else "⛶",
+                    description = if (fullscreen) "Exit fullscreen" else "Enter fullscreen",
+                    size = if (compact) 36.dp else 42.dp,
+                    background = Color(0x55303038),
+                    foreground = Color.White,
+                    fontSize = 18.sp,
+                    onClick = onFullscreen,
+                )
+                Spacer(Modifier.width(5.dp))
+                Box {
+                    PlayerActionButton(
+                        label = "⋮",
+                        description = "More player controls",
+                        size = if (compact) 38.dp else 42.dp,
+                        background = Color(0x55303038),
+                        foreground = Color.White,
+                        fontSize = 22.sp,
+                        onClick = { moreExpanded = true },
+                    )
+                    DropdownMenu(
+                        expanded = moreExpanded,
+                        onDismissRequest = { moreExpanded = false },
+                    ) {
+                        PlayerMenuItem("Audio track", "♪") { moreExpanded = false; onAudioTracks() }
+                        PlayerMenuItem("Subtitles", "CC") { moreExpanded = false; onSubtitles() }
+                        PlayerMenuItem("Playback speed", "1×") { moreExpanded = false; speedDialogOpen = true }
+                        PlayerMenuItem("Volume", "◖") { moreExpanded = false; volumeDialogOpen = true }
+                        PlayerMenuItem("Fit / Zoom / Fill", "▣") { moreExpanded = false; onResize() }
+                        if (showPlaylistActions) {
+                            PlayerMenuItem("Queue / Playlist", "☷") { moreExpanded = false; onQueue() }
+                            PlayerMenuItem("Add media", "+") { moreExpanded = false; onAddFiles() }
+                            PlayerMenuItem("Shuffle", "⇄") { moreExpanded = false; onToggleShuffle() }
+                            PlayerMenuItem("Repeat", "↻") { moreExpanded = false; onToggleRepeat() }
+                        }
+                        PlayerMenuItem("Player design", "◫") { moreExpanded = false; onPlayerStyle() }
+                        if (showPictureInPicture) {
+                            PlayerMenuItem("Picture in Picture", "▣") { moreExpanded = false; onPictureInPicture() }
+                        }
+                        PlayerMenuItem("Lock controls", "⌑") { moreExpanded = false; onLockChanged(true) }
+                    }
+                }
             }
 
-            when (style) {
-                PlayerStyle.STORYBOARD -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        PlayerTimeline(
-                            positionMs = currentPosition,
-                            durationMs = durationMs,
-                            scrubValue = scrubValue,
-                            isScrubbing = isScrubbing,
-                            accent = accent,
-                            compact = compact,
-                            onScrubStart = { isScrubbing = true },
-                            onScrub = { scrubValue = it },
-                            onScrubFinished = {
-                                if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                isScrubbing = false
-                            },
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            repeat(5) { index ->
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .height(3.dp)
-                                        .background(
-                                            if (index == 0) accent else Color(0x665B526E),
-                                            RoundedCornerShape(4.dp),
-                                        ),
-                                )
-                            }
-                        }
-                        Row(
+            if (style == PlayerStyle.FOCUS) {
+                Surface(
+                    modifier = Modifier.align(Alignment.Center),
+                    shape = RoundedCornerShape(30.dp),
+                    color = Color(0x99505A63),
+                ) {
+                    TransportControls(
+                        player = player, isPlaying = isPlaying, positionMs = positionMs,
+                        durationMs = durationMs, accent = accent, buttonSize = transportSize,
+                        onPrevious = onPrevious, onNext = onNext,
+                        onReveal = { controlsVisible = true },
+                        showTrackNavigation = showTrackNavigation,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                    )
+                }
+            } else if (style == PlayerStyle.MINIMAL) {
+                PlayerActionButton(
+                    label = if (isPlaying) "Ⅱ" else "▶",
+                    description = if (isPlaying) "Pause" else "Play",
+                    size = if (compact) 60.dp else 76.dp,
+                    background = accent.copy(alpha = 0.9f),
+                    foreground = Color(0xFF102020),
+                    fontSize = 30.sp,
+                    modifier = Modifier.align(Alignment.Center),
+                    onClick = {
+                        if (player?.isPlaying == true) player.pause() else player?.play()
+                        controlsVisible = true
+                    },
+                )
+            }
+
+            Surface(
+                modifier = Modifier.align(Alignment.BottomCenter)
+                    .fillMaxWidth(panelWidth)
+                    .padding(bottom = if (compact) 1.dp else 8.dp),
+                shape = panelShape,
+                color = panelColor,
+                contentColor = Color.White,
+            ) {
+                Column(
+                    modifier = Modifier.padding(
+                        horizontal = if (compact) 7.dp else 12.dp,
+                        vertical = if (compact) 2.dp else 7.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 4.dp),
+                ) {
+                    if (style != PlayerStyle.FOCUS) {
+                        TransportControls(
+                            player = player, isPlaying = isPlaying, positionMs = positionMs,
+                            durationMs = durationMs, accent = accent, buttonSize = transportSize,
+                            onPrevious = onPrevious, onNext = onNext,
+                            onReveal = { controlsVisible = true },
+                            showTrackNavigation = showTrackNavigation,
                             modifier = Modifier.align(Alignment.CenterHorizontally),
-                        ) {
-                            TransportControls(player, isPlaying, positionMs, durationMs, accent, buttonSize)
-                        }
-                    }
-                }
-
-                PlayerStyle.CINEMA -> {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth(0.95f)
-                            .padding(bottom = 10.dp),
-                        shape = RoundedCornerShape(26.dp),
-                        color = Color(0xE51D1D23),
-                        contentColor = Color.White,
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            PlayerTimeline(
-                                positionMs = currentPosition,
-                                durationMs = durationMs,
-                                scrubValue = scrubValue,
-                                isScrubbing = isScrubbing,
-                                accent = accent,
-                                compact = compact,
-                                onScrubStart = { isScrubbing = true },
-                                onScrub = { scrubValue = it },
-                                onScrubFinished = {
-                                    if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                    isScrubbing = false
-                                },
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                            ) {
-                                TransportControls(player, isPlaying, positionMs, durationMs, accent, buttonSize)
-                            }
-                        }
-                    }
-                }
-
-                PlayerStyle.YOUTUBE -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .background(Color(0x99000000))
-                            .padding(horizontal = 14.dp, vertical = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        PlayerTimeline(
-                            positionMs = currentPosition,
-                            durationMs = durationMs,
-                            scrubValue = scrubValue,
-                            isScrubbing = isScrubbing,
-                            accent = accent,
-                            compact = compact,
-                            onScrubStart = { isScrubbing = true },
-                            onScrub = { scrubValue = it },
-                            onScrubFinished = {
-                                if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                isScrubbing = false
-                            },
                         )
+                    }
+
+                    PlayerTimeline(
+                        positionMs = currentPosition,
+                        durationMs = durationMs,
+                        scrubValue = scrubValue,
+                        isScrubbing = isScrubbing,
+                        accent = accent,
+                        compact = compact,
+                        previewFrames = storyboardFrames,
+                        showTime = style != PlayerStyle.BROWSER_CINEMA && style != PlayerStyle.STUDIO,
+                        onScrubStart = { isScrubbing = true; controlsVisible = true },
+                        onScrub = { scrubValue = it },
+                        onScrubFinished = { fraction ->
+                            if (durationMs > 0L) player?.seekTo((fraction * durationMs).toLong())
+                            isScrubbing = false
+                            controlsVisible = true
+                        },
+                    )
+
+                    if (!compact) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TransportControls(player, isPlaying, positionMs, durationMs, accent, buttonSize)
-                        }
-                    }
-                }
-
-                PlayerStyle.FOCUS -> {
-                    Surface(
-                        modifier = Modifier.align(Alignment.Center),
-                        shape = RoundedCornerShape(30.dp),
-                        color = Color(0x99505A63),
-                    ) {
-                        TransportControls(
-                            player,
-                            isPlaying,
-                            positionMs,
-                            durationMs,
-                            accent,
-                            buttonSize,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                        )
-                    }
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .padding(horizontal = 18.dp, vertical = 8.dp),
-                    ) {
-                        PlayerTimeline(
-                            positionMs = currentPosition,
-                            durationMs = durationMs,
-                            scrubValue = scrubValue,
-                            isScrubbing = isScrubbing,
-                            accent = accent,
-                            compact = compact,
-                            onScrubStart = { isScrubbing = true },
-                            onScrub = { scrubValue = it },
-                            onScrubFinished = {
-                                if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                isScrubbing = false
-                            },
-                        )
-                    }
-                }
-
-                PlayerStyle.BROWSER_CINEMA -> {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth(0.96f)
-                            .padding(bottom = 8.dp),
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color(0xE51D1D23),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = if (durationMs > 0L) {
-                                        "${formatPlayerTime(currentPosition)} / ${formatPlayerTime(durationMs)}"
-                                    } else {
-                                        formatPlayerTime(currentPosition)
-                                    },
-                                    color = Color.White.copy(alpha = 0.82f),
-                                    fontSize = 10.sp,
-                                )
-                                TransportControls(player, isPlaying, positionMs, durationMs, accent, buttonSize)
+                            PlayerActionChip("♪ Audio", "Audio tracks", onAudioTracks)
+                            PlayerActionChip("CC Sub", "Subtitle tracks", onSubtitles)
+                            PlayerActionChip("${playbackSpeed}×", "Playback speed", { speedDialogOpen = true })
+                            PlayerActionChip(resizeLabel(resizeMode), "Fit / Zoom / Fill", onResize)
+                            if (showPlaylistActions) {
+                                PlayerActionChip(if (shuffleEnabled) "⇄ ON" else "⇄", "Shuffle", onToggleShuffle, shuffleEnabled)
+                                PlayerActionChip(repeatLabel(repeatMode), "Repeat mode", onToggleRepeat, repeatMode != Player.REPEAT_MODE_OFF)
+                                PlayerActionChip("☷ Queue", "Queue and playlist", onQueue)
+                                PlayerActionChip("+ Add", "Add media files", onAddFiles)
                             }
-                            PlayerTimeline(
-                                positionMs = currentPosition,
-                                durationMs = durationMs,
-                                scrubValue = scrubValue,
-                                isScrubbing = isScrubbing,
-                                accent = accent,
-                                compact = compact,
-                                showTime = false,
-                                onScrubStart = { isScrubbing = true },
-                                onScrub = { scrubValue = it },
-                                onScrubFinished = {
-                                    if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                    isScrubbing = false
-                                },
-                            )
-                        }
-                    }
-                }
-
-                PlayerStyle.MINIMAL -> {
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .padding(12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(18.dp),
-                    ) {
-                        PlayerActionButton(
-                            label = if (isPlaying) "Ⅱ" else "▶",
-                            description = if (isPlaying) "Pause" else "Play",
-                            size = if (compact) 58.dp else 72.dp,
-                            background = accent.copy(alpha = 0.88f),
-                            foreground = Color(0xFF102020),
-                            fontSize = 28.sp,
-                        ) {
-                            if (player?.isPlaying == true) player.pause() else player?.play()
-                        }
-                    }
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth()
-                            .background(Color(0x66000000))
-                            .padding(horizontal = 18.dp, vertical = 4.dp),
-                    ) {
-                        PlayerTimeline(
-                            positionMs = currentPosition,
-                            durationMs = durationMs,
-                            scrubValue = scrubValue,
-                            isScrubbing = isScrubbing,
-                            accent = accent,
-                            compact = compact,
-                            onScrubStart = { isScrubbing = true },
-                            onScrub = { scrubValue = it },
-                            onScrubFinished = {
-                                if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                isScrubbing = false
-                            },
-                        )
-                    }
-                }
-
-                PlayerStyle.GLASS -> {
-                    if (isLandscape) {
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .padding(end = 12.dp),
-                            shape = RoundedCornerShape(28.dp),
-                            color = Color(0x995B6670),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 7.dp),
-                                verticalArrangement = Arrangement.spacedBy(5.dp),
-                            ) {
-                                TransportControls(
-                                    player,
-                                    isPlaying,
-                                    positionMs,
-                                    durationMs,
-                                    accent,
-                                    buttonSize,
-                                    vertical = true,
-                                )
+                            if (showPictureInPicture) {
+                                PlayerActionChip("▣ PiP", "Picture in Picture", onPictureInPicture)
                             }
-                        }
-                        Column(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .fillMaxWidth()
-                                .padding(horizontal = 18.dp, vertical = 8.dp),
-                        ) {
-                            PlayerTimeline(
-                                positionMs = currentPosition,
-                                durationMs = durationMs,
-                                scrubValue = scrubValue,
-                                isScrubbing = isScrubbing,
-                                accent = accent,
-                                compact = compact,
-                                onScrubStart = { isScrubbing = true },
-                                onScrub = { scrubValue = it },
-                                onScrubFinished = {
-                                    if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                    isScrubbing = false
-                                },
-                            )
-                        }
-                    } else {
-                        Surface(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 8.dp),
-                            shape = RoundedCornerShape(28.dp),
-                            color = Color(0x995B6670),
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                PlayerTimeline(
-                                    positionMs = currentPosition,
-                                    durationMs = durationMs,
-                                    scrubValue = scrubValue,
-                                    isScrubbing = isScrubbing,
-                                    accent = accent,
-                                    compact = compact,
-                                    onScrubStart = { isScrubbing = true },
-                                    onScrub = { scrubValue = it },
-                                    onScrubFinished = {
-                                        if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                        isScrubbing = false
-                                    },
-                                )
-                                TransportControls(
-                                    player,
-                                    isPlaying,
-                                    positionMs,
-                                    durationMs,
-                                    accent,
-                                    buttonSize,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                PlayerStyle.STUDIO -> {
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .fillMaxWidth(if (isLandscape) 0.78f else 1f)
-                            .padding(bottom = 8.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        color = Color(0xDD192338),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = if (durationMs > 0L) {
-                                    "${formatPlayerTime(currentPosition)}  /  ${formatPlayerTime(durationMs)}"
-                                } else {
-                                    "LIVE"
-                                },
-                                color = Color(0xFFB7D2FF),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                            )
-                            PlayerTimeline(
-                                positionMs = currentPosition,
-                                durationMs = durationMs,
-                                scrubValue = scrubValue,
-                                isScrubbing = isScrubbing,
-                                accent = accent,
-                                compact = compact,
-                                showTime = false,
-                                onScrubStart = { isScrubbing = true },
-                                onScrub = { scrubValue = it },
-                                onScrubFinished = {
-                                    if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
-                                    isScrubbing = false
-                                },
-                            )
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.Center,
-                            ) {
-                                TransportControls(player, isPlaying, positionMs, durationMs, accent, buttonSize)
-                            }
+                            PlayerActionChip("⌑ Lock", "Lock controls", { onLockChanged(true) })
                         }
                     }
                 }
             }
         }
+    }
+
+    if (speedDialogOpen) {
+        val speeds = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f, 2.5f, 3f)
+        AlertDialog(
+            onDismissRequest = { speedDialogOpen = false },
+            title = { Text("Playback speed") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    speeds.forEach { speed ->
+                        TextButton(
+                            onClick = {
+                                onSpeedChanged(speed)
+                                speedDialogOpen = false
+                                controlsVisible = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = if (kotlin.math.abs(playbackSpeed - speed) < 0.001f) "✓  ${speed}×" else "${speed}×",
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { speedDialogOpen = false }) { Text("Close") } },
+        )
+    }
+
+    if (volumeDialogOpen) {
+        AlertDialog(
+            onDismissRequest = { volumeDialogOpen = false },
+            title = { Text("Player volume") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("${(volume * 100).toInt()}%")
+                    Slider(
+                        value = volume,
+                        onValueChange = {
+                            volume = it.coerceIn(0f, 1f)
+                            player?.volume = volume
+                            onVolumeChanged(volume)
+                        },
+                        valueRange = 0f..1f,
+                        colors = SliderDefaults.colors(
+                            thumbColor = accent,
+                            activeTrackColor = accent,
+                        ),
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { volumeDialogOpen = false }) { Text("Done") } },
+            dismissButton = {
+                TextButton(onClick = { volume = 1f; player?.volume = 1f; onVolumeChanged(1f) }) {
+                    Text("Reset")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun PlayerMenuItem(label: String, icon: String, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        leadingIcon = { Text(icon, fontSize = 18.sp) },
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun PlayerActionChip(
+    label: String,
+    description: String,
+    onClick: () -> Unit,
+    selected: Boolean = false,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = description },
+        shape = RoundedCornerShape(13.dp),
+        color = if (selected) Color(0xCC6B558A) else Color(0x66303038),
+        contentColor = Color.White,
+    ) {
+        Text(
+            text = label,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+        )
     }
 }
 
@@ -535,17 +543,28 @@ private fun TransportControls(
     durationMs: Long,
     accent: Color,
     buttonSize: Dp,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+    onReveal: () -> Unit,
+    showTrackNavigation: Boolean = true,
     modifier: Modifier = Modifier,
-    vertical: Boolean = false,
 ) {
-    val rewind: () -> Unit = {
-        player?.seekTo((positionMs - 10_000L).coerceAtLeast(0L))
-    }
-    val forward: () -> Unit = {
-        val target = positionMs + 10_000L
-        player?.seekTo(if (durationMs > 0L) target.coerceAtMost(durationMs) else target)
-    }
-    val content: @Composable () -> Unit = {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showTrackNavigation) {
+            PlayerActionButton(
+                label = "|◀",
+                description = "Previous item",
+                size = buttonSize,
+                background = Color(0x66303038),
+                foreground = Color.White,
+                fontSize = 11.sp,
+                onClick = { onPrevious(); onReveal() },
+            )
+        }
         PlayerActionButton(
             label = "↶10",
             description = "Rewind 10 seconds",
@@ -553,7 +572,10 @@ private fun TransportControls(
             background = Color(0x66303038),
             foreground = Color.White,
             fontSize = 11.sp,
-            onClick = rewind,
+            onClick = {
+                player?.seekTo((positionMs - 10_000L).coerceAtLeast(0L))
+                onReveal()
+            },
         )
         PlayerActionButton(
             label = if (isPlaying) "Ⅱ" else "▶",
@@ -564,6 +586,7 @@ private fun TransportControls(
             fontSize = 22.sp,
             onClick = {
                 if (player?.isPlaying == true) player.pause() else player?.play()
+                onReveal()
             },
         )
         PlayerActionButton(
@@ -573,21 +596,23 @@ private fun TransportControls(
             background = Color(0x66303038),
             foreground = Color.White,
             fontSize = 11.sp,
-            onClick = forward,
+            onClick = {
+                val target = positionMs + 10_000L
+                player?.seekTo(if (durationMs > 0L) target.coerceAtMost(durationMs) else target)
+                onReveal()
+            },
         )
-    }
-    if (vertical) {
-        Column(
-            modifier = modifier,
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(5.dp),
-        ) { content() }
-    } else {
-        Row(
-            modifier = modifier,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) { content() }
+        if (showTrackNavigation) {
+            PlayerActionButton(
+                label = "▶|",
+                description = "Next item",
+                size = buttonSize,
+                background = Color(0x66303038),
+                foreground = Color.White,
+                fontSize = 11.sp,
+                onClick = { onNext(); onReveal() },
+            )
+        }
     }
 }
 
@@ -599,49 +624,193 @@ private fun PlayerTimeline(
     isScrubbing: Boolean,
     accent: Color,
     compact: Boolean,
+    previewFrames: List<PlayerStoryboardFrame>,
     showTime: Boolean = true,
     onScrubStart: () -> Unit,
     onScrub: (Float) -> Unit,
-    onScrubFinished: () -> Unit,
+    onScrubFinished: (Float) -> Unit,
 ) {
-    Column {
-        Slider(
-            value = if (isScrubbing) scrubValue else playerProgress(positionMs, durationMs),
-            onValueChange = {
-                onScrubStart()
-                onScrub(it)
-            },
-            onValueChangeFinished = onScrubFinished,
-            enabled = durationMs > 0L,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = Color(0x66FFFFFF),
-                disabledThumbColor = Color(0x99FFFFFF),
-                disabledActiveTrackColor = Color(0x55FFFFFF),
-                disabledInactiveTrackColor = Color(0x33FFFFFF),
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(if (compact) 24.dp else 28.dp),
-        )
-        if (showTime) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+    val currentFraction = if (durationMs > 0L) {
+        if (isScrubbing) scrubValue else
+            (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    val previewPosition = (currentFraction * durationMs).toLong().coerceAtLeast(0L)
+    val previewFrame = if (isScrubbing && previewFrames.isNotEmpty()) {
+        previewFrames.minByOrNull { kotlin.math.abs(it.positionMs - previewPosition) }
+    } else null
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth()
+            .height(if (previewFrame != null) if (compact) 84.dp else 96.dp else 24.dp),
+    ) {
+        if (previewFrame != null) {
+            val previewWidth = if (compact) 112.dp else 136.dp
+            val horizontalRange = (maxWidth - previewWidth).coerceAtLeast(0.dp)
+            val previewOffset = (maxWidth * currentFraction - previewWidth / 2)
+                .coerceIn(0.dp, horizontalRange)
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = previewOffset)
+                    .width(previewWidth)
+                    .height(if (compact) 58.dp else 70.dp),
+                shape = RoundedCornerShape(9.dp),
+                color = Color(0xEE17171D),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.75f)),
             ) {
+                Box(Modifier.fillMaxSize()) {
+                    previewFrame.image?.let { bitmap ->
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = "Video preview at ${formatPlayerTime(previewPosition)}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Text(
+                        text = formatPlayerTime(previewPosition),
+                        color = Color.White,
+                        fontSize = if (compact) 9.sp else 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.72f))
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
+                    )
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showTime) {
                 Text(
                     text = formatPlayerTime(positionMs),
                     color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 10.sp,
+                    fontSize = if (compact) 9.sp else 10.sp,
+                    maxLines = 1,
+                    modifier = Modifier.width(40.dp),
                 )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(26.dp)
+                    .pointerInput(durationMs) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (durationMs > 0L && size.width > 0) {
+                                val width = size.width.toFloat()
+                                var fraction = (down.position.x / width).coerceIn(0f, 1f)
+                                onScrubStart()
+                                onScrub(fraction)
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    fraction = (change.position.x / width).coerceIn(0f, 1f)
+                                    onScrub(fraction)
+                                    if (!change.pressed) {
+                                        onScrubFinished(fraction)
+                                        break
+                                    }
+                                }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(
+                    modifier = Modifier.fillMaxWidth().height(if (compact) 3.dp else 4.dp),
+                ) {
+                    val y = size.height / 2f
+                    val stroke = size.height
+                    drawLine(
+                        color = Color(0x66FFFFFF),
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                    if (currentFraction > 0f) {
+                        val activeX = (size.width * currentFraction).coerceIn(0f, size.width)
+                        drawLine(
+                            color = accent,
+                            start = Offset(0f, y),
+                            end = Offset(activeX, y),
+                            strokeWidth = stroke,
+                            cap = StrokeCap.Round,
+                        )
+                        drawCircle(
+                            color = accent,
+                            radius = if (isScrubbing) 4.dp.toPx() else 3.dp.toPx(),
+                            center = Offset(activeX, y),
+                        )
+                    }
+                }
+            }
+            if (showTime) {
                 Text(
                     text = if (durationMs > 0L) formatPlayerTime(durationMs) else "LIVE",
                     color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 10.sp,
+                    fontSize = if (compact) 9.sp else 10.sp,
+                    maxLines = 1,
+                    modifier = Modifier.width(44.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 )
             }
         }
+    }
+}
+
+private data class PlayerStoryboardFrame(
+    val positionMs: Long,
+    val image: androidx.compose.ui.graphics.ImageBitmap?,
+)
+
+private suspend fun loadPlayerStoryboardFrames(
+    context: Context,
+    uri: Uri,
+    durationMs: Long,
+): List<PlayerStoryboardFrame> = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(context, uri)
+        (1..8).map { index ->
+            val targetMs = ((durationMs / 9L) * index)
+                .coerceIn(0L, (durationMs - 1L).coerceAtLeast(0L))
+            val bitmap = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    retriever.getScaledFrameAtTime(
+                        targetMs * 1_000L,
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        160,
+                        90,
+                    )
+                } else {
+                    val original = retriever.getFrameAtTime(
+                        targetMs * 1_000L,
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                    )
+                    if (original == null) null else {
+                        val scale = minOf(160f / original.width, 90f / original.height)
+                        val width = (original.width * scale).toInt().coerceAtLeast(1)
+                        val height = (original.height * scale).toInt().coerceAtLeast(1)
+                        Bitmap.createScaledBitmap(original, width, height, true).also {
+                            if (it !== original) original.recycle()
+                        }
+                    }
+                }
+            }.getOrNull()
+            PlayerStoryboardFrame(targetMs, bitmap?.asImageBitmap())
+        }
+    } catch (_: Exception) {
+        emptyList()
+    } finally {
+        runCatching { retriever.release() }
     }
 }
 
@@ -654,10 +823,11 @@ private fun PlayerActionButton(
     foreground: Color,
     fontSize: androidx.compose.ui.unit.TextUnit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(size).semantics { contentDescription = description },
+        modifier = modifier.size(size).semantics { contentDescription = description },
         shape = CircleShape,
         color = background,
         contentColor = foreground,
@@ -672,4 +842,16 @@ private fun PlayerActionButton(
             )
         }
     }
+}
+
+private fun resizeLabel(mode: Int): String = when (mode) {
+    androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "ZOOM"
+    androidx.media3.ui.AspectRatioFrameLayout.RESIZE_MODE_FILL -> "FILL"
+    else -> "FIT"
+}
+
+private fun repeatLabel(mode: Int): String = when (mode) {
+    Player.REPEAT_MODE_ALL -> "↻ ALL"
+    Player.REPEAT_MODE_ONE -> "↻ ONE"
+    else -> "↻"
 }

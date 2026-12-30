@@ -38,6 +38,8 @@ import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
@@ -61,11 +63,11 @@ import com.kirinyt.app.ui.more.cookies.WebViewActivity
 import com.kirinyt.app.util.Extensions.enableFastScroll
 import com.kirinyt.app.util.Extensions.isURL
 import com.kirinyt.app.util.NotificationUtil
-import com.kirinyt.app.util.ThemeUtil
+import com.kirinyt.app.ui.theme.KirinHomeHeader
+import com.kirinyt.app.ui.theme.KirinTheme
 import com.kirinyt.app.util.UiUtil
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.appbar.AppBarLayout
-import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
@@ -126,7 +128,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     private var sharedPreferences: SharedPreferences? = null
     private var actionMode: ActionMode? = null
     private var appBarLayout: AppBarLayout? = null
-    private var materialToolbar: MaterialToolbar? = null
+    private var homeHeader: ComposeView? = null
     private var loadingItems: Boolean = false
     private var queryList = mutableListOf<String>()
 
@@ -164,7 +166,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         searchBar = view.findViewById(R.id.search_bar)
         searchView = view.findViewById(R.id.search_view)
         appBarLayout = view.findViewById(R.id.home_appbarlayout)
-        materialToolbar = view.findViewById(R.id.home_toolbar)
+        homeHeader = view.findViewById(R.id.home_toolbar)
         queriesChipGroup = view.findViewById(R.id.queries)
         queriesConstraint = view.findViewById(R.id.queries_constraint)
         homeFabs = view.findViewById(R.id.home_fabs)
@@ -174,7 +176,16 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         playlistNameFilterScrollView = view.findViewById(R.id.playlist_selection_chips_scrollview)
         playlistNameFilterChipGroup = view.findViewById(R.id.playlist_selection_chips)
 
-        runCatching { materialToolbar!!.title = ThemeUtil.getStyledAppName(requireContext()) }
+        homeHeader?.apply {
+            setViewCompositionStrategy(
+                ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+            setContent {
+                KirinTheme {
+                    KirinHomeHeader(logoResource = R.drawable.kirinyt_readme_logo)
+                }
+            }
+        }
 
         homeAdapter =
             HomeAdapter(

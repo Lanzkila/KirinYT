@@ -6,7 +6,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:orientation="horizontal"
     android:background="?android:attr/selectableItemBackground"
-    android:paddingTop="16dp"
+    android:minHeight="56dp"
+    android:gravity="center_vertical"
+    android:paddingVertical="12dp"
     android:paddingHorizontal="50dp">
 
     <TextView

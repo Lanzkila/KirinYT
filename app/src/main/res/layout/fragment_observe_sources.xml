@@ -4,61 +4,70 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity">
+    android:fitsSystemWindows="true"
+    tools:context="com.kirinyt.app.ui.more.ObserveSourcesFragment">
 
     <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:liftOnScroll="true"
         android:background="@android:color/transparent"
-        android:fitsSystemWindows="true">
+        android:fitsSystemWindows="true"
+        app:liftOnScroll="true">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
-            android:elevation="0dp"
-            app:title="@string/observe_sources"
             android:layout_width="match_parent"
-            app:navigationIcon="@drawable/ic_back"
-            app:navigationContentDescription="@string/back"
+            android:layout_height="?attr/actionBarSize"
+            android:elevation="0dp"
             app:menu="@menu/observe_sources_menu"
-            android:layout_height="match_parent"/>
-
+            app:navigationContentDescription="@string/back"
+            app:navigationIcon="@drawable/ic_back"
+            app:title="@string/observe_sources" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <RelativeLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
         app:layout_behavior="com.google.android.material.appbar.AppBarLayout$ScrollingViewBehavior">
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/newSource"
-            style="@style/Widget.Material3.Chip.Assist"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="10dp"
-            android:text="@string/new_source"
-            app:chipIcon="@drawable/ic_plus" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:layout_below="@+id/newSource"
-            android:id="@+id/source_recyclerView"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipToPadding="false"
-            >
+            android:orientation="vertical">
 
-        </androidx.recyclerview.widget.RecyclerView>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/newSource"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="12dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="8dp"
+                android:minHeight="48dp"
+                android:text="@string/new_source"
+                app:chipIcon="@drawable/ic_plus" />
 
-    </RelativeLayout>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/source_recyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:clipToPadding="false"
+                android:paddingStart="10dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="16dp" />
 
+        </LinearLayout>
 
-    <include layout="@layout/no_results"
-        android:visibility="gone" />
+        <include
+            layout="@layout/no_results"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
+    </FrameLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
