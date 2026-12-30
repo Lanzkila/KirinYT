@@ -13,7 +13,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.KeyEvent
 import android.view.View
+import androidx.activity.OnBackPressedCallback
 import android.view.Window
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -22,21 +24,8 @@ import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.Toast
 import android.widget.TextView
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.os.bundleOf
-import androidx.media3.common.C
-import androidx.media3.common.PlaybackParameters
-import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -65,10 +54,6 @@ import com.kirinyt.app.database.viewmodel.ResultViewModel
 import com.kirinyt.app.database.viewmodel.YTDLPViewModel
 import com.kirinyt.app.ui.adapter.ActiveDownloadMinifiedAdapter
 import com.kirinyt.app.ui.adapter.GenericDownloadAdapter
-import com.kirinyt.app.ui.player.KirinPlayerChrome
-import com.kirinyt.app.ui.player.PlayerStyle
-import com.kirinyt.app.ui.player.PlayerStyleStore
-import com.kirinyt.app.ui.theme.KirinTheme
 import com.kirinyt.app.util.NotificationUtil
 import com.kirinyt.app.util.UiUtil
 import com.kirinyt.app.util.VideoPlayerUtil
@@ -97,9 +82,9 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
     private lateinit var notificationUtil: NotificationUtil
     private lateinit var videoView: PlayerView
     private lateinit var player: ExoPlayer
-    private lateinit var playerChromeView: ComposeView
     private lateinit var playerContainer: MaterialCardView
     private lateinit var detailsScroll: View
+    private lateinit var fullscreenButton: MaterialButton
     private lateinit var downloadViewModel: DownloadViewModel
     private lateinit var resultViewModel: ResultViewModel
     private lateinit var ytdlpViewModel: YTDLPViewModel
@@ -113,16 +98,12 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
     private lateinit var sharedPreferences: SharedPreferences
     private lateinit var dialogView : View
     private lateinit var item: ResultItem
-    private var selectedPlayerStyle by mutableStateOf(PlayerStyle.STORYBOARD)
-    private var composePlaybackSpeed by mutableStateOf(1f)
-    private var composeResizeMode by mutableStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
-    private var composeControlsLocked by mutableStateOf(false)
-    private var composeFullscreen by mutableStateOf(false)
     private var playerFullscreen = false
+    private var playerControllerVisible = false
     private var normalSheetHeight = 0
     private var normalDialogSystemUiVisibility: Int? = null
     private var playerReleased = false
-    private var resizeModeIndex = 0
+    private var fullscreenBackCallback: OnBackPressedCallback? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -154,6 +135,14 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
 
     override fun onStart() {
         super.onStart()
+        dialog?.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP && playerFullscreen) {
+                setPlayerFullscreen(false)
+                true
+            } else {
+                false
+            }
+        }
         dialog?.window?.navigationBarColor = SurfaceColors.SURFACE_1.getColor(requireActivity())
         dialog?.window?.setDimAmount(0.28f)
 
@@ -314,68 +303,34 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
 
         videoView = view.findViewById(R.id.video_view)
         playerContainer = view.findViewById(R.id.frame_layout)
-        playerChromeView = view.findViewById(R.id.player_chrome)
         detailsScroll = view.findViewById(R.id.details_scroll)
+        fullscreenButton = view.findViewById(R.id.player_fullscreen)
         val loading = view.findViewById<ProgressBar>(R.id.loading)
 
         player = VideoPlayerUtil.buildPlayer(requireContext())
         playerReleased = false
-        videoView.player = player
-        videoView.useController = false
-        composeResizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-        videoView.resizeMode = composeResizeMode
-        selectedPlayerStyle = PlayerStyleStore.load(requireContext())
-        composePlaybackSpeed = player.playbackParameters.speed
-        composeControlsLocked = false
-        composeFullscreen = false
         playerFullscreen = false
-
-        playerChromeView.setViewCompositionStrategy(
-            ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-        )
-        playerChromeView.setContent {
-            KirinTheme {
-                Box(Modifier.fillMaxSize()) {
-                    KirinPlayerChrome(
-                        player = player,
-                        style = selectedPlayerStyle,
-                        activity = requireActivity(),
-                        videoSurface = videoView.videoSurfaceView ?: videoView,
-                        feedbackHost = playerContainer,
-                        gesturePreferences = sharedPreferences,
-                        shuffleEnabled = false,
-                        repeatMode = androidx.media3.common.Player.REPEAT_MODE_OFF,
-                        playbackSpeed = composePlaybackSpeed,
-                        resizeMode = composeResizeMode,
-                        locked = composeControlsLocked,
-                        fullscreen = composeFullscreen,
-                        onBack = {
-                            if (playerFullscreen) setPlayerFullscreen(false) else dismiss()
-                        },
-                        onPrevious = {},
-                        onNext = {},
-                        onToggleShuffle = {},
-                        onToggleRepeat = {},
-                        onAudioTracks = { showTrackSelection(C.TRACK_TYPE_AUDIO, "Audio track") },
-                        onSubtitles = { showSubtitleOptions() },
-                        onResize = { cycleResizeMode() },
-                        onQueue = {},
-                        onAddFiles = {},
-                        onPictureInPicture = {},
-                        onFullscreen = { setPlayerFullscreen(!playerFullscreen) },
-                        onPlayerStyle = { showPlayerStyleDialog() },
-                        onLockChanged = { composeControlsLocked = it },
-                        onSpeedChanged = {
-                            player.playbackParameters = PlaybackParameters(it, 1f)
-                            composePlaybackSpeed = it
-                        },
-                        onVolumeChanged = { player.volume = it.coerceIn(0f, 1f) },
-                        showTrackNavigation = false,
-                        showPlaylistActions = false,
-                        showPictureInPicture = false,
-                    )
-                }
+        playerControllerVisible = false
+        videoView.player = player
+        videoView.useController = true
+        videoView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                playerControllerVisible = visibility == View.VISIBLE
+                fullscreenButton.isVisible = playerControllerVisible
             }
+        )
+
+        fullscreenButton.setOnClickListener {
+            setPlayerFullscreen(!playerFullscreen)
+        }
+        updateFullscreenButton()
+
+        fullscreenBackCallback = object : OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() {
+                setPlayerFullscreen(false)
+            }
+        }.also {
+            requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, it)
         }
 
         playerContainer.post { updatePlayerFrameHeight() }
@@ -436,13 +391,6 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
         }
     }
 
-    private data class TrackChoice(
-        val group: androidx.media3.common.Tracks.Group,
-        val trackIndex: Int,
-        val label: String,
-        val selected: Boolean,
-    )
-
     private fun dp(value: Int): Int =
         (value * resources.displayMetrics.density + 0.5f).toInt()
 
@@ -459,12 +407,24 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
         }
     }
 
+    private fun updateFullscreenButton() {
+        if (!::fullscreenButton.isInitialized) return
+        fullscreenButton.setIconResource(
+            if (playerFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen
+        )
+        fullscreenButton.contentDescription = getString(
+            if (playerFullscreen) R.string.exit_fullscreen else R.string.fullscreen
+        )
+        fullscreenButton.isVisible = playerControllerVisible
+    }
+
     private fun setPlayerFullscreen(fullscreen: Boolean) {
         if (!isAdded || !::playerContainer.isInitialized) return
         playerFullscreen = fullscreen
-        composeFullscreen = fullscreen
+        fullscreenBackCallback?.isEnabled = fullscreen
         view?.findViewById<View>(R.id.sheet_drag_handle)?.isVisible = !fullscreen
         detailsScroll.isVisible = !fullscreen
+        updateFullscreenButton()
 
         val frameParams = playerContainer.layoutParams as? LinearLayout.LayoutParams ?: return
         if (fullscreen) {
@@ -509,93 +469,6 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
         }
     }
 
-    private fun cycleResizeMode() {
-        resizeModeIndex = (resizeModeIndex + 1) % 3
-        composeResizeMode = when (resizeModeIndex) {
-            1 -> AspectRatioFrameLayout.RESIZE_MODE_ZOOM
-            2 -> AspectRatioFrameLayout.RESIZE_MODE_FILL
-            else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
-        }
-        videoView.resizeMode = composeResizeMode
-    }
-
-    private fun showPlayerStyleDialog() {
-        val styles = PlayerStyle.entries
-        val labels = styles.map { it.title }.toTypedArray()
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.player_design)
-            .setSingleChoiceItems(labels, styles.indexOf(selectedPlayerStyle).coerceAtLeast(0)) { dialog, index ->
-                selectedPlayerStyle = styles[index]
-                PlayerStyleStore.save(requireContext(), selectedPlayerStyle)
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun showSubtitleOptions() {
-        val options = arrayOf("Select subtitle track", "Turn subtitles off")
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Subtitles")
-            .setItems(options) { _, selected ->
-                if (selected == 0) {
-                    showTrackSelection(C.TRACK_TYPE_TEXT, "Subtitle track")
-                } else {
-                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-                        .clearOverridesOfType(C.TRACK_TYPE_TEXT)
-                        .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                        .build()
-                }
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun showTrackSelection(trackType: Int, title: String) {
-        val choices = mutableListOf<TrackChoice>()
-        player.currentTracks.groups.forEach { group ->
-            if (group.type == trackType) {
-                for (index in 0 until group.length) {
-                    if (!group.isTrackSupported(index)) continue
-                    val format = group.getTrackFormat(index)
-                    val base = format.label?.takeIf { it.isNotBlank() }
-                        ?: format.language?.takeIf { it.isNotBlank() }
-                        ?: if (trackType == C.TRACK_TYPE_AUDIO) "Audio track" else "Subtitle track"
-                    val label = if (format.language != null && format.language != base) "$base · ${format.language}" else base
-                    choices += TrackChoice(group, index, label, group.isTrackSelected(index))
-                }
-            }
-        }
-
-        if (choices.isEmpty()) {
-            Toast.makeText(requireContext(), "No supported ${title.lowercase()} found.", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val firstChoice = if (trackType == C.TRACK_TYPE_TEXT) "Off" else "Automatic"
-        val labels = listOf(firstChoice) + choices.map { it.label }
-        val selectedIndex = choices.indexOfFirst { it.selected }.let {
-            if (trackType == C.TRACK_TYPE_TEXT && it < 0) 0 else if (it >= 0) it + 1 else 0
-        }
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(title)
-            .setSingleChoiceItems(labels.toTypedArray(), selectedIndex) { dialog, selected ->
-                val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(trackType)
-                if (trackType == C.TRACK_TYPE_TEXT && selected == 0) {
-                    builder.setTrackTypeDisabled(trackType, true)
-                } else {
-                    builder.setTrackTypeDisabled(trackType, false)
-                    if (selected > 0) {
-                        val choice = choices[selected - 1]
-                        builder.setOverrideForType(TrackSelectionOverride(choice.group.mediaTrackGroup, choice.trackIndex))
-                    }
-                }
-                player.trackSelectionParameters = builder.build()
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
     private fun onButtonClick(type: DownloadType){
         if (sharedPreferences.getBoolean("download_card", true)) {
             val bundle = Bundle()
@@ -632,6 +505,7 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
         normalDialogSystemUiVisibility?.let { dialog?.window?.decorView?.systemUiVisibility = it }
         normalDialogSystemUiVisibility = null
         playerFullscreen = false
+        fullscreenBackCallback?.isEnabled = false
         if (playerReleased) return
         playerReleased = true
         runCatching { videoView.player = null }
@@ -641,7 +515,6 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
 
     override fun onDestroyView() {
         cleanUp()
-        if (::playerChromeView.isInitialized) playerChromeView.disposeComposition()
         super.onDestroyView()
     }
 
