@@ -1,5 +1,7 @@
 package com.kirinyt.app.ui.theme
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -100,7 +102,7 @@ fun KirinHeroPanel(
     modifier: Modifier = Modifier
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().animateContentSize(),
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -183,6 +185,7 @@ fun KirinActionCard(
 ) {
     Card(
         modifier = modifier.fillMaxWidth()
+            .animateContentSize()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         shape = MaterialTheme.shapes.medium,
         colors = CardDefaults.cardColors(
@@ -256,7 +259,7 @@ fun KirinSegmentedTabs(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.medium)
+             .clip(MaterialTheme.shapes.medium)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .horizontalScroll(rememberScrollState())
             .padding(4.dp),
@@ -265,13 +268,14 @@ fun KirinSegmentedTabs(
     ) {
         items.forEachIndexed { index, item ->
             val selected = index == selectedIndex
+            val tabContainerColor by animateColorAsState(
+                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                label = "kirin-tab-selection"
+            )
             Row(
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.small)
-                    .background(
-                        if (selected) MaterialTheme.colorScheme.primary
-                        else Color.Transparent
-                    )
+                    .background(tabContainerColor)
                     .selectable(
                         selected = selected,
                         role = Role.Tab,
