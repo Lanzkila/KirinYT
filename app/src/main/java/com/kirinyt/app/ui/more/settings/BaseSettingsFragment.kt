@@ -31,10 +31,8 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     override fun findPref(key: String) = findPreference<Preference>(key)
     @SuppressLint("NotifyDataSetChanged")
     override fun refreshUI() {
-        if (::listView.isInitialized) {
-            applySettingsIconColors()
-            listView.adapter?.notifyDataSetChanged()
-        }
+        applySettingsIconColors()
+        listView.adapter?.notifyDataSetChanged()
     }
     override fun getHostContext() = requireActivity()
     override fun getAppInstallLauncher() = installLauncher
@@ -58,8 +56,6 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     }
 
     private fun applySettingsIconColors() {
-        if (!this::preferenceScreen.isInitialized) return
-
         val palette = intArrayOf(
             Color.rgb(76, 132, 231),
             Color.rgb(27, 160, 151),
