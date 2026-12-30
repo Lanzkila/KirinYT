@@ -104,4 +104,9 @@
         <item name="cornerRadius">12dp</item>
         <item name="android:minHeight">48dp</item>
     </style>
+
+    <style name="Kirin.Shape.Card" parent="ShapeAppearance.MaterialComponents.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
 </resources>
