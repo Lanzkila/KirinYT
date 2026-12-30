@@ -318,16 +318,20 @@ class KirinPlayerActivity : AppCompatActivity() {
     }
 
     private fun queryDisplayName(uri: Uri): String {
-        contentResolver.query(
-            uri,
-            arrayOf(OpenableColumns.DISPLAY_NAME),
-            null,
-            null,
-            null
-        )?.use { cursor ->
-            val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (nameColumn >= 0 && cursor.moveToFirst()) {
-                cursor.getString(nameColumn)?.takeIf { it.isNotBlank() }?.let { return it }
+        if (uri.scheme == "content") {
+            runCatching {
+                contentResolver.query(
+                    uri,
+                    arrayOf(OpenableColumns.DISPLAY_NAME),
+                    null,
+                    null,
+                    null
+                )
+            }.getOrNull()?.use { cursor ->
+                val nameColumn = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (nameColumn >= 0 && cursor.moveToFirst()) {
+                    cursor.getString(nameColumn)?.takeIf { it.isNotBlank() }?.let { return it }
+                }
             }
         }
         return uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
