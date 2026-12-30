@@ -1,12 +1,22 @@
 package com.kirinyt.app.ui.player
 
 import android.app.Activity
+import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -36,14 +46,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +71,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * Complete KirinYT player chrome adapted from VidKirin's control model.
@@ -73,6 +92,7 @@ internal fun KirinPlayerChrome(
     playbackSpeed: Float,
     resizeMode: Int,
     locked: Boolean,
+    fullscreen: Boolean,
     onBack: () -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -141,8 +161,9 @@ internal fun KirinPlayerChrome(
     } else positionMs
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 190.dp
-        val transportSize = if (compact) 40.dp else 48.dp
+        // Phone player surfaces stay compact in both portrait and landscape.
+        val compact = isLandscape || maxHeight < 280.dp
+        val transportSize = if (compact) 34.dp else 44.dp
         val panelWidth = when (style) {
             PlayerStyle.CINEMA -> 0.96f
             PlayerStyle.BROWSER_CINEMA -> 0.97f
@@ -253,6 +274,16 @@ internal fun KirinPlayerChrome(
                     onClick = onSubtitles,
                 )
                 Spacer(Modifier.width(5.dp))
+                PlayerActionButton(
+                    label = if (fullscreen) "↙" else "⛶",
+                    description = if (fullscreen) "Exit fullscreen" else "Enter fullscreen",
+                    size = if (compact) 36.dp else 42.dp,
+                    background = Color(0x55303038),
+                    foreground = Color.White,
+                    fontSize = 18.sp,
+                    onClick = onFullscreen,
+                )
+                Spacer(Modifier.width(5.dp))
                 Box {
                     PlayerActionButton(
                         label = "⋮",
@@ -278,7 +309,6 @@ internal fun KirinPlayerChrome(
                         PlayerMenuItem("Repeat", "↻") { moreExpanded = false; onToggleRepeat() }
                         PlayerMenuItem("Player design", "◫") { moreExpanded = false; onPlayerStyle() }
                         PlayerMenuItem("Picture in Picture", "▣") { moreExpanded = false; onPictureInPicture() }
-                        PlayerMenuItem("Fullscreen", "⛶") { moreExpanded = false; onFullscreen() }
                         PlayerMenuItem("Lock controls", "⌑") { moreExpanded = false; onLockChanged(true) }
                     }
                 }
@@ -317,15 +347,15 @@ internal fun KirinPlayerChrome(
             Surface(
                 modifier = Modifier.align(Alignment.BottomCenter)
                     .fillMaxWidth(panelWidth)
-                    .padding(bottom = if (compact) 2.dp else 8.dp),
+                    .padding(bottom = if (compact) 1.dp else 8.dp),
                 shape = panelShape,
                 color = panelColor,
                 contentColor = Color.White,
             ) {
                 Column(
                     modifier = Modifier.padding(
-                        horizontal = if (compact) 8.dp else 12.dp,
-                        vertical = if (compact) 4.dp else 8.dp,
+                        horizontal = if (compact) 7.dp else 12.dp,
+                        vertical = if (compact) 2.dp else 7.dp,
                     ),
                     verticalArrangement = Arrangement.spacedBy(if (compact) 1.dp else 4.dp),
                 ) {
@@ -339,24 +369,6 @@ internal fun KirinPlayerChrome(
                         )
                     }
 
-                    if (style == PlayerStyle.STORYBOARD) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            repeat(8) { index ->
-                                Box(
-                                    modifier = Modifier.weight(1f).height(3.dp)
-                                        .background(
-                                            if (durationMs > 0L && index <= (currentPosition * 8 / durationMs).toInt())
-                                                accent else Color(0x665B526E),
-                                            RoundedCornerShape(4.dp),
-                                        ),
-                                )
-                            }
-                        }
-                    }
-
                     PlayerTimeline(
                         positionMs = currentPosition,
                         durationMs = durationMs,
@@ -367,29 +379,44 @@ internal fun KirinPlayerChrome(
                         showTime = style != PlayerStyle.BROWSER_CINEMA && style != PlayerStyle.STUDIO,
                         onScrubStart = { isScrubbing = true; controlsVisible = true },
                         onScrub = { scrubValue = it },
-                        onScrubFinished = {
-                            if (durationMs > 0L) player?.seekTo((scrubValue * durationMs).toLong())
+                        onScrubFinished = { fraction ->
+                            if (durationMs > 0L) player?.seekTo((fraction * durationMs).toLong())
                             isScrubbing = false
                             controlsVisible = true
                         },
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PlayerActionChip("♪ Audio", "Audio tracks", onAudioTracks)
-                        PlayerActionChip("CC Sub", "Subtitle tracks", onSubtitles)
-                        PlayerActionChip("${playbackSpeed}×", "Playback speed", { speedDialogOpen = true })
-                        PlayerActionChip(resizeLabel(resizeMode), "Fit / Zoom / Fill", onResize)
-                        PlayerActionChip(if (shuffleEnabled) "⇄ ON" else "⇄", "Shuffle", onToggleShuffle, shuffleEnabled)
-                        PlayerActionChip(repeatLabel(repeatMode), "Repeat mode", onToggleRepeat, repeatMode != Player.REPEAT_MODE_OFF)
-                        PlayerActionChip("☷ Queue", "Queue and playlist", onQueue)
-                        PlayerActionChip("+ Add", "Add media files", onAddFiles)
-                        PlayerActionChip("▣ PiP", "Picture in Picture", onPictureInPicture)
-                        PlayerActionChip("⛶ Full", "Fullscreen", onFullscreen)
-                        PlayerActionChip("⌑ Lock", "Lock controls", { onLockChanged(true) })
+                    if (style == PlayerStyle.STORYBOARD) {
+                        PlayerStoryboardStrip(
+                            player = player,
+                            durationMs = durationMs,
+                            positionMs = currentPosition,
+                            compact = compact,
+                            accent = accent,
+                            onSeek = { target ->
+                                player?.seekTo(target)
+                                controlsVisible = true
+                            },
+                        )
+                    }
+
+                    if (!compact) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            PlayerActionChip("♪ Audio", "Audio tracks", onAudioTracks)
+                            PlayerActionChip("CC Sub", "Subtitle tracks", onSubtitles)
+                            PlayerActionChip("${playbackSpeed}×", "Playback speed", { speedDialogOpen = true })
+                            PlayerActionChip(resizeLabel(resizeMode), "Fit / Zoom / Fill", onResize)
+                            PlayerActionChip(if (shuffleEnabled) "⇄ ON" else "⇄", "Shuffle", onToggleShuffle, shuffleEnabled)
+                            PlayerActionChip(repeatLabel(repeatMode), "Repeat mode", onToggleRepeat, repeatMode != Player.REPEAT_MODE_OFF)
+                            PlayerActionChip("☷ Queue", "Queue and playlist", onQueue)
+                            PlayerActionChip("+ Add", "Add media files", onAddFiles)
+                            PlayerActionChip("▣ PiP", "Picture in Picture", onPictureInPicture)
+                            PlayerActionChip("⌑ Lock", "Lock controls", { onLockChanged(true) })
+                        }
                     }
                 }
             }
@@ -576,44 +603,238 @@ private fun PlayerTimeline(
     showTime: Boolean = true,
     onScrubStart: () -> Unit,
     onScrub: (Float) -> Unit,
-    onScrubFinished: () -> Unit,
+    onScrubFinished: (Float) -> Unit,
 ) {
-    Column {
-        Slider(
-            value = if (isScrubbing) scrubValue else playerProgress(positionMs, durationMs),
-            onValueChange = {
-                onScrubStart()
-                onScrub(it)
-            },
-            onValueChangeFinished = onScrubFinished,
-            enabled = durationMs > 0L,
-            colors = SliderDefaults.colors(
-                thumbColor = accent,
-                activeTrackColor = accent,
-                inactiveTrackColor = Color(0x66FFFFFF),
-                disabledThumbColor = Color(0x99FFFFFF),
-                disabledActiveTrackColor = Color(0x55FFFFFF),
-                disabledInactiveTrackColor = Color(0x33FFFFFF),
-            ),
-            modifier = Modifier.fillMaxWidth().height(if (compact) 24.dp else 28.dp),
-        )
+    val currentFraction = if (durationMs > 0L) {
+        if (isScrubbing) scrubValue else
+            (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    Row(
+        modifier = Modifier.fillMaxWidth().height(if (compact) 24.dp else 28.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (showTime) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
+            Text(
+                text = formatPlayerTime(positionMs),
+                color = Color.White.copy(alpha = 0.88f),
+                fontSize = if (compact) 9.sp else 10.sp,
+                maxLines = 1,
+                modifier = Modifier.width(40.dp),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(26.dp)
+                .pointerInput(durationMs) {
+                    detectTapGestures { offset ->
+                        if (durationMs > 0L && size.width > 0) {
+                            val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                            onScrubStart()
+                            onScrub(fraction)
+                            onScrubFinished(fraction)
+                        }
+                    }
+                }
+                .pointerInput(durationMs) {
+                    var latestFraction = currentFraction
+                    detectDragGestures(
+                        onDragStart = { offset ->
+                            if (durationMs > 0L && size.width > 0) {
+                                latestFraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
+                                onScrubStart()
+                                onScrub(latestFraction)
+                            }
+                        },
+                        onDrag = { change, _ ->
+                            if (durationMs > 0L && size.width > 0) {
+                                latestFraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
+                                onScrub(latestFraction)
+                            }
+                        },
+                        onDragEnd = {
+                            if (durationMs > 0L) onScrubFinished(latestFraction)
+                        },
+                        onDragCancel = {
+                            if (durationMs > 0L) onScrubFinished(latestFraction)
+                        },
+                    )
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(
+                modifier = Modifier.fillMaxWidth().height(if (compact) 3.dp else 4.dp),
             ) {
-                Text(
-                    text = formatPlayerTime(positionMs),
-                    color = Color.White.copy(alpha = 0.88f),
-                    fontSize = 10.sp,
+                val y = size.height / 2f
+                val stroke = size.height
+                drawLine(
+                    color = Color(0x66FFFFFF),
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = stroke,
+                    cap = StrokeCap.Round,
                 )
-                Text(
-                    text = if (durationMs > 0L) formatPlayerTime(durationMs) else "LIVE",
-                    color = Color.White.copy(alpha = 0.72f),
-                    fontSize = 10.sp,
-                )
+                if (currentFraction > 0f) {
+                    val activeX = (size.width * currentFraction).coerceIn(0f, size.width)
+                    drawLine(
+                        color = accent,
+                        start = Offset(0f, y),
+                        end = Offset(activeX, y),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                    drawCircle(
+                        color = accent,
+                        radius = if (isScrubbing) 4.dp.toPx() else 3.dp.toPx(),
+                        center = Offset(activeX, y),
+                    )
+                }
             }
         }
+        if (showTime) {
+            Text(
+                text = if (durationMs > 0L) formatPlayerTime(durationMs) else "LIVE",
+                color = Color.White.copy(alpha = 0.72f),
+                fontSize = if (compact) 9.sp else 10.sp,
+                maxLines = 1,
+                modifier = Modifier.width(44.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
+        }
+    }
+}
+
+private data class PlayerStoryboardFrame(
+    val positionMs: Long,
+    val image: androidx.compose.ui.graphics.ImageBitmap?,
+)
+
+@Composable
+private fun PlayerStoryboardStrip(
+    player: Player?,
+    durationMs: Long,
+    positionMs: Long,
+    compact: Boolean,
+    accent: Color,
+    onSeek: (Long) -> Unit,
+) {
+    val context = LocalContext.current.applicationContext
+    val mediaItem = player?.currentMediaItem
+    val uri = mediaItem?.localConfiguration?.uri
+    val isVideo = mediaItem?.localConfiguration?.mimeType?.startsWith("video/") == true
+    val frames by produceState(
+        initialValue = emptyList<PlayerStoryboardFrame>(),
+        uri,
+        durationMs,
+        isVideo,
+    ) {
+        value = if (uri == null || durationMs <= 0L || !isVideo ||
+            (uri.scheme != "content" && uri.scheme != "file")
+        ) {
+            emptyList()
+        } else {
+            loadPlayerStoryboardFrames(context, uri, durationMs)
+        }
+    }
+    if (frames.isEmpty()) return
+
+    val activeIndex = frames.indexOfLast { it.positionMs <= positionMs }.coerceAtLeast(0)
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .height(if (compact) 36.dp else 44.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        frames.forEachIndexed { index, frame ->
+            val selected = index == activeIndex
+            Surface(
+                onClick = { onSeek(frame.positionMs) },
+                modifier = Modifier
+                    .width(if (compact) 54.dp else 66.dp)
+                    .height(if (compact) 30.dp else 38.dp),
+                shape = RoundedCornerShape(7.dp),
+                color = if (selected) accent.copy(alpha = 0.2f) else Color(0xFF25252B),
+                border = BorderStroke(
+                    if (selected) 1.5.dp else 0.5.dp,
+                    if (selected) accent else Color.White.copy(alpha = 0.16f),
+                ),
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    val bitmap = frame.image
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = "Seek to ${formatPlayerTime(frame.positionMs)}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier.fillMaxSize().background(Color(0xFF34343A)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = formatPlayerTime(frame.positionMs),
+                                color = Color.White.copy(alpha = 0.75f),
+                                fontSize = 8.sp,
+                            )
+                        }
+                    }
+                    Text(
+                        text = formatPlayerTime(frame.positionMs),
+                        color = Color.White,
+                        fontSize = 8.sp,
+                        modifier = Modifier.align(Alignment.BottomStart)
+                            .background(Color.Black.copy(alpha = 0.68f))
+                            .padding(horizontal = 3.dp, vertical = 1.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+private suspend fun loadPlayerStoryboardFrames(
+    context: Context,
+    uri: Uri,
+    durationMs: Long,
+): List<PlayerStoryboardFrame> = withContext(Dispatchers.IO) {
+    val retriever = MediaMetadataRetriever()
+    try {
+        retriever.setDataSource(context, uri)
+        (1..6).map { index ->
+            val targetMs = ((durationMs / 7L) * index)
+                .coerceIn(0L, (durationMs - 1L).coerceAtLeast(0L))
+            val bitmap = runCatching {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                    retriever.getScaledFrameAtTime(
+                        targetMs * 1_000L,
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        144,
+                        82,
+                    )
+                } else {
+                    val original = retriever.getFrameAtTime(
+                        targetMs * 1_000L,
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                    )
+                    if (original == null) null else {
+                        val scale = minOf(144f / original.width, 82f / original.height)
+                        val width = (original.width * scale).toInt().coerceAtLeast(1)
+                        val height = (original.height * scale).toInt().coerceAtLeast(1)
+                        Bitmap.createScaledBitmap(original, width, height, true).also {
+                            if (it !== original) original.recycle()
+                        }
+                    }
+                }
+            }.getOrNull()
+            PlayerStoryboardFrame(targetMs, bitmap?.asImageBitmap())
+        }
+    } catch (_: Exception) {
+        emptyList()
+    } finally {
+        runCatching { retriever.release() }
     }
 }
 
