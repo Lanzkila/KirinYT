@@ -3,7 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:background="?attr/colorSurface"
+    android:clipToPadding="false"
+    android:paddingBottom="8dp">
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
@@ -20,7 +23,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:menu="@menu/select_playlist_menu"
-            android:layout_gravity="bottom">
+            android:layout_gravity="bottom" android:elevation="8dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -31,10 +34,10 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/from_textinput"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="10dp"
+                    android:layout_marginEnd="8dp"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintHorizontal_weight="1"
                     app:layout_constraintEnd_toStartOf="@id/to_textinput"
@@ -51,7 +54,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/to_textinput"
-                    style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:hint="@string/end"
@@ -59,7 +62,7 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintStart_toEndOf="@id/from_textinput"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" android:layout_marginStart="8dp"
                     >
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -76,17 +79,17 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/check_all"
-            android:layout_width="55dp"
+            android:layout_width="48dp"
             app:elevation="0dp"
             android:elevation="0dp"
             app:borderWidth="0dp"
             android:contentDescription="@string/select_all"
-            android:layout_height="55dp"
+            android:layout_height="48dp"
             app:layout_anchor="@id/bottomAppBar"
             android:layout_marginHorizontal="5dp"
             android:src="@drawable/ic_select_all"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/download_video" />
+            app:layout_constraintEnd_toStartOf="@+id/download_video" app:backgroundTint="?attr/colorPrimaryContainer" app:tint="?attr/colorOnPrimaryContainer" />
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
@@ -116,7 +119,7 @@
                 android:textSize="20sp"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium" />
 
 
             <TextView
@@ -127,7 +130,7 @@
                 android:textSize="12sp"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
+                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" android:textColor="?attr/colorOnSurfaceVariant" />
 
 
             <Button
@@ -150,17 +153,17 @@
             android:id="@+id/loadingItemsProgress"
             android:layout_width="match_parent"
             android:indeterminate="true"
-            android:layout_marginTop="10dp"
-            android:layout_height="wrap_content" />
+            android:layout_marginTop="14dp"
+            android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/downloadMultipleRecyclerview"
             android:layout_width="match_parent"
-            android:paddingTop="10dp"
+            android:paddingTop="12dp"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="85dp"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            android:paddingBottom="96dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" android:clipToPadding="false" android:paddingStart="8dp" android:paddingEnd="8dp" />
 
 
     </LinearLayout>
