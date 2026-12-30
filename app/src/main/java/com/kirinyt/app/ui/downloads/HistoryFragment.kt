@@ -821,7 +821,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             .toCollection(ArrayList())
 
         if (mediaUris.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.file_not_found, Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "Downloaded video file not found.", Toast.LENGTH_SHORT).show()
             return false
         }
 
