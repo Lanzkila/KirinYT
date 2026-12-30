@@ -94,7 +94,7 @@ internal object SettingsIconStyler {
 
         val background = GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            cornerRadius = 12f * density
+            cornerRadius = 13f * density
             setColor(softAccent)
             setSize(tileSize, tileSize)
         }
@@ -107,6 +107,7 @@ internal object SettingsIconStyler {
 
         return LayerDrawable(arrayOf(background, icon)).apply {
             setLayerSize(0, tileSize, tileSize)
+            setLayerSize(1, (21f * density + 0.5f).toInt(), (21f * density + 0.5f).toInt())
             setLayerInset(1, iconInset, iconInset, iconInset, iconInset)
             setLayerGravity(0, Gravity.CENTER)
             setLayerGravity(1, Gravity.CENTER)
