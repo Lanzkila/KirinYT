@@ -7,6 +7,7 @@
     android:orientation="vertical"
             android:background="?attr/colorSurface"
             android:clipToPadding="false"
+    android:paddingBottom="12dp"
         >
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -69,7 +70,7 @@
                     android:maxLines="2"
                     android:singleLine="false"
                     android:text="@string/loading"
-                    android:textSize="25sp"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
             android:textColor="?attr/colorOnSurface"
             android:fontFamily="sans-serif-medium"
         />
@@ -81,15 +82,13 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/download"
-                android:textSize="20sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 android:maxLines="2"
                 android:singleLine="false"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-medium"
             android:lineSpacingExtra="2dp"
         />
 
@@ -121,7 +120,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/configure_download"
-                android:textSize="13sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_schedule_button"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
@@ -134,6 +133,8 @@
                 style="@style/Widget.Material3.Button.IconButton.Filled"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minWidth="48dp"
+                android:minHeight="48dp"
                 android:layout_marginEnd="10dp"
                 android:contentDescription="@string/schedule"
                 app:icon="@drawable/ic_clock"
@@ -146,6 +147,7 @@
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
@@ -174,16 +176,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/edit"
-                android:textSize="25sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 android:maxLines="2"
                 android:singleLine="false"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            android:fontFamily="sans-serif-medium"
-        />
+            />
 
 
             <TextView
@@ -191,7 +191,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:text="@string/edit_selected"
-                android:textSize="13sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toStartOf="@+id/bottomsheet_ok_button"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_edit_title"
@@ -204,6 +204,7 @@
                 style="@style/Widget.Material3.Button.ElevatedButton.Icon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:minHeight="48dp"
                 android:autoLink="all"
                 android:outlineProvider="none"
                 android:stateListAnimator="@null"
@@ -245,7 +246,7 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
             android:textColor="?attr/colorPrimary"
-            android:textSize="13sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:fontFamily="sans-serif-medium"
         />
 
@@ -265,7 +266,7 @@
                     app:layout_constraintTop_toTopOf="parent"
             android:gravity="center_vertical"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="12sp"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall"
         />
 
             </LinearLayout>
