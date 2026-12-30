@@ -15,8 +15,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +57,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.awaitPointerEvent
+import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -67,6 +69,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.C
@@ -159,6 +162,24 @@ internal fun KirinPlayerChrome(
     val currentPosition = if (isScrubbing) {
         (scrubValue * durationMs).toLong().coerceAtLeast(0L)
     } else positionMs
+    val storyboardContext = LocalContext.current.applicationContext
+    val storyboardUri = player?.currentMediaItem?.localConfiguration?.uri
+    val storyboardIsVideo =
+        player?.currentMediaItem?.localConfiguration?.mimeType?.startsWith("video/") == true
+    val storyboardFrames by produceState(
+        initialValue = emptyList<PlayerStoryboardFrame>(),
+        storyboardUri,
+        durationMs,
+        storyboardIsVideo,
+    ) {
+        value = if (storyboardUri == null || durationMs <= 0L || !storyboardIsVideo ||
+            (storyboardUri.scheme != "content" && storyboardUri.scheme != "file")
+        ) {
+            emptyList()
+        } else {
+            loadPlayerStoryboardFrames(storyboardContext, storyboardUri, durationMs)
+        }
+    }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Phone player surfaces stay compact in both portrait and landscape.
@@ -376,6 +397,7 @@ internal fun KirinPlayerChrome(
                         isScrubbing = isScrubbing,
                         accent = accent,
                         compact = compact,
+                        previewFrames = storyboardFrames,
                         showTime = style != PlayerStyle.BROWSER_CINEMA && style != PlayerStyle.STUDIO,
                         onScrubStart = { isScrubbing = true; controlsVisible = true },
                         onScrub = { scrubValue = it },
@@ -385,20 +407,6 @@ internal fun KirinPlayerChrome(
                             controlsVisible = true
                         },
                     )
-
-                    if (style == PlayerStyle.STORYBOARD) {
-                        PlayerStoryboardStrip(
-                            player = player,
-                            durationMs = durationMs,
-                            positionMs = currentPosition,
-                            compact = compact,
-                            accent = accent,
-                            onSeek = { target ->
-                                player?.seekTo(target)
-                                controlsVisible = true
-                            },
-                        )
-                    }
 
                     if (!compact) {
                         Row(
@@ -600,6 +608,7 @@ private fun PlayerTimeline(
     isScrubbing: Boolean,
     accent: Color,
     compact: Boolean,
+    previewFrames: List<PlayerStoryboardFrame>,
     showTime: Boolean = true,
     onScrubStart: () -> Unit,
     onScrub: (Float) -> Unit,
@@ -609,97 +618,135 @@ private fun PlayerTimeline(
         if (isScrubbing) scrubValue else
             (positionMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
     } else 0f
-    Row(
-        modifier = Modifier.fillMaxWidth().height(if (compact) 24.dp else 28.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val previewPosition = (currentFraction * durationMs).toLong().coerceAtLeast(0L)
+    val previewFrame = if (isScrubbing && previewFrames.isNotEmpty()) {
+        previewFrames.minByOrNull { kotlin.math.abs(it.positionMs - previewPosition) }
+    } else null
+
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth()
+            .height(if (previewFrame != null) if (compact) 84.dp else 96.dp else 24.dp),
     ) {
-        if (showTime) {
-            Text(
-                text = formatPlayerTime(positionMs),
-                color = Color.White.copy(alpha = 0.88f),
-                fontSize = if (compact) 9.sp else 10.sp,
-                maxLines = 1,
-                modifier = Modifier.width(40.dp),
-            )
-        }
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(26.dp)
-                .pointerInput(durationMs) {
-                    detectTapGestures { offset ->
-                        if (durationMs > 0L && size.width > 0) {
-                            val fraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                            onScrubStart()
-                            onScrub(fraction)
-                            onScrubFinished(fraction)
-                        }
-                    }
-                }
-                .pointerInput(durationMs) {
-                    var latestFraction = currentFraction
-                    detectDragGestures(
-                        onDragStart = { offset ->
-                            if (durationMs > 0L && size.width > 0) {
-                                latestFraction = (offset.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                onScrubStart()
-                                onScrub(latestFraction)
-                            }
-                        },
-                        onDrag = { change, _ ->
-                            if (durationMs > 0L && size.width > 0) {
-                                latestFraction = (change.position.x / size.width.toFloat()).coerceIn(0f, 1f)
-                                onScrub(latestFraction)
-                            }
-                        },
-                        onDragEnd = {
-                            if (durationMs > 0L) onScrubFinished(latestFraction)
-                        },
-                        onDragCancel = {
-                            if (durationMs > 0L) onScrubFinished(latestFraction)
-                        },
-                    )
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            Canvas(
-                modifier = Modifier.fillMaxWidth().height(if (compact) 3.dp else 4.dp),
+        if (previewFrame != null) {
+            val previewWidth = if (compact) 112.dp else 136.dp
+            val horizontalRange = (maxWidth - previewWidth).coerceAtLeast(0.dp)
+            Surface(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset(x = horizontalRange * currentFraction)
+                    .width(previewWidth)
+                    .height(if (compact) 58.dp else 70.dp),
+                shape = RoundedCornerShape(9.dp),
+                color = Color(0xEE17171D),
+                border = BorderStroke(1.dp, accent.copy(alpha = 0.75f)),
             ) {
-                val y = size.height / 2f
-                val stroke = size.height
-                drawLine(
-                    color = Color(0x66FFFFFF),
-                    start = Offset(0f, y),
-                    end = Offset(size.width, y),
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round,
-                )
-                if (currentFraction > 0f) {
-                    val activeX = (size.width * currentFraction).coerceIn(0f, size.width)
-                    drawLine(
-                        color = accent,
-                        start = Offset(0f, y),
-                        end = Offset(activeX, y),
-                        strokeWidth = stroke,
-                        cap = StrokeCap.Round,
-                    )
-                    drawCircle(
-                        color = accent,
-                        radius = if (isScrubbing) 4.dp.toPx() else 3.dp.toPx(),
-                        center = Offset(activeX, y),
+                Box(Modifier.fillMaxSize()) {
+                    previewFrame.image?.let { bitmap ->
+                        Image(
+                            bitmap = bitmap,
+                            contentDescription = "Video preview at \${formatPlayerTime(previewPosition)}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+                    Text(
+                        text = formatPlayerTime(previewPosition),
+                        color = Color.White,
+                        fontSize = if (compact) 9.sp else 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .background(Color.Black.copy(alpha = 0.72f))
+                            .padding(horizontal = 6.dp, vertical = 3.dp),
                     )
                 }
             }
         }
-        if (showTime) {
-            Text(
-                text = if (durationMs > 0L) formatPlayerTime(durationMs) else "LIVE",
-                color = Color.White.copy(alpha = 0.72f),
-                fontSize = if (compact) 9.sp else 10.sp,
-                maxLines = 1,
-                modifier = Modifier.width(44.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.End,
-            )
+
+        Row(
+            modifier = Modifier.align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .height(24.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (showTime) {
+                Text(
+                    text = formatPlayerTime(positionMs),
+                    color = Color.White.copy(alpha = 0.88f),
+                    fontSize = if (compact) 9.sp else 10.sp,
+                    maxLines = 1,
+                    modifier = Modifier.width(40.dp),
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(26.dp)
+                    .pointerInput(durationMs) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(requireUnconsumed = false)
+                            if (durationMs > 0L && size.width > 0) {
+                                val width = size.width.toFloat()
+                                var fraction = (down.position.x / width).coerceIn(0f, 1f)
+                                onScrubStart()
+                                onScrub(fraction)
+                                down.consume()
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                    fraction = (change.position.x / width).coerceIn(0f, 1f)
+                                    onScrub(fraction)
+                                    if (!change.pressed) {
+                                        change.consume()
+                                        onScrubFinished(fraction)
+                                        break
+                                    }
+                                    change.consume()
+                                }
+                            }
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(
+                    modifier = Modifier.fillMaxWidth().height(if (compact) 3.dp else 4.dp),
+                ) {
+                    val y = size.height / 2f
+                    val stroke = size.height
+                    drawLine(
+                        color = Color(0x66FFFFFF),
+                        start = Offset(0f, y),
+                        end = Offset(size.width, y),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                    if (currentFraction > 0f) {
+                        val activeX = (size.width * currentFraction).coerceIn(0f, size.width)
+                        drawLine(
+                            color = accent,
+                            start = Offset(0f, y),
+                            end = Offset(activeX, y),
+                            strokeWidth = stroke,
+                            cap = StrokeCap.Round,
+                        )
+                        drawCircle(
+                            color = accent,
+                            radius = if (isScrubbing) 4.dp.toPx() else 3.dp.toPx(),
+                            center = Offset(activeX, y),
+                        )
+                    }
+                }
+            }
+            if (showTime) {
+                Text(
+                    text = if (durationMs > 0L) formatPlayerTime(durationMs) else "LIVE",
+                    color = Color.White.copy(alpha = 0.72f),
+                    fontSize = if (compact) 9.sp else 10.sp,
+                    maxLines = 1,
+                    modifier = Modifier.width(44.dp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                )
+            }
         }
     }
 }
@@ -709,92 +756,6 @@ private data class PlayerStoryboardFrame(
     val image: androidx.compose.ui.graphics.ImageBitmap?,
 )
 
-@Composable
-private fun PlayerStoryboardStrip(
-    player: Player?,
-    durationMs: Long,
-    positionMs: Long,
-    compact: Boolean,
-    accent: Color,
-    onSeek: (Long) -> Unit,
-) {
-    val context = LocalContext.current.applicationContext
-    val mediaItem = player?.currentMediaItem
-    val uri = mediaItem?.localConfiguration?.uri
-    val isVideo = mediaItem?.localConfiguration?.mimeType?.startsWith("video/") == true
-    val frames by produceState(
-        initialValue = emptyList<PlayerStoryboardFrame>(),
-        uri,
-        durationMs,
-        isVideo,
-    ) {
-        value = if (uri == null || durationMs <= 0L || !isVideo ||
-            (uri.scheme != "content" && uri.scheme != "file")
-        ) {
-            emptyList()
-        } else {
-            loadPlayerStoryboardFrames(context, uri, durationMs)
-        }
-    }
-    if (frames.isEmpty()) return
-
-    val activeIndex = frames.indexOfLast { it.positionMs <= positionMs }.coerceAtLeast(0)
-    Row(
-        modifier = Modifier.fillMaxWidth()
-            .height(if (compact) 36.dp else 44.dp)
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        frames.forEachIndexed { index, frame ->
-            val selected = index == activeIndex
-            Surface(
-                onClick = { onSeek(frame.positionMs) },
-                modifier = Modifier
-                    .width(if (compact) 54.dp else 66.dp)
-                    .height(if (compact) 30.dp else 38.dp),
-                shape = RoundedCornerShape(7.dp),
-                color = if (selected) accent.copy(alpha = 0.2f) else Color(0xFF25252B),
-                border = BorderStroke(
-                    if (selected) 1.5.dp else 0.5.dp,
-                    if (selected) accent else Color.White.copy(alpha = 0.16f),
-                ),
-            ) {
-                Box(Modifier.fillMaxSize()) {
-                    val bitmap = frame.image
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap,
-                            contentDescription = "Seek to ${formatPlayerTime(frame.positionMs)}",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    } else {
-                        Box(
-                            modifier = Modifier.fillMaxSize().background(Color(0xFF34343A)),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = formatPlayerTime(frame.positionMs),
-                                color = Color.White.copy(alpha = 0.75f),
-                                fontSize = 8.sp,
-                            )
-                        }
-                    }
-                    Text(
-                        text = formatPlayerTime(frame.positionMs),
-                        color = Color.White,
-                        fontSize = 8.sp,
-                        modifier = Modifier.align(Alignment.BottomStart)
-                            .background(Color.Black.copy(alpha = 0.68f))
-                            .padding(horizontal = 3.dp, vertical = 1.dp),
-                    )
-                }
-            }
-        }
-    }
-}
-
 private suspend fun loadPlayerStoryboardFrames(
     context: Context,
     uri: Uri,
@@ -803,16 +764,16 @@ private suspend fun loadPlayerStoryboardFrames(
     val retriever = MediaMetadataRetriever()
     try {
         retriever.setDataSource(context, uri)
-        (1..6).map { index ->
-            val targetMs = ((durationMs / 7L) * index)
+        (1..8).map { index ->
+            val targetMs = ((durationMs / 9L) * index)
                 .coerceIn(0L, (durationMs - 1L).coerceAtLeast(0L))
             val bitmap = runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
                     retriever.getScaledFrameAtTime(
                         targetMs * 1_000L,
                         MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
-                        144,
-                        82,
+                        160,
+                        90,
                     )
                 } else {
                     val original = retriever.getFrameAtTime(
@@ -820,7 +781,7 @@ private suspend fun loadPlayerStoryboardFrames(
                         MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
                     )
                     if (original == null) null else {
-                        val scale = minOf(144f / original.width, 82f / original.height)
+                        val scale = minOf(160f / original.width, 90f / original.height)
                         val width = (original.width * scale).toInt().coerceAtLeast(1)
                         val height = (original.height * scale).toInt().coerceAtLeast(1)
                         Bitmap.createScaledBitmap(original, width, height, true).also {
