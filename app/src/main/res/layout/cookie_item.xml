@@ -6,7 +6,6 @@
     android:checkable="true"
     android:clickable="true"
     android:focusable="true"
-    android:backgroundTint="@android:color/transparent"
     app:checkedIcon="@null"
     app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
     app:strokeWidth="0dp"
