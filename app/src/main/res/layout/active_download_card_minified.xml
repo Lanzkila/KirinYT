@@ -1,46 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.google.android.material.card.MaterialCardView android:id="@+id/download_card_view"
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/download_card_view"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:backgroundTint="@android:color/transparent"
+    android:layout_marginVertical="8dp"
     android:checkable="true"
     android:clickable="true"
     android:focusable="true"
     app:checkedIcon="@null"
-    app:strokeColor="?attr/colorPrimary"
+    app:cardBackgroundColor="?attr/colorSurfaceContainer"
+    app:cardElevation="1dp"
+    app:cardMaxElevation="3dp"
     app:cardPreventCornerOverlap="true"
-    app:layout_constraintBottom_toBottomOf="parent"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    app:cardCornerRadius="10dp"
-    android:layout_marginVertical="10dp"
-    app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-    app:strokeWidth="0dp"
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    app:shapeAppearance="@style/Kirin.Shape.Card"
+    app:strokeColor="?attr/colorOutlineVariant"
+    app:strokeWidth="1dp">
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
         android:layout_width="match_parent"
-        app:trackColor="#000"
         android:layout_height="match_parent"
         android:layout_gravity="bottom"
         android:alpha="0.3"
-        android:scaleY="200"/>
-
+        android:scaleY="200"
+        app:indicatorColor="?attr/colorPrimary"
+        app:trackColor="?attr/colorSurfaceVariant" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:paddingVertical="10dp"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp">
 
         <com.google.android.material.imageview.ShapeableImageView
             android:id="@+id/downloads_image_view"
             android:layout_width="0dp"
             android:layout_height="50dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="4dp"
             android:adjustViewBounds="true"
             android:background="?attr/colorSurfaceVariant"
             android:scaleType="centerCrop"
@@ -55,6 +54,8 @@
             android:id="@+id/download_item_data"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="4dp"
             app:layout_constraintEnd_toStartOf="@+id/options"
             app:layout_constraintStart_toEndOf="@+id/downloads_image_view"
             app:layout_constraintTop_toTopOf="parent"
@@ -65,9 +66,12 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
                 android:maxLines="1"
                 android:paddingHorizontal="5dp"
                 android:scrollbars="none"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -78,7 +82,10 @@
                 android:id="@+id/horizontalScrollView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="bottom"
+                android:layout_marginTop="4dp"
+                android:clipToPadding="false"
+                android:fillViewport="false"
+                android:gravity="center_vertical"
                 android:scrollbars="none"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
@@ -87,128 +94,128 @@
 
                 <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
-
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:id="@+id/download_type"
-                        style="@style/Widget.Material3.FloatingActionButton.Large.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="5dp"
+                        android:layout_marginEnd="5dp"
                         android:background="@drawable/rounded_corner"
-                        android:backgroundTint="?attr/colorSecondary"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
                         android:clickable="false"
                         android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
+                        android:includeFontPadding="false"
                         android:maxLength="17"
                         android:minWidth="30dp"
-                        android:paddingHorizontal="5dp"
+                        android:minHeight="28dp"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="11sp"
                         android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:drawableStartCompat="@drawable/ic_music_formatcard"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent"
-                        app:layout_constraintVertical_bias="0.0" />
+                        app:drawableStartCompat="@drawable/ic_music_formatcard" />
 
                     <TextView
                         android:id="@+id/file_size"
-                        style="@style/Widget.Material3.FloatingActionButton.Large.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:background="@drawable/rounded_corner"
-                        android:backgroundTint="?attr/colorSecondary"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
                         android:clickable="false"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
+                        android:includeFontPadding="false"
                         android:minWidth="30dp"
-                        android:paddingHorizontal="5dp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:minHeight="28dp"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/format_note"
-                        style="@style/Widget.Material3.FloatingActionButton.Large.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:background="@drawable/rounded_corner"
-                        android:backgroundTint="?attr/colorSecondary"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
                         android:clickable="false"
                         android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
+                        android:includeFontPadding="false"
                         android:maxLength="17"
                         android:minWidth="30dp"
-                        android:paddingHorizontal="5dp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:minHeight="28dp"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/codec"
-                        style="@style/Widget.Material3.FloatingActionButton.Large.Secondary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:background="@drawable/rounded_corner"
-                        android:backgroundTint="?attr/colorSecondary"
+                        android:backgroundTint="?attr/colorSecondaryContainer"
                         android:clickable="false"
                         android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
+                        android:includeFontPadding="false"
                         android:maxLength="17"
                         android:minWidth="30dp"
-                        android:paddingHorizontal="5dp"
-                        android:textStyle="bold"
-                        app:cornerRadius="10dp"
-                        app:layout_constraintBottom_toBottomOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
-
+                        android:minHeight="28dp"
+                        android:paddingHorizontal="7dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
 
                 </LinearLayout>
-
-
             </HorizontalScrollView>
 
             <TextView
                 android:id="@+id/output"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:layout_marginTop="3dp"
+                android:ellipsize="end"
                 android:fontFamily="monospace"
                 android:maxLines="2"
-                android:ellipsize="end"
-                android:layout_margin="5dp"
-                android:textSize="13sp"
-                app:layout_constraintStart_toStartOf="parent"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/horizontalScrollView" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
-
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/options"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end|center_vertical"
-            android:clickable="false"
-            android:focusable="false"
-            android:padding="16dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            android:padding="12dp"
             android:tintMode="src_in"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:srcCompat="@drawable/baseline_more_vert_24"
-            app:tint="?attr/colorControlNormal"
+            app:tint="?attr/colorOnSurfaceVariant"
             tools:ignore="ContentDescription" />
-
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
