@@ -13,6 +13,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.KeyEvent
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import android.view.Window
@@ -134,6 +135,14 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
 
     override fun onStart() {
         super.onStart()
+        dialog?.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP && playerFullscreen) {
+                setPlayerFullscreen(false)
+                true
+            } else {
+                false
+            }
+        }
         dialog?.window?.navigationBarColor = SurfaceColors.SURFACE_1.getColor(requireActivity())
         dialog?.window?.setDimAmount(0.28f)
 
