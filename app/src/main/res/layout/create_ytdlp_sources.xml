@@ -1,48 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:tools="http://schemas.android.com/tools"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    app:layout_constraintEnd_toEndOf="parent"
-    app:layout_constraintStart_toStartOf="parent"
-    app:layout_constraintTop_toTopOf="parent"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    android:paddingHorizontal="8dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/title_textinput"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:paddingHorizontal="10dp"
-        android:paddingBottom="10dp"
-        android:hint="@string/title"
-        style="@style/Widget.Material3.TextInputLayout.FilledBox">
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="8dp"
+        android:hint="@string/title">
 
         <com.google.android.material.textfield.TextInputEditText
             android:layout_width="match_parent"
-            android:inputType="text"
             android:layout_height="wrap_content"
-            />
+            android:minHeight="56dp"
+            android:inputType="text" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/repo_textinput"
+        style="@style/Widget.Material3.TextInputLayout.FilledBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="10dp"
-        android:paddingBottom="10dp"
-        app:expandedHintEnabled="true"
-        app:hintEnabled="true"
+        android:layout_marginBottom="8dp"
         android:hint="@string/source"
-        style="@style/Widget.Material3.TextInputLayout.FilledBox">
+        app:expandedHintEnabled="true"
+        app:hintEnabled="true">
 
         <com.google.android.material.textfield.TextInputEditText
             android:layout_width="match_parent"
-            android:inputType="text"
-            android:hint="owner/repository"
             android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:hint="owner/repository"
+            android:inputType="text"
             tools:ignore="HardcodedText" />
 
     </com.google.android.material.textfield.TextInputLayout>
