@@ -11,7 +11,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.setContent
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -25,6 +24,7 @@ import com.kirinyt.app.ui.more.terminal.TerminalActivity
 import com.kirinyt.app.ui.player.KirinPlayerActivity
 import com.kirinyt.app.ui.theme.KirinBrand
 import com.kirinyt.app.ui.theme.KirinTheme
+import com.kirinyt.app.util.NavbarUtil
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
@@ -178,21 +178,22 @@ class MoreFragment : Fragment() {
         }
 
         var doNotShowAgainFinalState = !shouldAskToTerminate
-        val dialogBuilder = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.kill_app))
-            .setMessage(getString(R.string.confirm_terminate))
-            .setNegativeButton(getString(R.string.cancel)) { dialog, _ -> dialog.cancel() }
-            .setPositiveButton(getString(R.string.ok), null)
-
-        val dialog = dialogBuilder.show()
-        val checkbox = CheckBox(requireContext()).apply {
-            text = getString(R.string.dont_ask_again)
-            isChecked = doNotShowAgainFinalState
-            setOnCheckedChangeListener { _, checked ->
-                doNotShowAgainFinalState = checked
-            }
+        val dialogView = layoutInflater.inflate(R.layout.dialog_terminate_app, null)
+        val checkbox = dialogView.findViewById<CheckBox>(R.id.doNotShowAgain)
+        checkbox.isChecked = doNotShowAgainFinalState
+        checkbox.setOnCheckedChangeListener { _, isChecked ->
+            doNotShowAgainFinalState = isChecked
         }
-        dialog.setView(checkbox)
+
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.kill_app))
+            .setView(dialogView)
+            .setNegativeButton(getString(R.string.cancel)) { dialogInterface, _ ->
+                dialogInterface.cancel()
+            }
+            .setPositiveButton(getString(R.string.ok), null)
+            .show()
+
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             dialog.setCanceledOnTouchOutside(false)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
