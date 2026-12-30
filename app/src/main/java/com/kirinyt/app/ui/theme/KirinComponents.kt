@@ -312,3 +312,35 @@ fun KirinSegmentedTabs(
         }
     }
 }
+
+/** Compose replacement for the former MaterialToolbar on the Home screen. */
+@Composable
+fun KirinHomeHeader(
+    logoResource: Int,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        androidx.compose.foundation.Image(
+            painter = painterResource(id = logoResource),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(32.dp)
+        )
+        Text(
+            text = androidx.compose.ui.res.stringResource(
+                id = com.kirinyt.app.R.string.app_name
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
