@@ -646,5 +646,4 @@
     <string name="player_connection_failed">Could not connect to player: %1$s</string>
     <string name="player_design">Player design</string>
     <string name="player_design_summary">Choose the layout for the playback controls.</string>
-    <string name="kirin">Kirin Ember &amp; Jade</string>
 </resources>
