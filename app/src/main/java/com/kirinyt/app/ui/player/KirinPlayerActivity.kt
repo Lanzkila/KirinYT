@@ -161,7 +161,7 @@ class KirinPlayerActivity : AppCompatActivity() {
         speedButton = findViewById(R.id.player_speed)
         pictureInPictureButton = findViewById(R.id.player_pip)
 
-        selectedPlayerStyle = PlayerStyleStore.load(this)
+        // Disabled: eight player variants remain in source but are not loaded or selectable.
         playerView.useController = false
         playerChromeView.setViewCompositionStrategy(
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
@@ -194,7 +194,9 @@ class KirinPlayerActivity : AppCompatActivity() {
                         onAddFiles = { openFilesLauncher.launch(arrayOf("audio/*", "video/*")) },
                         onPictureInPicture = { enterPictureInPictureIfSupported() },
                         onFullscreen = { togglePlayerFullscreen() },
-                        onPlayerStyle = { showPlayerStyleDialog() },
+                        onPlayerStyle = {
+                            // Disabled: keep all eight style implementations archived in source.
+                        },
                         onLockChanged = { setPlayerControlsLocked(it) },
                         onSpeedChanged = { setPlaybackSpeed(it) },
                         onVolumeChanged = { controller?.volume = it.coerceIn(0f, 1f) },
@@ -624,22 +626,23 @@ class KirinPlayerActivity : AppCompatActivity() {
         Toast.makeText(this, "External subtitle added.", Toast.LENGTH_SHORT).show()
     }
 
-    private fun showPlayerStyleDialog() {
-        val styles = PlayerStyle.entries
-        val labels = styles.map { it.title }.toTypedArray()
-        val selected = styles.indexOf(selectedPlayerStyle).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.player_design)
-            .setSingleChoiceItems(labels, selected) { dialog, index ->
-                selectedPlayerStyle = styles[index]
-                PlayerStyleStore.save(this, selectedPlayerStyle)
-                dialog.dismiss()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun togglePlayerFullscreen() {
+    // Disabled for now; the original implementation is retained below as line comments.
+    // private fun showPlayerStyleDialog() {
+    //     val styles = PlayerStyle.entries
+    //     val labels = styles.map { it.title }.toTypedArray()
+    //     val selected = styles.indexOf(selectedPlayerStyle).coerceAtLeast(0)
+    //     MaterialAlertDialogBuilder(this)
+    //         .setTitle(R.string.player_design)
+    //         .setSingleChoiceItems(labels, selected) { dialog, index ->
+    //             selectedPlayerStyle = styles[index]
+    //             PlayerStyleStore.save(this, selectedPlayerStyle)
+    //             dialog.dismiss()
+    //         }
+    //         .setNegativeButton(R.string.cancel, null)
+    //         .show()
+    // }
+    //
+    //    private fun togglePlayerFullscreen() {
         playerFullscreen = !playerFullscreen
         composeFullscreen = playerFullscreen
         applyPlayerChromeVisibility()

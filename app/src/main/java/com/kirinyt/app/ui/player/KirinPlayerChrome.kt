@@ -331,7 +331,8 @@ internal fun KirinPlayerChrome(
                             PlayerMenuItem("Shuffle", "⇄") { moreExpanded = false; onToggleShuffle() }
                             PlayerMenuItem("Repeat", "↻") { moreExpanded = false; onToggleRepeat() }
                         }
-                        PlayerMenuItem("Player design", "◫") { moreExpanded = false; onPlayerStyle() }
+                        // Disabled: archive all eight player variants without deleting their implementation.
+                        // PlayerMenuItem("Player design", "◫") { moreExpanded = false; onPlayerStyle() }
                         if (showPictureInPicture) {
                             PlayerMenuItem("Picture in Picture", "▣") { moreExpanded = false; onPictureInPicture() }
                         }
