@@ -1,7 +1,8 @@
 <LinearLayout android:layout_width="match_parent"
     android:id="@+id/adjust"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:paddingHorizontal="10dp"
+    android:paddingHorizontal="16dp"
+    android:paddingBottom="8dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     xmlns:android="http://schemas.android.com/apk/res/android">
@@ -11,6 +12,8 @@
         android:layout_width="wrap_content"
         android:paddingBottom="5dp"
         android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:text="@string/adjust_audio" />
 
     <HorizontalScrollView
@@ -114,11 +117,11 @@
 
     <HorizontalScrollView
         android:layout_width="wrap_content"
-        android:layout_height="match_parent">
+        android:layout_height="wrap_content">
 
         <com.google.android.material.chip.ChipGroup
             android:layout_width="wrap_content"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/extra_commands"
