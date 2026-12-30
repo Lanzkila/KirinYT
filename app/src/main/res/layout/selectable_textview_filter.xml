@@ -3,10 +3,10 @@
     android:id="@+id/source_template"
     android:clickable="true"
     android:focusable="true"
-    android:background="?attr/selectableItemBackground"
+    android:background="@drawable/kirin_detail_row_ripple"
     android:paddingVertical="10dp"
-    android:paddingHorizontal="20dp"
-    android:drawablePadding="30dp"
+    android:paddingHorizontal="16dp"
+    android:drawablePadding="18dp"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:textSize="15sp"
@@ -14,4 +14,4 @@
     app:drawableStartCompat="@drawable/empty"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:ignore="HardcodedText" />
+    tools:ignore="HardcodedText"  android:minHeight="56dp" android:layout_marginHorizontal="12dp" android:layout_marginVertical="3dp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
