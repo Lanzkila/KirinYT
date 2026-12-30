@@ -321,6 +321,7 @@
         <item>@string/yellow</item>
         <item>@string/orange</item>
         <item>@string/monochrome</item>
+        <item>@string/kirin</item>
     </array>
 
     <array name="accents_values">
@@ -332,6 +333,7 @@
         <item>yellow</item>
         <item>orange</item>
         <item>monochrome</item>
+        <item>kirin</item>
     </array>
 
 
