@@ -49,6 +49,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.common.util.concurrent.ListenableFuture
 import com.kirinyt.app.R
 import com.kirinyt.app.services.KirinPlayerService
+import com.kirinyt.app.ui.theme.KirinTheme
 
 @UnstableApi
 class KirinPlayerActivity : AppCompatActivity() {
@@ -166,7 +167,7 @@ class KirinPlayerActivity : AppCompatActivity() {
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         playerChromeView.setContent {
-            MaterialTheme {
+            KirinTheme {
                 Box(Modifier.fillMaxSize()) {
                     KirinPlayerChrome(
                         player = composeController,
