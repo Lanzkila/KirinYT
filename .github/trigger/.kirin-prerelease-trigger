@@ -1,9 +1,8 @@
-KirinYT 1.9.7.1 Pre-release
-30 December 2026
-Build the merged KirinYT main branch after the v1.9.7 pre-release for device testing.
-Restore the original dragon + play artwork as the default launcher icon.
-Add five selectable vector launcher designs: Fox, Phoenix, Koi, Guardian Lion and Serpent.
-Match launcher foreground scale to the YTDLnis reference safe-area dimensions.
-Use release-notes/v1.9.7.1.md as the curated release notes.
-Run unit tests, build and sign all five GitHub APK variants, verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
+KirinYT Pre-release build
+31 December 2026
+Build the merged main branch after PR #13 for device testing.
+Disable the standalone Kirin Player Settings entry, Activity and MediaSessionService.
+Restore the original YTDLnis Media3 preview controls and retain only the fullscreen extension.
+Generate Pre-release notes from commits since the latest published release; do not manually overwrite release-notes files.
+Run unit tests, build and sign all five GitHub APK variants, and verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
 Publish as a GitHub Pre-release only. Do not promote it to Stable automatically.
