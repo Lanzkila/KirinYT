@@ -3,12 +3,15 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:scrollbars="none"
+    android:clipToPadding="false"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -79,8 +82,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="10dp"
-            android:paddingTop="10dp"
+            android:paddingHorizontal="12dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="6dp"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:text="@string/video_quality" />
 
         <include layout="@layout/format_item" />
@@ -91,7 +98,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="10dp"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/download_profiles"
                 app:icon="@drawable/baseline_archive_24"
                 app:iconGravity="textStart" />
@@ -119,8 +127,8 @@
         <TextView
             android:id="@+id/freespace"
             android:paddingHorizontal="20dp"
-            android:textSize="13sp"
-            android:textColor="@android:color/tab_indicator_text"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 
