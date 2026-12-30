@@ -4,6 +4,8 @@
     android:orientation="vertical"
     android:layout_height="wrap_content"
     android:fillViewport="true"
+    android:clipToPadding="false"
+    android:paddingBottom="16dp"
     app:layout_constraintEnd_toEndOf="parent"
     app:layout_constraintStart_toStartOf="parent"
     app:layout_constraintTop_toTopOf="parent"
@@ -13,14 +15,16 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="8dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="20dp"
             android:orientation="horizontal"
-            android:paddingTop="20dp">
+            android:paddingTop="16dp"
+            android:paddingBottom="8dp">
 
             <TextView
                 android:id="@+id/bottom_sheet_title"
@@ -30,6 +34,8 @@
                 android:maxLines="2"
                 android:singleLine="false"
                 android:text="@string/observe_sources"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
                 android:textSize="20sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
@@ -41,7 +47,8 @@
                 android:maxLines="2"
                 android:singleLine="false"
                 android:text="@string/configure_download"
-                android:textSize="12sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
 
@@ -66,8 +73,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:paddingHorizontal="10dp"
-            android:paddingBottom="10dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:hint="@string/title"
             style="@style/Widget.Material3.TextInputLayout.FilledBox">
 
@@ -83,8 +90,8 @@
             android:id="@+id/url_textinput"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="10dp"
-            android:paddingBottom="10dp"
+            android:paddingHorizontal="16dp"
+            android:paddingBottom="8dp"
             android:hint="@string/url"
             app:endIconContentDescription="@string/import_from_clipboard"
             app:endIconMode="custom"
@@ -105,8 +112,8 @@
             android:id="@+id/download_tablayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="10dp"
-            android:layout_marginBottom="10dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginBottom="8dp"
             android:backgroundTint="@android:color/transparent"
             app:tabGravity="start"
             app:tabMinWidth="0dp"
@@ -138,14 +145,21 @@
         <LinearLayout android:layout_width="match_parent"
             android:id="@+id/adjust"
             android:layout_height="wrap_content"
-            android:paddingTop="10dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:background="?attr/colorSurfaceContainerLow"
+            android:paddingHorizontal="8dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="12dp"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:paddingBottom="15dp"
                 android:paddingHorizontal="20dp"
-                android:textSize="15sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:layout_height="wrap_content"
                 android:text="@string/every" />
 
@@ -221,9 +235,10 @@
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/weekdays"
                 android:layout_width="match_parent"
-                app:chipSpacingVertical="0dp"
-                android:paddingVertical="5dp"
-                android:paddingHorizontal="10dp"
+                app:chipSpacingVertical="2dp"
+                app:chipSpacingHorizontal="4dp"
+                android:paddingVertical="8dp"
+                android:paddingHorizontal="12dp"
                 app:selectionRequired="true"
                 android:layout_height="wrap_content">
 
@@ -336,7 +351,9 @@
                 android:layout_width="wrap_content"
                 android:paddingBottom="15dp"
                 android:paddingHorizontal="20dp"
-                android:textSize="15sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:layout_height="wrap_content"
                 android:text="@string/starts" />
 
@@ -379,7 +396,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:paddingHorizontal="20dp"
-                android:textSize="15sp"
+                android:textColor="?attr/colorOnSurface"
+                android:textStyle="bold"
+                android:textSize="14sp"
                 android:layout_height="wrap_content"
                 android:text="@string/ends" />
 
@@ -491,7 +510,9 @@
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_marginTop="20dp"
+                    android:layout_marginTop="16dp"
+                    android:paddingHorizontal="12dp"
+                    android:minHeight="64dp"
                     android:layout_height="wrap_content">
 
                     <TextView
@@ -518,7 +539,9 @@
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_marginTop="10dp"
+                    android:layout_marginTop="8dp"
+                    android:paddingHorizontal="12dp"
+                    android:minHeight="64dp"
                     android:layout_height="wrap_content">
 
                     <TextView
