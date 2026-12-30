@@ -48,6 +48,11 @@
             android:id="@+id/content_scrollview"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:fillViewport="true"
+            android:paddingStart="8dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="16dp"
             android:clipToPadding="false">
 
             <LinearLayout
@@ -67,10 +72,12 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:gravity="bottom"
-                        android:padding="10dp"
+                        android:padding="14dp"
+                        android:lineSpacingExtra="2dp"
+                        android:textColor="?attr/colorOnSurface"
                         android:scrollbars="none"
                         android:textIsSelectable="true"
-                        android:textSize="15sp" />
+                        android:textSize="14sp" />
 
                 </HorizontalScrollView>
 
