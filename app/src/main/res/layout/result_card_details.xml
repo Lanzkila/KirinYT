@@ -40,12 +40,25 @@
             app:resize_mode="fit"
             app:show_buffering="never"
             app:surface_type="texture_view"
-            app:use_controller="false" />
+            app:use_controller="true" />
+        
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/player_fullscreen"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="8dp"
+            android:alpha="0.92"
+            android:contentDescription="@string/fullscreen"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:visibility="gone"
+            android:backgroundTint="?attr/colorSurfaceVariant"
+            app:icon="@drawable/ic_fullscreen"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnSurface" />
 
-        <androidx.compose.ui.platform.ComposeView
-            android:id="@+id/player_chrome"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
 
         <ProgressBar
             android:id="@+id/loading"
