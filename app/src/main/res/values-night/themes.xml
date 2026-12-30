@@ -244,36 +244,4 @@
         <item name="colorSurface">@android:color/black</item>
 
     </style>
-
-<style name="Theme.Kirin" parent="BaseTheme">
-
-        <item name="colorPrimary">@color/kirin_md_theme_dark_primary</item>
-        <item name="colorOnPrimary">@color/kirin_md_theme_dark_onPrimary</item>
-        <item name="colorPrimaryContainer">@color/kirin_md_theme_dark_primaryContainer</item>
-        <item name="colorOnPrimaryContainer">@color/kirin_md_theme_dark_onPrimaryContainer</item>
-        <item name="colorSecondary">@color/kirin_md_theme_dark_secondary</item>
-        <item name="colorOnSecondary">@color/kirin_md_theme_dark_onSecondary</item>
-        <item name="colorSecondaryContainer">@color/kirin_md_theme_dark_secondaryContainer</item>
-        <item name="colorOnSecondaryContainer">@color/kirin_md_theme_dark_onSecondaryContainer
-        </item>
-        <item name="colorTertiary">@color/kirin_md_theme_dark_tertiary</item>
-        <item name="colorOnTertiary">@color/kirin_md_theme_dark_onTertiary</item>
-        <item name="colorTertiaryContainer">@color/kirin_md_theme_dark_tertiaryContainer</item>
-        <item name="colorOnTertiaryContainer">@color/kirin_md_theme_dark_onTertiaryContainer</item>
-        <item name="colorError">@color/kirin_md_theme_dark_error</item>
-        <item name="colorErrorContainer">@color/kirin_md_theme_dark_errorContainer</item>
-        <item name="colorOnError">@color/kirin_md_theme_dark_onError</item>
-        <item name="colorOnErrorContainer">@color/kirin_md_theme_dark_onErrorContainer</item>
-        <item name="android:colorBackground">@color/kirin_md_theme_dark_background</item>
-        <item name="colorOnBackground">@color/kirin_md_theme_dark_onBackground</item>
-        <item name="colorSurface">@color/kirin_md_theme_dark_surface</item>
-        <item name="colorOnSurface">@color/kirin_md_theme_dark_onSurface</item>
-        <item name="colorSurfaceVariant">@color/kirin_md_theme_dark_surfaceVariant</item>
-        <item name="colorOnSurfaceVariant">@color/kirin_md_theme_dark_onSurfaceVariant</item>
-        <item name="colorOutline">@color/kirin_md_theme_dark_outline</item>
-        <item name="colorOnSurfaceInverse">@color/kirin_md_theme_dark_inverseOnSurface</item>
-        <item name="colorSurfaceInverse">@color/kirin_md_theme_dark_inverseSurface</item>
-        <item name="colorPrimaryInverse">@color/kirin_md_theme_dark_inversePrimary</item>
-
-    </style>
 </resources>
