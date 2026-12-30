@@ -15,6 +15,14 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -27,7 +35,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/shortcuts"
-                android:textSize="20sp"
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
         android:textColor="?attr/colorOnSurface"
@@ -41,7 +49,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/select"
-                android:textSize="13sp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
@@ -55,7 +63,8 @@
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:padding="15dp"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="8dp"
             android:layout_height="wrap_content"
         android:clipToPadding="false"
         android:paddingBottom="12dp"
@@ -64,8 +73,9 @@
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/shortcutsChipGroup"
                 android:layout_width="wrap_content"
-                app:chipSpacingVertical="-10dp"
+                app:chipSpacingVertical="4dp"
                 app:chipSpacing="0dp"
+                app:chipSpacingHorizontal="6dp"
                 android:layout_height="wrap_content"
                 app:singleLine="false"
         android:layout_marginTop="4dp"
