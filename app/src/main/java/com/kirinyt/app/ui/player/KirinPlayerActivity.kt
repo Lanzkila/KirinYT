@@ -83,6 +83,7 @@ class KirinPlayerActivity : AppCompatActivity() {
     private var composePlaybackSpeed by mutableStateOf(1f)
     private var composeResizeMode by mutableStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT)
     private var composeControlsLocked by mutableStateOf(false)
+    private var composeFullscreen by mutableStateOf(false)
 
     private var composeController by mutableStateOf<MediaController?>(null)
     private var selectedPlayerStyle by mutableStateOf(PlayerStyle.STORYBOARD)
@@ -133,6 +134,7 @@ class KirinPlayerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         appliedOrientation = resources.configuration.orientation
         playerFullscreen = savedInstanceState?.getBoolean("player_fullscreen", false) == true
+        composeFullscreen = playerFullscreen
         playerControlsLocked = savedInstanceState?.getBoolean("player_controls_locked", false) == true
         resizeModeIndex = getPreferences(MODE_PRIVATE).getInt("player_resize_mode", 0).coerceIn(0, 2)
         setContentView(R.layout.activity_kirin_player)
@@ -173,6 +175,7 @@ class KirinPlayerActivity : AppCompatActivity() {
                         playbackSpeed = composePlaybackSpeed,
                         resizeMode = composeResizeMode,
                         locked = composeControlsLocked,
+                        fullscreen = composeFullscreen,
                         onBack = { finish() },
                         onPrevious = { skipToPreviousItem() },
                         onNext = { skipToNextItem() },
@@ -613,6 +616,7 @@ class KirinPlayerActivity : AppCompatActivity() {
 
     private fun togglePlayerFullscreen() {
         playerFullscreen = !playerFullscreen
+        composeFullscreen = playerFullscreen
         applyPlayerChromeVisibility()
     }
 
