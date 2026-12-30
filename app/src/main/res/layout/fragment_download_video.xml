@@ -10,12 +10,10 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingTop="8dp"
-        android:paddingBottom="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:paddingBottom="24dp">
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/title_textinput"
@@ -49,7 +47,7 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="45"
+                android:layout_weight="1"
                 android:hint="@string/author">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -65,7 +63,7 @@
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="45"
+                android:layout_weight="1"
                 android:labelFor="@id/container_textview"
                 android:hint="@string/container"
                 android:paddingEnd="0dp">
@@ -85,7 +83,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="12dp"
+            android:paddingHorizontal="16dp"
             android:paddingTop="12dp"
             android:paddingBottom="6dp"
             android:textAppearance="@style/TextAppearance.Material3.LabelLarge"

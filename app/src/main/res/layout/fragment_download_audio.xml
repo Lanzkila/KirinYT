@@ -1,99 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView android:layout_width="match_parent"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:scrollbars="none"
     android:clipToPadding="false"
     android:background="?attr/colorSurface"
     android:fillViewport="true"
-    xmlns:android="http://schemas.android.com/apk/res/android">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="24dp">
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/title_textinput"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="@string/title"
+            android:paddingBottom="10dp"
+            android:paddingHorizontal="16dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="text" />
+
+        </com.google.android.material.textfield.TextInputLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp">
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:divider="@drawable/divider_10dp"
+            android:showDividers="middle"
+            android:baselineAligned="false"
+            android:layout_marginBottom="4dp">
 
             <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/title_textinput"
-                android:layout_width="match_parent"
+                android:id="@+id/author_textinput"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:paddingHorizontal="16dp"
-                android:paddingBottom="10dp"
-                android:hint="@string/title"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense">
+                android:layout_weight="1"
+                android:hint="@string/author">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
-                    android:inputType="text"
                     android:layout_height="wrap_content"
-                    />
+                    android:inputType="text" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/downloadContainer"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="16dp"
-                android:divider="@drawable/divider_10dp"
-                android:showDividers="middle"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:layout_marginBottom="4dp">
+                android:layout_weight="1"
+                android:labelFor="@id/container_textview"
+                android:hint="@string/container"
+                android:paddingEnd="0dp">
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/author_textinput"
-                    android:layout_width="0dp"
+                <AutoCompleteTextView
+                    android:id="@+id/container_textview"
+                    android:layout_width="match_parent"
+                    android:textDirection="locale"
                     android:layout_height="wrap_content"
-                    android:layout_weight="45"
-                    android:hint="@string/author"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense">
+                    android:inputType="none"
+                    app:simpleItems="@array/audio_containers" />
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:inputType="text"
-                        android:layout_height="wrap_content"
-                        />
+            </com.google.android.material.textfield.TextInputLayout>
 
-                </com.google.android.material.textfield.TextInputLayout>
+        </LinearLayout>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="6dp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:text="@string/audio_quality" />
 
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/downloadContainer"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                    android:layout_width="0dp"
-                    android:layout_weight="45"
-                    android:layout_height="wrap_content"
-                    android:hint="@string/container">
-
-                    <AutoCompleteTextView
-                        android:id="@+id/container_textview"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textDirection="locale"
-                        android:inputType="none"
-                        app:simpleItems="@array/audio_containers"
-                        />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="12dp"
-                android:paddingBottom="6dp"
-                android:paddingHorizontal="16dp"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:text="@string/audio_quality" />
-            <include layout="@layout/format_item" />
+        <include layout="@layout/format_item" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/download_profiles_button"
@@ -110,41 +107,39 @@
 
 
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/outputPath"
-                android:paddingHorizontal="16dp"
-                android:paddingBottom="0dp"
-                android:paddingTop="4dp"
-                android:layout_marginTop="4dp"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/outputPath"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/save_dir"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="0dp"
+            android:layout_marginTop="4dp">
+
+            <com.google.android.material.textfield.TextInputEditText
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/save_dir">
+                android:maxLines="2"
+                android:inputType="textMultiLine" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:maxLines="2"
-                    android:inputType="textMultiLine" />
+        </com.google.android.material.textfield.TextInputLayout>
 
-            </com.google.android.material.textfield.TextInputLayout>
+        <TextView
+            android:id="@+id/freespace"
+            android:paddingHorizontal="20dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:textSize="12sp"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
 
-            <TextView
-                android:id="@+id/freespace"
-                android:paddingHorizontal="20dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-
-            <include layout="@layout/adjust_audio" />
+        <include layout="@layout/adjust_audio" />
 
 
-        </LinearLayout>
+    </LinearLayout>
 
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.core.widget.NestedScrollView>
