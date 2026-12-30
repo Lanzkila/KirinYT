@@ -642,7 +642,7 @@ class KirinPlayerActivity : AppCompatActivity() {
     //         .show()
     // }
     //
-    //    private fun togglePlayerFullscreen() {
+    private fun togglePlayerFullscreen() {
         playerFullscreen = !playerFullscreen
         composeFullscreen = playerFullscreen
         applyPlayerChromeVisibility()
