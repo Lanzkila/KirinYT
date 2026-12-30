@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView android:layout_width="match_parent"
     android:scrollbars="none"
-    android:orientation="vertical"
     android:layout_height="wrap_content"
     android:fillViewport="true"
     android:clipToPadding="false"
@@ -82,6 +81,7 @@
                 android:layout_width="match_parent"
                 android:inputType="text"
                 android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                 />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -103,6 +103,7 @@
                 android:inputType="textMultiLine"
                 android:maxLines="3"
                 android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                 />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -183,6 +184,7 @@
                         android:id="@+id/every_textinputet"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                         android:inputType="number"
                         android:text="1"
                         android:textAlignment="center" />
@@ -206,6 +208,7 @@
                         android:id="@+id/everyCat"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:minHeight="56dp"
                         android:inputType="none" />
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -225,6 +228,7 @@
                         android:id="@+id/everyMonthDay"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:minHeight="56dp"
                         android:inputType="none"
                         app:simpleItems="@array/monthDays" />
 
@@ -319,6 +323,7 @@
                         android:padding="15dp"
                         android:text="1"
                         android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                         />
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -336,6 +341,7 @@
                         android:layout_width="match_parent"
                         android:inputType="text"
                         android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                         />
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -370,6 +376,7 @@
                     android:layout_width="match_parent"
                     android:inputType="text"
                     android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                     />
 
             </com.google.android.material.textfield.TextInputLayout>
@@ -378,15 +385,15 @@
                 android:id="@+id/startsMonth_textInput"
                 style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
-                android:layout_weight="45"
                 android:paddingHorizontal="10dp"
                 android:paddingBottom="10dp"
-                android:layout_height="0dp">
+                android:layout_height="wrap_content">
 
                 <AutoCompleteTextView
                     android:id="@+id/startsMonth"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                        android:minHeight="56dp"
                     android:padding="15dp"
                     android:inputType="none"
                     />
@@ -452,6 +459,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                             android:inputType="text"
                             android:padding="15dp" />
 
@@ -486,6 +494,7 @@
                         <com.google.android.material.textfield.TextInputEditText
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                        android:minHeight="56dp"
                             android:inputType="number"
                             android:padding="15dp"
                             android:text="1"
