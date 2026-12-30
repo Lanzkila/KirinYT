@@ -6,6 +6,10 @@
         <item name="android:color">@android:color/transparent</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
         <item name="dialogCornerRadius">28dp</item>
+        <item name="shapeAppearanceSmallComponent">@style/Kirin.Shape.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/Kirin.Shape.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/Kirin.Shape.Large</item>
+        <item name="materialButtonStyle">@style/Kirin.Widget.Button</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionBarTheme">@style/ThemeOverlay.Material3.Dark.ActionBar</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">false</item>
