@@ -2,13 +2,15 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="?attr/colorSurface">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appbarlayout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
+        android:background="?attr/colorSurface"
+        android:elevation="0dp"
         android:fitsSystemWindows="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -18,8 +20,9 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/title"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="?attr/actionBarSize"
             android:elevation="0dp"
+            app:titleTextColor="?attr/colorOnSurface"
             app:navigationContentDescription="@string/back"
             app:navigationIcon="@drawable/ic_back" />
 
@@ -47,7 +50,7 @@
         <me.zhanghai.android.fastscroll.FastScrollScrollView
             android:id="@+id/content_scrollview"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
             android:fillViewport="true"
             android:paddingStart="8dp"
             android:paddingTop="8dp"
@@ -62,9 +65,10 @@
                 android:orientation="vertical">
 
                 <HorizontalScrollView
-                    android:layout_width="wrap_content"
                     android:id="@+id/horizontalscroll_output"
-                    android:layout_height="wrap_content">
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:scrollbars="horizontal">
 
                     <TextView
                         android:id="@+id/content"
@@ -72,8 +76,8 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:gravity="bottom"
-                        android:padding="14dp"
-                        android:lineSpacingExtra="2dp"
+                        android:padding="16dp"
+                        android:lineSpacingExtra="3dp"
                         android:textColor="?attr/colorOnSurface"
                         android:scrollbars="none"
                         android:textIsSelectable="true"
