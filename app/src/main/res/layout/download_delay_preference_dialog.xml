@@ -6,9 +6,9 @@
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="16dp">
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="12dp">
 
-    <!-- Min Delay Input -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/from_textinput_layout"
         style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
@@ -23,24 +23,24 @@
             android:id="@+id/from_textinput_edit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="end"
+            android:imeOptions="actionNext"
             android:inputType="numberDecimal"
             android:maxLength="6"
-            android:gravity="end"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:minHeight="56dp" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
-    <!-- Visual Separator -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
+        android:layout_marginHorizontal="10dp"
         android:layout_marginBottom="12dp"
         android:text="–"
         android:textAppearance="?attr/textAppearanceBodyLarge"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
-    <!-- Max Delay Input -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/to_textinput_layout"
         style="@style/Widget.Material3.TextInputLayout.FilledBox.Dense"
@@ -55,10 +55,12 @@
             android:id="@+id/to_textinput_edit"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="end"
+            android:imeOptions="actionDone"
             android:inputType="numberDecimal"
             android:maxLength="6"
-            android:gravity="end"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:minHeight="56dp" />
 
     </com.google.android.material.textfield.TextInputLayout>
 
