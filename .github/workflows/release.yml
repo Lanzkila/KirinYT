@@ -292,6 +292,10 @@ jobs:
                   f"Move existing KirinYT Stable v{version} back to Pre-release "
                   f"(release id {release_id}); APK rebuild will be skipped."
               )
+          elif apk_only:
+              print(f"Build-only KirinYT APK version: v{version}")
+              print(f"Version code: {version_code}")
+              print("No GitHub Release or release-notes file will be created.")
           else:
               print(f"Next KirinYT {channel}: v{version}")
               print(f"Version code: {version_code}")
