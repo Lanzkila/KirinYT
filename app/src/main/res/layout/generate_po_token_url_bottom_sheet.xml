@@ -5,16 +5,18 @@
     android:scrollbars="none"
     android:orientation="vertical"
     android:layout_height="wrap_content"
-    android:fillViewport="true">
+    android:fillViewport="true" android:background="?attr/colorSurface" android:clipToPadding="false" android:paddingBottom="16dp">
 
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.FilledBox"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
@@ -28,7 +30,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="14sp"
                 android:inputType="textMultiLine"
-                android:maxLines="2000" />
+                android:maxLines="2000" android:textColor="?attr/colorOnSurface" android:minHeight="52dp" android:paddingVertical="12dp" />
 
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -42,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:autoLink="all"
-                android:layout_margin="20dp"
+                android:layout_margin="16dp"
                 android:text="@string/regenerate"
                 app:icon="@drawable/baseline_stars_24"
                 app:layout_constraintBottom_toBottomOf="parent"

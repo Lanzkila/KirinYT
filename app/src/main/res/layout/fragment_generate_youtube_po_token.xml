@@ -4,12 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity">
+    tools:context="com.kirinyt.app.ui.more.terminal.TerminalActivity" android:background="?attr/colorSurface" android:clipToPadding="false">
 
     <ScrollView
         android:id="@+id/scroll_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent" android:clipToPadding="false" android:fillViewport="true">
 
         <LinearLayout
             android:id="@+id/main_content"
@@ -17,17 +17,17 @@
             android:layout_height="wrap_content"
             android:animateLayoutChanges="true"
             android:orientation="vertical"
-            android:paddingBottom="120dp">
+            android:paddingBottom="120dp" android:paddingHorizontal="16dp" android:paddingTop="12dp">
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/bgutils_potoken_provider"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
+               
                 app:cardPreventCornerOverlap="true"
                 app:checkedIcon="@null"
                 app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                app:strokeWidth="0dp">
+                app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="18dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -37,19 +37,19 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/bgutils_potoken_provider_switch"
                         android:layout_width="match_parent"
-                        android:layout_height="70dp"
-                        android:paddingHorizontal="20dp"
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp"
                         android:background="?attr/colorSurfaceContainer"
                         android:text="BgUtils POT Provider"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
-                        tools:ignore="HardcodedText" />
+                        tools:ignore="HardcodedText" android:textColor="?attr/colorOnSurface" />
 
                     <LinearLayout
                         android:id="@+id/bgutils_potoken_provider_collapsible"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="15dp"
+                        android:padding="16dp"
                         android:orientation="vertical"
                         android:visibility="gone"
                         tools:visibility="visible">
@@ -99,7 +99,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
-                            android:layout_margin="20dp"
+                            android:layout_margin="12dp"
                             android:autoLink="all"
                             android:outlineProvider="none"
                             android:text="@string/redownload"
@@ -120,11 +120,11 @@
                 android:id="@+id/manual_potoken_generator"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:backgroundTint="@android:color/transparent"
+               
                 app:cardPreventCornerOverlap="true"
                 app:checkedIcon="@null"
                 app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                app:strokeWidth="0dp">
+                app:cardBackgroundColor="?attr/colorSurface" app:cardCornerRadius="18dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="12dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -134,19 +134,19 @@
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/manual_potoken_generator_switch"
                         android:layout_width="match_parent"
-                        android:layout_height="70dp"
-                        android:paddingHorizontal="20dp"
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp"
                         android:background="?attr/colorSurfaceContainer"
                         android:text="@string/manual_po_token_generator"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold"
-                        tools:ignore="HardcodedText" />
+                        tools:ignore="HardcodedText" android:textColor="?attr/colorOnSurface" />
 
                     <LinearLayout
                         android:id="@+id/manual_potoken_generator_collapsible"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:padding="15dp"
+                        android:padding="16dp"
                         android:orientation="vertical"
                         android:visibility="gone"
                         tools:visibility="visible">
@@ -154,14 +154,14 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:backgroundTint="@android:color/transparent"
+                           
                             android:checkable="true"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardPreventCornerOverlap="true"
                             app:checkedIcon="@null"
                             app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                            app:strokeWidth="0dp">
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="14dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="8dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
@@ -178,7 +178,7 @@
                                     android:textStyle="bold"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    app:layout_constraintTop_toTopOf="parent" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" />
 
                                 <TextView
                                     android:id="@+id/content_gvs"
@@ -190,7 +190,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_gvs" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_gvs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -199,14 +199,14 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:backgroundTint="@android:color/transparent"
+                           
                             android:checkable="true"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardPreventCornerOverlap="true"
                             app:checkedIcon="@null"
                             app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                            app:strokeWidth="0dp">
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="14dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="8dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
@@ -223,7 +223,7 @@
                                     android:textStyle="bold"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    app:layout_constraintTop_toTopOf="parent" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" />
 
                                 <TextView
                                     android:id="@+id/content_player"
@@ -235,7 +235,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_player" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_player" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -244,14 +244,14 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:backgroundTint="@android:color/transparent"
+                           
                             android:checkable="true"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardPreventCornerOverlap="true"
                             app:checkedIcon="@null"
                             app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                            app:strokeWidth="0dp">
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="14dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="8dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
@@ -268,7 +268,7 @@
                                     android:textStyle="bold"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    app:layout_constraintTop_toTopOf="parent" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" />
 
                                 <TextView
                                     android:id="@+id/content_subs"
@@ -280,7 +280,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_subs" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_subs" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -289,14 +289,14 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:backgroundTint="@android:color/transparent"
+                           
                             android:checkable="true"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardPreventCornerOverlap="true"
                             app:checkedIcon="@null"
                             app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                            app:strokeWidth="0dp">
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="14dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="8dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:layout_width="match_parent"
@@ -313,7 +313,7 @@
                                     android:textStyle="bold"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    app:layout_constraintTop_toTopOf="parent" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" />
 
                                 <TextView
                                     android:id="@+id/content_visitordata"
@@ -325,7 +325,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_visitordata" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_visitordata" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -334,14 +334,14 @@
                         <com.google.android.material.card.MaterialCardView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:backgroundTint="@android:color/transparent"
+                           
                             android:checkable="true"
                             android:clickable="true"
                             android:focusable="true"
                             app:cardPreventCornerOverlap="true"
                             app:checkedIcon="@null"
                             app:shapeAppearance="@style/ShapeAppearanceOverlay.Avatar"
-                            app:strokeWidth="0dp">
+                            app:cardBackgroundColor="?attr/colorSurfaceVariant" app:cardCornerRadius="14dp" app:strokeColor="?attr/colorOutline" app:strokeWidth="1dp" app:cardElevation="0dp" android:layout_marginBottom="8dp">
 
                             <androidx.constraintlayout.widget.ConstraintLayout
                                 android:id="@+id/playerclient_div"
@@ -359,7 +359,7 @@
                                     android:textStyle="bold"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toTopOf="parent" />
+                                    app:layout_constraintTop_toTopOf="parent" android:textAppearance="@style/TextAppearance.Material3.TitleSmall" android:textColor="?attr/colorOnSurface" />
 
                                 <TextView
                                     android:id="@+id/content_playerclient"
@@ -371,7 +371,7 @@
                                     android:textSize="12sp"
                                     app:layout_constraintEnd_toEndOf="parent"
                                     app:layout_constraintStart_toStartOf="parent"
-                                    app:layout_constraintTop_toBottomOf="@+id/title_playerclients" />
+                                    app:layout_constraintTop_toBottomOf="@+id/title_playerclients" android:textColor="?attr/colorOnSurfaceVariant" android:padding="8dp" android:background="?attr/selectableItemBackground" android:minHeight="36dp" />
 
                             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -391,7 +391,7 @@
                             app:icon="@drawable/baseline_stars_24"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toEndOf="parent"
-                            app:layout_constraintTop_toTopOf="parent" />
+                            app:layout_constraintTop_toTopOf="parent" android:layout_marginTop="12dp" />
 
                         <com.google.android.material.materialswitch.MaterialSwitch
                             android:id="@+id/use_visitor_data"
@@ -401,7 +401,7 @@
                             android:paddingHorizontal="20dp"
                             android:text="@string/visitor_data"
                             android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textStyle="bold" android:paddingTop="8dp" />
 
                     </LinearLayout>
 
