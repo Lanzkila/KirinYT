@@ -18,7 +18,6 @@ import android.view.Window
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.view.ViewGroup
-import android.view.Window
 import android.widget.Button
 import android.widget.ProgressBar
 import android.widget.Toast
@@ -69,6 +68,7 @@ import com.kirinyt.app.ui.adapter.GenericDownloadAdapter
 import com.kirinyt.app.ui.player.KirinPlayerChrome
 import com.kirinyt.app.ui.player.PlayerStyle
 import com.kirinyt.app.ui.player.PlayerStyleStore
+import com.kirinyt.app.ui.theme.KirinTheme
 import com.kirinyt.app.util.NotificationUtil
 import com.kirinyt.app.util.UiUtil
 import com.kirinyt.app.util.VideoPlayerUtil
@@ -334,7 +334,7 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
             ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
         )
         playerChromeView.setContent {
-            MaterialTheme {
+            KirinTheme {
                 Box(Modifier.fillMaxSize()) {
                     KirinPlayerChrome(
                         player = player,
