@@ -210,3 +210,65 @@ fun KirinActionCard(
         }
     }
 }
+
+/** Compact Compose brand header used by the main search workspace. */
+@Composable
+fun KirinHomeHeader(
+    logoResource: Int,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp),
+        color = Color.Transparent,
+        shape = RoundedCornerShape(22.dp),
+        shadowElevation = 2.dp
+    ) {
+        Row(
+            modifier = Modifier
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            KirinBrand.Night,
+                            KirinBrand.Slate,
+                            Color(0xFF3C2927)
+                        )
+                    )
+                )
+                .padding(horizontal = 18.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "MEDIA WORKSPACE",
+                    color = KirinBrand.Jade,
+                    style = MaterialTheme.typography.labelLarge,
+                    letterSpacing = 1.3.sp
+                )
+                Spacer(Modifier.height(2.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = "Kirin",
+                        color = Color.White,
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                    Text(
+                        text = "YT",
+                        color = KirinBrand.Ember,
+                        style = MaterialTheme.typography.headlineMedium
+                    )
+                }
+                Text(
+                    text = "Find  •  Download  •  Play",
+                    color = Color(0xFFD2D9DE),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            Image(
+                painter = painterResource(logoResource),
+                contentDescription = "KirinYT",
+                modifier = Modifier.size(48.dp)
+            )
+        }
+    }
+}
+
