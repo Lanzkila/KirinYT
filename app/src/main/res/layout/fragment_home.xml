@@ -142,10 +142,9 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginVertical="12dp"
+            android:layout_marginVertical="15dp"
             app:layout_scrollFlags="scroll|enterAlways"
-            android:layout_height="64dp">
+            android:layout_height="wrap_content">
 
             <com.facebook.shimmer.ShimmerFrameLayout
                 android:id="@+id/progress"

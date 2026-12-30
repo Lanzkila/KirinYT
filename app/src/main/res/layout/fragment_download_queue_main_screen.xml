@@ -9,6 +9,8 @@
         android:layout_height="wrap_content"
         app:liftOnScroll="true"
         android:background="@android:color/transparent"
+        android:elevation="0dp"
+        app:elevation="0dp"
         android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.MaterialToolbar
