@@ -68,6 +68,11 @@ class MainSettingsFragment : PreferenceFragmentCompat() {
     private lateinit var editor: SharedPreferences.Editor
 
 
+    override fun onStart() {
+        super.onStart()
+        SettingsIconStyler.apply(preferenceScreen, resources)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
