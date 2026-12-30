@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Rational
+import android.webkit.MimeTypeMap
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -51,6 +52,10 @@ import com.kirinyt.app.services.KirinPlayerService
 
 @UnstableApi
 class KirinPlayerActivity : AppCompatActivity() {
+    companion object {
+        const val EXTRA_MEDIA_URIS = "com.kirinyt.app.extra.MEDIA_URIS"
+    }
+
     private lateinit var playerView: PlayerView
     private lateinit var playerToolbar: MaterialToolbar
     private lateinit var playerContainer: android.widget.FrameLayout
@@ -217,9 +222,15 @@ class KirinPlayerActivity : AppCompatActivity() {
         queueList.layoutManager = LinearLayoutManager(this)
         queueList.adapter = queueAdapter
 
-        val incomingUri = intent?.data
-        if (intent?.action == Intent.ACTION_VIEW && incomingUri != null) {
-            createMediaItem(incomingUri)?.let { pendingItems = listOf(it) }
+        @Suppress("DEPRECATION")
+        val incomingUris = intent.getParcelableArrayListExtra<Uri>(EXTRA_MEDIA_URIS).orEmpty()
+        if (intent.action == Intent.ACTION_VIEW) {
+            val mediaItems = if (incomingUris.isNotEmpty()) {
+                incomingUris.mapNotNull { createMediaItem(it, intent.type) }
+            } else {
+                intent.data?.let { listOfNotNull(createMediaItem(it, intent.type)) }.orEmpty()
+            }
+            if (mediaItems.isNotEmpty()) pendingItems = mediaItems
         }
 
         connectController()
@@ -268,9 +279,16 @@ class KirinPlayerActivity : AppCompatActivity() {
         }, ContextCompat.getMainExecutor(this))
     }
 
-    private fun createMediaItem(uri: Uri): MediaItem? {
+    private fun createMediaItem(uri: Uri): MediaItem? = createMediaItem(uri, null)
+
+    private fun createMediaItem(uri: Uri, fallbackMimeType: String?): MediaItem? {
+        val extension = MimeTypeMap.getFileExtensionFromUrl(uri.toString())
+            .ifBlank { uri.lastPathSegment?.substringAfterLast('.', "").orEmpty() }
+            .lowercase()
         val mimeType = contentResolver.getType(uri)
-            ?: intent?.type?.takeIf { intent?.data == uri }
+            ?: MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+            ?: fallbackMimeType
+            ?: intent?.type?.takeIf { intent.data == uri }
             ?: return null
         val isVideo = mimeType.startsWith("video/")
         if (!isVideo && !mimeType.startsWith("audio/")) return null
@@ -289,12 +307,14 @@ class KirinPlayerActivity : AppCompatActivity() {
             .setMediaType(mediaType)
             .build()
 
-        return MediaItem.Builder()
+        val mediaItemBuilder = MediaItem.Builder()
             .setMediaId(uri.toString())
             .setUri(uri)
-            .setMimeType(mimeType)
             .setMediaMetadata(metadata)
-            .build()
+        if (mimeType != "video/*" && mimeType != "audio/*") {
+            mediaItemBuilder.setMimeType(mimeType)
+        }
+        return mediaItemBuilder.build()
     }
 
     private fun queryDisplayName(uri: Uri): String {
