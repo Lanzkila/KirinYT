@@ -107,7 +107,7 @@
                             android:textSize="12sp"
                             android:includeFontPadding="false"
                             app:chipBackgroundColor="?attr/colorSurfaceContainerHigh"
-                            app:chipTextColor="?attr/colorOnSurfaceVariant"
+                            android:textColor="?attr/colorOnSurfaceVariant"
                             app:chipMinTouchTargetSize="0dp"
                             app:chipStrokeWidth="0.5dp"
                             app:layout_constraintBottom_toBottomOf="parent"
