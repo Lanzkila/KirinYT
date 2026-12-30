@@ -12,8 +12,6 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.edit
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModelProvider
@@ -37,9 +35,6 @@ import com.kirinyt.app.ui.adapter.IconsSheetAdapter
 import com.kirinyt.app.ui.adapter.NavBarOptionsAdapter
 import com.kirinyt.app.ui.more.settings.SettingHost
 import com.kirinyt.app.ui.more.settings.SettingModule
-import com.kirinyt.app.ui.player.PlayerStyle
-import com.kirinyt.app.ui.player.PlayerStylePickerSheet
-import com.kirinyt.app.ui.player.PlayerStyleStore
 import com.kirinyt.app.util.NavbarUtil
 import com.kirinyt.app.util.ThemeUtil
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -71,40 +66,6 @@ object GeneralSettingsModule : SettingModule {
         val resultViewModel = ViewModelProvider(host.hostViewModelStoreOwner)[ResultViewModel::class.java]
 
         when(pref.key) {
-            "player_design" -> {
-                pref.summary = PlayerStyleStore.load(context).title
-                pref.setOnPreferenceClickListener {
-                    val sheetContext = host.getHostContext()
-                    val bottomSheet = BottomSheetDialog(sheetContext)
-                    val composeView = ComposeView(sheetContext).apply {
-                        setContent {
-                            MaterialTheme {
-                                PlayerStylePickerSheet(
-                                    selectedStyle = PlayerStyleStore.load(context),
-                                    onSelect = { selectedStyle ->
-                                        PlayerStyleStore.save(context, selectedStyle)
-                                        pref.summary = selectedStyle.title
-                                        bottomSheet.dismiss()
-                                    },
-                                    onDismiss = { bottomSheet.dismiss() },
-                                )
-                            }
-                        }
-                    }
-
-                    bottomSheet.setContentView(composeView)
-                    bottomSheet.show()
-                    val displayMetrics = DisplayMetrics()
-                    val wm = sheetContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-                    wm.defaultDisplay.getMetrics(displayMetrics)
-                    bottomSheet.behavior.peekHeight = displayMetrics.heightPixels
-                    bottomSheet.window?.setLayout(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                    )
-                    true
-                }
-            }
             "app_language" -> {
                 (pref as ListPreference).apply {
                     value = Locale.getDefault().language
