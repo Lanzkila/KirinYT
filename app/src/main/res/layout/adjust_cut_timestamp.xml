@@ -16,7 +16,8 @@
         android:id="@+id/linearLayout3"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="20dp"
+        android:paddingHorizontal="16dp"
+        android:gravity="center_horizontal"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/drag_handle">
@@ -38,12 +39,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/hour" />
 
             <NumberPicker
                 android:id="@+id/hours"
                 android:layout_width="wrap_content"
-                android:layout_height="100dp" />
+                android:layout_height="112dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -63,12 +66,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/minute" />
 
             <NumberPicker
                 android:id="@+id/minutes"
                 android:layout_width="wrap_content"
-                android:layout_height="100dp" />
+                android:layout_height="112dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -88,12 +93,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/second" />
 
             <NumberPicker
                 android:id="@+id/seconds"
                 android:layout_width="wrap_content"
-                android:layout_height="100dp" />
+                android:layout_height="112dp" />
         </LinearLayout>
 
         <LinearLayout
@@ -113,12 +120,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
+                android:textAppearance="?attr/textAppearanceLabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:text="@string/milliseconds" />
 
             <NumberPicker
                 android:id="@+id/milliseconds"
                 android:layout_width="wrap_content"
-                android:layout_height="100dp"
+                android:layout_height="112dp"
                 android:layout_gravity="center_horizontal" />
         </LinearLayout>
 

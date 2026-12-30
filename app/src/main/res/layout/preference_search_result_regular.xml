@@ -7,14 +7,15 @@
     android:background="?android:attr/selectableItemBackground"
     android:paddingEnd="16dp"
     android:paddingStart="0dp"
-    android:paddingVertical="8dp"
-    android:minHeight="48dp">
+    android:paddingVertical="12dp"
+    android:minHeight="56dp"
+    android:gravity="center_vertical">
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/preference_icon"
         style="@style/Widget.Material3.Button.IconButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:autoLink="all"
         android:outlineProvider="none"
         android:stateListAnimator="@null"
@@ -26,8 +27,10 @@
         app:icon="@drawable/ic_down" />
 
     <LinearLayout
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:minWidth="0dp"
         android:orientation="vertical">
 
         <TextView

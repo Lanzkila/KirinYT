@@ -2,7 +2,10 @@
 <ScrollView  xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:scrollbars="none"
+    android:clipToPadding="false"
+    android:paddingBottom="12dp">
 
     <LinearLayout android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -11,16 +14,20 @@
         <TextView
             android:layout_width="wrap_content"
             android:text="@string/format"
-            android:textSize="18sp"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorOnSurface"
             android:textStyle="bold"
-            android:layout_margin="20dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="8dp"
             android:layout_height="wrap_content"/>
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/format_id_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="10dp"
+            android:minHeight="52dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -54,8 +61,9 @@
             android:id="@+id/format_url_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:weightSum="100"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
@@ -93,9 +101,10 @@
             android:id="@+id/container_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -129,9 +138,10 @@
             android:id="@+id/codec_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -164,9 +174,10 @@
             android:id="@+id/filesize_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -199,9 +210,10 @@
             android:id="@+id/format_note_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -233,9 +245,10 @@
             android:id="@+id/fps_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -268,9 +281,10 @@
             android:id="@+id/asr_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -303,9 +317,10 @@
             android:id="@+id/bitrate_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -338,9 +353,10 @@
             android:id="@+id/width_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
@@ -373,9 +389,10 @@
             android:id="@+id/height_parent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:minHeight="52dp"
             android:gravity="center"
             android:weightSum="100"
-            android:paddingHorizontal="10dp"
+            android:paddingHorizontal="16dp"
             android:background="?android:attr/selectableItemBackground"
             android:orientation="horizontal" >
 
