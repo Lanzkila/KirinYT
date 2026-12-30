@@ -13,7 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.platform.LocalContext
@@ -150,50 +153,31 @@ fun KirinTheme(content: @Composable () -> Unit) {
 
     val typography = remember {
         Typography(
-            displayLarge = TextStyle(
-                fontSize = 34.sp,
-                lineHeight = 40.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.8).sp
-            ),
-            headlineLarge = TextStyle(
-                fontSize = 28.sp,
-                lineHeight = 34.sp,
-                fontWeight = FontWeight.Bold,
-                letterSpacing = (-0.4).sp
-            ),
-            headlineMedium = TextStyle(
-                fontSize = 24.sp,
-                lineHeight = 30.sp,
-                fontWeight = FontWeight.SemiBold
-            ),
-            titleLarge = TextStyle(
-                fontSize = 18.sp,
-                lineHeight = 24.sp,
-                fontWeight = FontWeight.SemiBold
-            ),
-            titleMedium = TextStyle(
-                fontSize = 16.sp,
-                lineHeight = 22.sp,
-                fontWeight = FontWeight.SemiBold
-            ),
-            bodyLarge = TextStyle(fontSize = 15.sp, lineHeight = 22.sp),
-            bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-            labelLarge = TextStyle(
-                fontSize = 13.sp,
-                lineHeight = 18.sp,
-                fontWeight = FontWeight.SemiBold
-            )
+            displayLarge = kirinTextStyle(40.sp, 46.sp, FontWeight.SemiBold, (-0.5).sp),
+            displayMedium = kirinTextStyle(34.sp, 40.sp, FontWeight.SemiBold, (-0.4).sp),
+            displaySmall = kirinTextStyle(30.sp, 36.sp, FontWeight.SemiBold, (-0.3).sp),
+            headlineLarge = kirinTextStyle(26.sp, 32.sp, FontWeight.SemiBold, (-0.2).sp),
+            headlineMedium = kirinTextStyle(23.sp, 29.sp, FontWeight.SemiBold, (-0.1).sp),
+            headlineSmall = kirinTextStyle(20.sp, 26.sp, FontWeight.SemiBold),
+            titleLarge = kirinTextStyle(19.sp, 25.sp, FontWeight.SemiBold),
+            titleMedium = kirinTextStyle(16.sp, 22.sp, FontWeight.SemiBold),
+            titleSmall = kirinTextStyle(14.sp, 20.sp, FontWeight.SemiBold),
+            bodyLarge = kirinTextStyle(16.sp, 22.sp, isBody = true),
+            bodyMedium = kirinTextStyle(14.sp, 20.sp, isBody = true),
+            bodySmall = kirinTextStyle(12.5.sp, 17.sp, isBody = true),
+            labelLarge = kirinTextStyle(14.sp, 20.sp, FontWeight.SemiBold),
+            labelMedium = kirinTextStyle(12.5.sp, 16.sp, FontWeight.Medium),
+            labelSmall = kirinTextStyle(11.5.sp, 15.sp, FontWeight.Medium)
         )
     }
 
     val shapes = remember {
         Shapes(
-            extraSmall = RoundedCornerShape(8.dp),
-            small = RoundedCornerShape(12.dp),
-            medium = RoundedCornerShape(18.dp),
-            large = RoundedCornerShape(24.dp),
-            extraLarge = RoundedCornerShape(30.dp)
+            extraSmall = RoundedCornerShape(6.dp),
+            small = RoundedCornerShape(8.dp),
+            medium = RoundedCornerShape(12.dp),
+            large = RoundedCornerShape(16.dp),
+            extraLarge = RoundedCornerShape(20.dp)
         )
     }
 
@@ -204,6 +188,22 @@ fun KirinTheme(content: @Composable () -> Unit) {
         content = content
     )
 }
+
+private fun kirinTextStyle(
+    size: androidx.compose.ui.unit.TextUnit,
+    lineHeight: androidx.compose.ui.unit.TextUnit,
+    weight: FontWeight = FontWeight.Normal,
+    spacing: androidx.compose.ui.unit.TextUnit = 0.sp,
+    isBody: Boolean = false
+) = TextStyle(
+    fontSize = size,
+    lineHeight = lineHeight,
+    fontWeight = weight,
+    letterSpacing = spacing,
+    fontFeatureSettings = "tnum",
+    lineBreak = if (isBody) LineBreak.Paragraph else LineBreak.Heading,
+    textDirection = TextDirection.Content
+)
 
 private fun Context.resolveThemeColor(attribute: Int, fallback: Color): Color {
     val value = TypedValue()
