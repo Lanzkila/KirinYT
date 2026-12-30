@@ -20,7 +20,7 @@
             app:cardCornerRadius="20dp"
             app:cardElevation="1dp"
             app:cardMaxElevation="3dp"
-            app:strokeColor="?attr/colorOutlineVariant"
+            app:strokeColor="@color/kirin_media_card_stroke"
             app:strokeWidth="1dp"
             android:checkable="true"
             app:cardPreventCornerOverlap="true"
@@ -32,6 +32,14 @@
                 android:scaleType="centerCrop"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/kirin_media_card_scrim"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no" />
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
                 android:id="@+id/progress"
