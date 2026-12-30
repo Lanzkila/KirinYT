@@ -5,18 +5,23 @@
     android:orientation="vertical"
     app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior"
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto" android:background="?attr/colorSurface" android:paddingBottom="12dp">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="?attr/colorSurface"
+    android:paddingTop="4dp"
+    android:paddingBottom="12dp">
 
     <LinearLayout
         android:id="@+id/format_filter_linear"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" android:background="?attr/colorSurface" android:paddingBottom="12dp">
+        android:orientation="vertical"
+        android:background="?attr/colorSurface"
+        android:paddingBottom="12dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:text="@string/format_filter"
-            android:textSize="16sp"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             android:textStyle="bold"
             android:layout_marginHorizontal="20dp"
             android:layout_marginBottom="12dp"
@@ -33,7 +38,7 @@
             android:drawablePadding="18dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:text="@string/all"
             app:drawableStartCompat="@drawable/ic_check"  android:layout_marginHorizontal="12dp" android:layout_marginVertical="3dp" android:minHeight="56dp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
 
@@ -48,7 +53,7 @@
             android:drawablePadding="18dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:text="@string/suggested"
             app:drawableStartCompat="@drawable/empty"  android:layout_marginHorizontal="12dp" android:layout_marginVertical="3dp" android:minHeight="56dp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
 
@@ -62,7 +67,7 @@
             android:drawablePadding="18dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:text="@string/format_smallest"
             app:drawableStartCompat="@drawable/empty"  android:layout_marginHorizontal="12dp" android:layout_marginVertical="3dp" android:minHeight="56dp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
 
@@ -77,7 +82,7 @@
             android:drawablePadding="18dp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="15sp"
+            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
             android:text="@string/generic"
             app:drawableStartCompat="@drawable/empty"  android:layout_marginHorizontal="12dp" android:layout_marginVertical="3dp" android:minHeight="56dp" android:textColor="?attr/colorOnSurface" android:fontFamily="sans-serif-medium"/>
 
@@ -87,7 +92,9 @@
         android:id="@+id/format_source_linear"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical" android:background="?attr/colorSurface" android:paddingBottom="12dp">
+        android:orientation="vertical"
+        android:background="?attr/colorSurface"
+        android:paddingBottom="12dp">
 
         <TextView
             android:layout_width="wrap_content"
@@ -96,7 +103,7 @@
             android:layout_marginBottom="12dp"
             android:layout_marginTop="20dp"
             android:text="@string/format_source"
-            android:textSize="16sp"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
             android:textStyle="bold"  android:textColor="?attr/colorOnSurfaceVariant" android:fontFamily="sans-serif-medium"/>
 
 
