@@ -3,7 +3,9 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
+    >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +34,11 @@
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintEnd_toStartOf="@+id/command_ok"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+        android:textColor="?attr/colorOnSurface"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+    />
 
 
             <TextView
@@ -40,9 +46,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/select"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
+                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
+        android:layout_marginTop="4dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+    />
 
             <Button
                 android:id="@+id/command_ok"
@@ -54,7 +63,11 @@
                 app:icon="@drawable/ic_check"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+        android:textAllCaps="false"
+        android:elevation="0dp"
+        android:stateListAnimator="@null"
+    />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -64,13 +77,18 @@
             android:scrollbars="none"
             android:paddingTop="10dp"
             android:paddingHorizontal="10dp"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
+    >
 
             <LinearLayout
                 android:id="@+id/command_list_linear_layout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+        android:paddingBottom="8dp"
+    >
 
             </LinearLayout>
 

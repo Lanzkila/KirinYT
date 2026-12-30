@@ -3,7 +3,9 @@
     android:layout_width="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:orientation="vertical"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+        android:background="?attr/colorSurface"
+    >
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,7 +29,11 @@
                 android:text="@string/shortcuts"
                 android:textSize="20sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+        android:textColor="?attr/colorOnSurface"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+    />
 
 
             <TextView
@@ -35,11 +41,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/select"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title" />
+                app:layout_constraintTop_toBottomOf="@+id/bottom_sheet_title"
+        android:layout_marginTop="4dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+    />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
@@ -47,7 +56,10 @@
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:padding="15dp"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+        android:clipToPadding="false"
+        android:paddingBottom="12dp"
+    >
 
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/shortcutsChipGroup"
@@ -55,7 +67,9 @@
                 app:chipSpacingVertical="-10dp"
                 app:chipSpacing="0dp"
                 android:layout_height="wrap_content"
-                app:singleLine="false">
+                app:singleLine="false"
+        android:layout_marginTop="4dp"
+    >
 
             </com.google.android.material.chip.ChipGroup>
 
