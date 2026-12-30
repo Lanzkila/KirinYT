@@ -646,7 +646,7 @@ private fun PlayerTimeline(
                     previewFrame.image?.let { bitmap ->
                         Image(
                             bitmap = bitmap,
-                            contentDescription = "Video preview at \${formatPlayerTime(previewPosition)}",
+                            contentDescription = "Video preview at ${formatPlayerTime(previewPosition)}",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize(),
                         )
