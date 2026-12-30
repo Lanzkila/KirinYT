@@ -8,6 +8,7 @@ on:
     paths:
       - ".github/trigger/.kirin-prerelease-trigger"
       - ".github/trigger/.kirin-stable-trigger"
+      - ".github/trigger/.kirin-apk-only-trigger"
   workflow_dispatch:
     inputs:
       publish_release:
@@ -86,11 +87,12 @@ jobs:
 
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
           channel = (os.environ.get("INPUT_RELEASE_CHANNEL") or "stable").strip().lower()
+          apk_only = False
 
           if event_name == "push":
               changed = set(
                   subprocess.check_output(
-                      ["git", "diff-tree", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]],
+                      ["git", "diff-tree", "-m", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]],
                       text=True,
                   ).splitlines()
               )
@@ -102,10 +104,14 @@ jobs:
                   ".github/trigger/.kirin-prerelease-trigger" in changed
                   or ".github/triggers/prerelease.trigger" in changed
               )
+              apk_only_trigger = ".github/trigger/.kirin-apk-only-trigger" in changed
 
-              if stable_trigger and prerelease_trigger:
-                  raise SystemExit("Stable and Pre-release trigger files changed in the same push")
-              if prerelease_trigger:
+              if sum((stable_trigger, prerelease_trigger, apk_only_trigger)) > 1:
+                  raise SystemExit("Release and APK-only trigger files cannot be changed together")
+              if apk_only_trigger:
+                  apk_only = True
+                  channel = "prerelease"
+              elif prerelease_trigger:
                   channel = "prerelease"
               elif stable_trigger:
                   channel = "stable"
@@ -118,6 +124,7 @@ jobs:
               out.write(f"channel={channel}\n")
               out.write(f"prerelease={'true' if prerelease else 'false'}\n")
               out.write(f"make_latest={'false' if prerelease else 'true'}\n")
+              out.write(f"apk_only={'true' if apk_only else 'false'}\n")
 
           print(f"KirinYT release channel: {channel}")
 
@@ -128,6 +135,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           RELEASE_CHANNEL: ${{ steps.channel.outputs.channel }}
+          APK_ONLY: ${{ steps.channel.outputs.apk_only }}
         run: |
           import json
           import os
@@ -144,6 +152,7 @@ jobs:
 
           release_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?$")
           channel = os.environ["RELEASE_CHANNEL"]
+          apk_only = os.environ.get("APK_ONLY", "false").strip().lower() == "true"
           published = []
           for release in releases:
               if release.get("draft"):
@@ -176,51 +185,57 @@ jobs:
           source_build = configured_int("versionBuild")
           source_version = (source_major, source_minor, source_patch, source_build)
 
-          # If the exact source version already exists in the opposite channel, switch
-          # only the GitHub release metadata. Never rebuild or replace APK assets under the
-          # same Android versionCode.
+          # APK-only builds always create a new version and never change release metadata.
+          # Normal release runs may promote or demote an existing version without rebuilding.
           promote_release = None
           demote_release = None
           fallback_stable_release = None
+          promote_only = False
+          demote_only = False
+          metadata_only = False
+          transition_release = None
+          release_id = ""
+          fallback_stable_release_id = ""
 
-          if channel == "stable":
-              promote_release = next(
-                  (
-                      release
-                      for release in published
-                      if release["version"] == source_version and release["prerelease"]
-                  ),
-                  None,
-              )
-          else:
-              demote_release = next(
-                  (
-                      release
-                      for release in published
-                      if release["version"] == source_version and not release["prerelease"]
-                  ),
-                  None,
-              )
-              if demote_release is not None:
-                  stable_candidates = [
-                      release
-                      for release in published
-                      if not release["prerelease"] and release["version"] < source_version
-                  ]
-                  fallback_stable_release = (
-                      max(stable_candidates, key=lambda item: item["version"])
-                      if stable_candidates
-                      else None
-                  )
+          if not apk_only:
+            if channel == "stable":
+                promote_release = next(
+                    (
+                        release
+                        for release in published
+                        if release["version"] == source_version and release["prerelease"]
+                    ),
+                    None,
+                )
+            else:
+                demote_release = next(
+                    (
+                        release
+                        for release in published
+                        if release["version"] == source_version and not release["prerelease"]
+                    ),
+                    None,
+                )
+                if demote_release is not None:
+                    stable_candidates = [
+                        release
+                        for release in published
+                        if not release["prerelease"] and release["version"] < source_version
+                    ]
+                    fallback_stable_release = (
+                        max(stable_candidates, key=lambda item: item["version"])
+                        if stable_candidates
+                        else None
+                    )
 
-          promote_only = promote_release is not None
-          demote_only = demote_release is not None
-          metadata_only = promote_only or demote_only
-          transition_release = promote_release or demote_release
-          release_id = str(transition_release["id"]) if transition_release else ""
-          fallback_stable_release_id = (
-              str(fallback_stable_release["id"]) if fallback_stable_release else ""
-          )
+            promote_only = promote_release is not None
+            demote_only = demote_release is not None
+            metadata_only = promote_only or demote_only
+            transition_release = promote_release or demote_release
+            release_id = str(transition_release["id"]) if transition_release else ""
+            fallback_stable_release_id = (
+                str(fallback_stable_release["id"]) if fallback_stable_release else ""
+            )
 
           if metadata_only:
               major, minor, patch, build = source_version
@@ -277,6 +292,10 @@ jobs:
                   f"Move existing KirinYT Stable v{version} back to Pre-release "
                   f"(release id {release_id}); APK rebuild will be skipped."
               )
+          elif apk_only:
+              print(f"Build-only KirinYT APK version: v{version}")
+              print(f"Version code: {version_code}")
+              print("No GitHub Release or release-notes file will be created.")
           else:
               print(f"Next KirinYT {channel}: v{version}")
               print(f"Version code: {version_code}")
@@ -345,7 +364,7 @@ jobs:
 
       - name: Prepare Pre-release notes from new commits
         id: prerelease_notes
-        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true' }}
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true'  && steps.channel.outputs.apk_only != 'true' }}
         shell: python
         env:
           GH_TOKEN: ${{ github.token }}
@@ -513,7 +532,7 @@ jobs:
           print(f"Prepared notes: {notes_path}")
 
       - name: Validate Stable release notes
-        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'stable' && steps.version.outputs.demote_only != 'true' }}
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'stable' && steps.version.outputs.demote_only != 'true'  && steps.channel.outputs.apk_only != 'true' }}
         shell: bash
         env:
           RELEASE_NOTES_PATH: ${{ steps.version.outputs.release_notes_path }}
@@ -532,7 +551,7 @@ jobs:
           echo "Stable release notes validated: $RELEASE_NOTES_PATH"
 
       - name: Validate Pre-release notes
-        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true' }}
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.channel.outputs.channel == 'prerelease' && steps.version.outputs.metadata_only != 'true'  && steps.channel.outputs.apk_only != 'true' }}
         shell: bash
         env:
           PRE_RELEASE_NOTES_PATH: ${{ steps.prerelease_notes.outputs.path }}
@@ -676,6 +695,17 @@ jobs:
           echo "apk_dir=$APK_DIR" >> "$GITHUB_OUTPUT"
           echo "Verified Universal, ARM64-v8a, ARMv7, x86 and x86_64 KirinYT APKs."
 
+      - name: Upload signed APKs as build-only artifact
+        if: ${{ steps.channel.outputs.apk_only == 'true' && steps.version.outputs.metadata_only != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: KirinYT-${{ steps.version.outputs.version }}-signed-apks
+          path: |
+            ${{ steps.assets.outputs.apk_dir }}/KirinYT-${{ steps.version.outputs.version }}-*-release.apk
+            ${{ steps.assets.outputs.apk_dir }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Move Stable release back to Pre-release
         if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.demote_only == 'true' }}
         shell: bash
@@ -730,7 +760,7 @@ jobs:
           echo "Stable notes loaded from $RELEASE_NOTES_PATH."
 
       - name: Publish GitHub Release
-        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.metadata_only != 'true' }}
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.metadata_only != 'true'  && steps.channel.outputs.apk_only != 'true' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
