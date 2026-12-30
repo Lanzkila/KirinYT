@@ -2,21 +2,30 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:orientation="vertical"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:background="?attr/colorSurface"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="8dp">
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/add_chapters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:layout_marginTop="10dp"
-        android:text="@string/add_chapters" />
+        android:text="@string/add_chapters"
+        android:minHeight="56dp"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="8dp" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@+id/split_by_chapters"
         android:layout_width="match_parent"
-        android:layout_marginHorizontal="20dp"
+        android:layout_marginHorizontal="16dp"
         android:text="@string/split_by_chapters"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:minHeight="56dp"
+        android:paddingHorizontal="4dp"
+        android:paddingVertical="8dp" />
 
 </LinearLayout>
