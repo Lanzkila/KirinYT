@@ -15,12 +15,20 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
+        <View
+            android:layout_width="36dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/kirin_sheet_handle" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="20dp"
             android:orientation="horizontal"
-            android:paddingTop="20dp">
+            android:paddingTop="8dp">
 
             <TextView
                 android:id="@+id/bottom_sheet_title"
@@ -31,7 +39,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/format"
-                android:textSize="20sp"
+                android:textSize="22sp"
+                android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@+id/format_buttons"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintStart_toStartOf="parent"
@@ -45,7 +54,8 @@
                 android:layout_marginEnd="20dp"
                 android:singleLine="false"
                 android:text="@string/select_format"
-                android:textSize="12sp"
+                android:textSize="14sp"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintEnd_toStartOf="@+id/format_buttons"
                 app:layout_constraintStart_toStartOf="parent"
@@ -112,7 +122,10 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerView"
             android:layout_width="match_parent"
-            android:paddingTop="10dp"
+            android:clipToPadding="false"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:paddingTop="14dp"
             android:layout_height="wrap_content"
             tools:listitem="@layout/format_item" />
 
