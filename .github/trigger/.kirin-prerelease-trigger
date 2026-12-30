@@ -1,8 +1,10 @@
 KirinYT Pre-release build
 31 December 2026
-Build the merged main branch after PR #13 for device testing.
-Disable the standalone Kirin Player Settings entry, Activity and MediaSessionService.
-Restore the original YTDLnis Media3 preview controls and retain only the fullscreen extension.
+Build the fully merged main branch after PR #13, #11, #12 and #14 for device testing.
+Restore the original YTDLnis Media3 preview controls and retain only the fullscreen extension; disable Kirin Player entrypoints.
+Include the Settings submenu icon color changes, Home search-bar sizing fix, and Downloads AppBar divider removal.
+Include the APK-only workflow trigger and merge-commit-safe release channel detection.
+Keep FFmpeg available to the internal yt-dlp runtime; do not remove its engine or bundled runtime.
 Generate Pre-release notes from commits since the latest published release; do not manually overwrite release-notes files.
 Run unit tests, build and sign all five GitHub APK variants, and verify package ID, version, APK signatures, aria2 dependencies and SHA-256 checksums.
 Publish as a GitHub Pre-release only. Do not promote it to Stable automatically.
