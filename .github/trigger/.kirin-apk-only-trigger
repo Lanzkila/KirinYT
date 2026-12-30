@@ -1,0 +1,1 @@
+Build-only trigger: create signed KirinYT Android APKs and upload them as a GitHub Actions artifact without publishing a GitHub Release or changing release notes.
