@@ -92,7 +92,7 @@ jobs:
           if event_name == "push":
               changed = set(
                   subprocess.check_output(
-                      ["git", "diff-tree", "-m", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]],
+                      ["git", "diff-tree", "--first-parent", "--no-commit-id", "--name-only", "-r", os.environ["GITHUB_SHA"]],
                       text=True,
                   ).splitlines()
               )
