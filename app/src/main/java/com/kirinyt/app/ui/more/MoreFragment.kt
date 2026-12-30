@@ -7,10 +7,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
-import androidx.core.view.isVisible
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.setContent
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -22,7 +23,8 @@ import com.kirinyt.app.database.viewmodel.DownloadViewModel
 import com.kirinyt.app.ui.more.settings.SettingsActivity
 import com.kirinyt.app.ui.more.terminal.TerminalActivity
 import com.kirinyt.app.ui.player.KirinPlayerActivity
-import com.kirinyt.app.util.NavbarUtil
+import com.kirinyt.app.ui.theme.KirinBrand
+import com.kirinyt.app.ui.theme.KirinTheme
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 import kotlin.system.exitProcess
@@ -30,135 +32,167 @@ import kotlin.system.exitProcess
 class MoreFragment : Fragment() {
     private lateinit var mainSharedPreferences: SharedPreferences
     private lateinit var mainSharedPreferencesEditor: SharedPreferences.Editor
-    private lateinit var player: TextView
-    private lateinit var terminal: TextView
-    private lateinit var logs: TextView
-    private lateinit var commandTemplates: TextView
-    private lateinit var downloadQueue: TextView
-    private lateinit var downloads: TextView
-    private lateinit var cookies: TextView
-    private lateinit var observeSources: TextView
-    private lateinit var terminateApp: TextView
-    private lateinit var settings: TextView
     private lateinit var mainActivity: MainActivity
     private lateinit var downloadViewModel: DownloadViewModel
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        mainActivity = activity as MainActivity
-        downloadViewModel = ViewModelProvider(this)[DownloadViewModel::class.java]
-        return inflater.inflate(R.layout.fragment_more, container, false)
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(
+                ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
+            )
+        }
     }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        mainSharedPreferences =  PreferenceManager.getDefaultSharedPreferences(requireContext())
+        mainActivity = activity as MainActivity
+        downloadViewModel = ViewModelProvider(this)[DownloadViewModel::class.java]
+        mainSharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         mainSharedPreferencesEditor = mainSharedPreferences.edit()
-        player = view.findViewById(R.id.player)
-        terminal = view.findViewById(R.id.terminal)
-        logs = view.findViewById(R.id.logs)
-        commandTemplates = view.findViewById(R.id.command_templates)
-        downloads = view.findViewById(R.id.downloads)
-        downloadQueue = view.findViewById(R.id.download_queue)
-        cookies = view.findViewById(R.id.cookies)
-        observeSources = view.findViewById(R.id.observe_sources)
-        terminateApp = view.findViewById(R.id.terminate)
-        settings = view.findViewById(R.id.settings)
 
-        view.findViewById<ImageView>(R.id.app_icon)
+        val navItems = NavbarUtil.getNavBarItems(requireContext())
+        val showTerminal = navItems.none { it.itemId == R.id.terminalActivity && it.isVisible }
+        val showDownloads = navItems.none { it.itemId == R.id.historyFragment && it.isVisible }
+        val showQueue = navItems.none { it.itemId == R.id.downloadQueueMainFragment && it.isVisible }
+        val navController = findNavController()
 
-        var showingTerminal = false
-        var showingDownloads = false
-        var showingDownloadQueue = false
+        val sections = listOf(
+            KirinMoreSection(
+                title = getString(R.string.kirin_player),
+                subtitle = "Playback",
+                actions = listOf(
+                    KirinMoreAction(
+                        title = getString(R.string.kirin_player),
+                        description = "Play local audio and video with the Kirin player.",
+                        iconResource = R.drawable.ic_music,
+                        accent = KirinBrand.Jade
+                    ) {
+                        startActivity(Intent(requireContext(), KirinPlayerActivity::class.java))
+                    }
+                )
+            ),
+            KirinMoreSection(
+                title = getString(R.string.downloads),
+                subtitle = "Manage your media tasks and completed files.",
+                actions = buildList {
+                    if (showDownloads) add(
+                        KirinMoreAction(
+                            title = getString(R.string.downloads),
+                            description = "Browse completed downloads and playback history.",
+                            iconResource = R.drawable.ic_history,
+                            accent = KirinBrand.Ember
+                        ) { navController.navigate(R.id.historyFragment) }
+                    )
+                    if (showQueue) add(
+                        KirinMoreAction(
+                            title = getString(R.string.download_queue),
+                            description = "View running, queued, scheduled and saved tasks.",
+                            iconResource = R.drawable.ic_downloads,
+                            accent = KirinBrand.Jade
+                        ) { navController.navigate(R.id.downloadQueueMainFragment) }
+                    )
+                }
+            ),
+            KirinMoreSection(
+                title = "Tools",
+                subtitle = "Advanced controls and source management.",
+                actions = buildList {
+                    if (showTerminal) add(
+                        KirinMoreAction(
+                            title = getString(R.string.terminal),
+                            description = "Run custom yt-dlp commands in a terminal.",
+                            iconResource = R.drawable.ic_terminal,
+                            accent = KirinBrand.Gold
+                        ) { startActivity(Intent(requireContext(), TerminalActivity::class.java)) }
+                    )
+                    add(
+                        KirinMoreAction(
+                            title = getString(R.string.logs),
+                            description = "Inspect recent download and processing logs.",
+                            iconResource = R.drawable.ic_baseline_file_open_24,
+                            accent = KirinBrand.Ember
+                        ) { navController.navigate(R.id.downloadLogListFragment) }
+                    )
+                    add(
+                        KirinMoreAction(
+                            title = getString(R.string.command_templates),
+                            description = "Save and reuse your custom command presets.",
+                            iconResource = R.drawable.ic_code,
+                            accent = KirinBrand.Jade
+                        ) { navController.navigate(R.id.commandTemplatesFragment) }
+                    )
+                    add(
+                        KirinMoreAction(
+                            title = getString(R.string.cookies),
+                            description = "Manage browser cookies for supported websites.",
+                            iconResource = R.drawable.baseline_cookie_24,
+                            accent = KirinBrand.Gold
+                        ) { navController.navigate(R.id.cookiesFragment) }
+                    )
+                    add(
+                        KirinMoreAction(
+                            title = getString(R.string.observe_sources),
+                            description = "Monitor configured sources for new media.",
+                            iconResource = R.drawable.baseline_source_24,
+                            accent = KirinBrand.Ember
+                        ) { navController.navigate(R.id.observeSourcesFragment) }
+                    )
+                }
+            ),
+            KirinMoreSection(
+                title = getString(R.string.settings),
+                subtitle = "Application preferences and maintenance.",
+                actions = listOf(
+                    KirinMoreAction(
+                        title = getString(R.string.settings),
+                        description = "Appearance, downloads, storage and app behavior.",
+                        iconResource = R.drawable.ic_settings,
+                        accent = KirinBrand.Jade
+                    ) { startActivity(Intent(requireContext(), SettingsActivity::class.java)) },
+                    KirinMoreAction(
+                        title = getString(R.string.kill_app),
+                        description = getString(R.string.confirm_terminate),
+                        iconResource = R.drawable.ic_power,
+                        accent = Color(0xFFE06D59)
+                    ) { showTerminateConfirmationDialog() }
+                )
+            )
+        )
 
-        NavbarUtil.getNavBarItems(requireContext()).apply {
-            showingTerminal = any { n -> n.itemId == R.id.terminalActivity && n.isVisible }
-            showingDownloads = any { n -> n.itemId == R.id.historyFragment && n.isVisible }
-            showingDownloadQueue = any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
+        (view as ComposeView).setContent {
+            KirinTheme {
+                KirinMoreScreen(sections)
+            }
         }
-
-        terminal.isVisible = !showingTerminal
-        downloads.isVisible = !showingDownloads
-        downloadQueue.isVisible = !showingDownloadQueue
-
-        player.setOnClickListener {
-            startActivity(Intent(requireContext(), KirinPlayerActivity::class.java))
-        }
-
-        terminal.setOnClickListener {
-            val intent = Intent(context, TerminalActivity::class.java)
-            startActivity(intent)
-        }
-
-        logs.setOnClickListener {
-            findNavController().navigate(R.id.downloadLogListFragment)
-        }
-
-        commandTemplates.setOnClickListener {
-            findNavController().navigate(R.id.commandTemplatesFragment)
-        }
-
-        downloads.setOnClickListener {
-            findNavController().navigate(R.id.historyFragment)
-        }
-
-        downloadQueue.setOnClickListener {
-            findNavController().navigate(R.id.downloadQueueMainFragment)
-        }
-
-        cookies.setOnClickListener {
-            findNavController().navigate(R.id.cookiesFragment)
-        }
-
-        observeSources.setOnClickListener {
-            findNavController().navigate(R.id.observeSourcesFragment)
-        }
-
-        terminateApp.setOnClickListener {
-            showTerminateConfirmationDialog()
-        }
-        terminateApp.setOnLongClickListener {
-            showTerminateConfirmationDialog(skipPreference = true)
-            true
-        }
-
-        settings.setOnClickListener {
-            val intent = Intent(context, SettingsActivity::class.java)
-            startActivity(intent)
-        }
-
     }
 
-    fun showTerminateConfirmationDialog(skipPreference: Boolean = false) {
+    private fun showTerminateConfirmationDialog(skipPreference: Boolean = false) {
         val shouldAskToTerminate = mainSharedPreferences.getBoolean("ask_terminate_app", true)
         if (!shouldAskToTerminate && !skipPreference) {
-            terminateApp.isEnabled = false
             terminateApp()
             return
         }
 
         var doNotShowAgainFinalState = !shouldAskToTerminate
+        val dialogBuilder = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(getString(R.string.kill_app))
+            .setMessage(getString(R.string.confirm_terminate))
+            .setNegativeButton(getString(R.string.cancel)) { dialog, _ -> dialog.cancel() }
+            .setPositiveButton(getString(R.string.ok), null)
 
-        lateinit var dialog: AlertDialog
-        val terminateDialog = MaterialAlertDialogBuilder(requireContext())
-        terminateDialog.setTitle(getString(R.string.kill_app))
-        val dialogView = layoutInflater.inflate(R.layout.dialog_terminate_app, null)
-        val checkbox = dialogView.findViewById<CheckBox>(R.id.doNotShowAgain)
-        terminateDialog.setView(dialogView)
-
-        checkbox.isChecked = doNotShowAgainFinalState
-        checkbox.setOnCheckedChangeListener { _, isChecked ->
-            doNotShowAgainFinalState = isChecked
+        val dialog = dialogBuilder.show()
+        val checkbox = CheckBox(requireContext()).apply {
+            text = getString(R.string.dont_ask_again)
+            isChecked = doNotShowAgainFinalState
+            setOnCheckedChangeListener { _, checked ->
+                doNotShowAgainFinalState = checked
+            }
         }
-
-        terminateDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface, _ ->
-            dialogInterface.cancel()
-        }
-
-        terminateDialog.setPositiveButton(getString(R.string.ok), null)
-        dialog = terminateDialog.show()
+        dialog.setView(checkbox)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             dialog.setCanceledOnTouchOutside(false)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
@@ -168,7 +202,7 @@ class MoreFragment : Fragment() {
         }
     }
 
-    fun terminateApp() {
+    private fun terminateApp() {
         lifecycleScope.launch {
             downloadViewModel.pauseAllDownloads()
             mainActivity.finishAndRemoveTask()
@@ -180,5 +214,4 @@ class MoreFragment : Fragment() {
     companion object {
         const val TAG = "MoreFragment"
     }
-
 }
