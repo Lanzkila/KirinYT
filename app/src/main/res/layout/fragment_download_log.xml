@@ -14,27 +14,22 @@
         android:fitsSystemWindows="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:liftOnScroll="false">
+        app:layout_constraintTop_toTopOf="parent">
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             android:elevation="0dp"
-            app:titleTextColor="?attr/colorOnSurface"
             app:navigationContentDescription="@string/back"
-            app:navigationIcon="@drawable/ic_back" />
+            app:navigationIcon="@drawable/ic_back"
+            app:titleTextColor="?attr/colorOnSurface" />
 
         <com.google.android.material.slider.Slider
             android:id="@+id/textsize_seekbar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/appbar" />
-
+            android:visibility="gone" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
@@ -42,21 +37,21 @@
         android:id="@+id/frameLayout"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@+id/coordinatorLayout3"
+        app:layout_constraintBottom_toTopOf="@id/progress"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/appbarlayout">
+        app:layout_constraintTop_toBottomOf="@id/appbarlayout">
 
         <me.zhanghai.android.fastscroll.FastScrollScrollView
             android:id="@+id/content_scrollview"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:clipToPadding="false"
             android:fillViewport="true"
             android:paddingStart="8dp"
             android:paddingTop="8dp"
             android:paddingEnd="8dp"
-            android:paddingBottom="16dp"
-            android:clipToPadding="false">
+            android:paddingBottom="16dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -76,16 +71,14 @@
                         android:layout_height="wrap_content"
                         android:fontFamily="monospace"
                         android:gravity="bottom"
-                        android:padding="16dp"
                         android:lineSpacingExtra="3dp"
-                        android:textColor="?attr/colorOnSurface"
+                        android:padding="16dp"
                         android:scrollbars="none"
+                        android:textColor="?attr/colorOnSurface"
                         android:textIsSelectable="true"
                         android:textSize="14sp" />
 
                 </HorizontalScrollView>
-
-
 
             </LinearLayout>
 
@@ -95,11 +88,13 @@
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progress"
-        android:layout_width="match_parent"
-        android:visibility="gone"
+        android:layout_width="0dp"
+        android:layout_height="3dp"
         android:indeterminate="true"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/coordinatorLayout3"
-        android:layout_height="wrap_content"/>
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/coordinatorLayout3"
@@ -115,8 +110,6 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            app:layout_constraintBottom_toBottomOf="@+id/frameLayout"
-            app:layout_constraintEnd_toEndOf="parent"
             app:menu="@menu/log_detail_menu" />
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -124,19 +117,20 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:contentDescription="@string/copy_log"
+            android:minHeight="48dp"
             android:stateListAnimator="@null"
             android:text="@string/copy_log"
             app:icon="@drawable/ic_copy"
             app:layout_anchor="@id/bottomAppBar" />
-
 
     </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
     <include
         layout="@layout/no_results"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/appbarlayout"
-        app:layout_constraintBottom_toTopOf="@+id/coordinatorLayout3"
-        app:layout_constraintEnd_toEndOf="@+id/frameLayout" />
+        app:layout_constraintBottom_toTopOf="@id/progress"
+        app:layout_constraintEnd_toEndOf="@id/frameLayout"
+        app:layout_constraintStart_toStartOf="@id/frameLayout"
+        app:layout_constraintTop_toBottomOf="@id/appbarlayout" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
