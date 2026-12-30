@@ -313,10 +313,12 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
         playerControllerVisible = false
         videoView.player = player
         videoView.useController = true
-        videoView.setControllerVisibilityListener { visibility ->
-            playerControllerVisible = visibility == View.VISIBLE
-            fullscreenButton.isVisible = playerControllerVisible
-        }
+        videoView.setControllerVisibilityListener(
+            PlayerView.ControllerVisibilityListener { visibility ->
+                playerControllerVisible = visibility == View.VISIBLE
+                fullscreenButton.isVisible = playerControllerVisible
+            }
+        )
 
         fullscreenButton.setOnClickListener {
             setPlayerFullscreen(!playerFullscreen)
