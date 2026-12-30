@@ -57,8 +57,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.awaitPointerEvent
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -112,6 +110,9 @@ internal fun KirinPlayerChrome(
     onLockChanged: (Boolean) -> Unit,
     onSpeedChanged: (Float) -> Unit,
     onVolumeChanged: (Float) -> Unit,
+    showTrackNavigation: Boolean = true,
+    showPlaylistActions: Boolean = true,
+    showPictureInPicture: Boolean = true,
 ) {
     var positionMs by remember(player) { mutableStateOf(0L) }
     var durationMs by remember(player) { mutableStateOf(0L) }
@@ -324,12 +325,16 @@ internal fun KirinPlayerChrome(
                         PlayerMenuItem("Playback speed", "1×") { moreExpanded = false; speedDialogOpen = true }
                         PlayerMenuItem("Volume", "◖") { moreExpanded = false; volumeDialogOpen = true }
                         PlayerMenuItem("Fit / Zoom / Fill", "▣") { moreExpanded = false; onResize() }
-                        PlayerMenuItem("Queue / Playlist", "☷") { moreExpanded = false; onQueue() }
-                        PlayerMenuItem("Add media", "+") { moreExpanded = false; onAddFiles() }
-                        PlayerMenuItem("Shuffle", "⇄") { moreExpanded = false; onToggleShuffle() }
-                        PlayerMenuItem("Repeat", "↻") { moreExpanded = false; onToggleRepeat() }
+                        if (showPlaylistActions) {
+                            PlayerMenuItem("Queue / Playlist", "☷") { moreExpanded = false; onQueue() }
+                            PlayerMenuItem("Add media", "+") { moreExpanded = false; onAddFiles() }
+                            PlayerMenuItem("Shuffle", "⇄") { moreExpanded = false; onToggleShuffle() }
+                            PlayerMenuItem("Repeat", "↻") { moreExpanded = false; onToggleRepeat() }
+                        }
                         PlayerMenuItem("Player design", "◫") { moreExpanded = false; onPlayerStyle() }
-                        PlayerMenuItem("Picture in Picture", "▣") { moreExpanded = false; onPictureInPicture() }
+                        if (showPictureInPicture) {
+                            PlayerMenuItem("Picture in Picture", "▣") { moreExpanded = false; onPictureInPicture() }
+                        }
                         PlayerMenuItem("Lock controls", "⌑") { moreExpanded = false; onLockChanged(true) }
                     }
                 }
@@ -346,6 +351,7 @@ internal fun KirinPlayerChrome(
                         durationMs = durationMs, accent = accent, buttonSize = transportSize,
                         onPrevious = onPrevious, onNext = onNext,
                         onReveal = { controlsVisible = true },
+                        showTrackNavigation = showTrackNavigation,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
                     )
                 }
@@ -386,6 +392,7 @@ internal fun KirinPlayerChrome(
                             durationMs = durationMs, accent = accent, buttonSize = transportSize,
                             onPrevious = onPrevious, onNext = onNext,
                             onReveal = { controlsVisible = true },
+                            showTrackNavigation = showTrackNavigation,
                             modifier = Modifier.align(Alignment.CenterHorizontally),
                         )
                     }
@@ -418,11 +425,15 @@ internal fun KirinPlayerChrome(
                             PlayerActionChip("CC Sub", "Subtitle tracks", onSubtitles)
                             PlayerActionChip("${playbackSpeed}×", "Playback speed", { speedDialogOpen = true })
                             PlayerActionChip(resizeLabel(resizeMode), "Fit / Zoom / Fill", onResize)
-                            PlayerActionChip(if (shuffleEnabled) "⇄ ON" else "⇄", "Shuffle", onToggleShuffle, shuffleEnabled)
-                            PlayerActionChip(repeatLabel(repeatMode), "Repeat mode", onToggleRepeat, repeatMode != Player.REPEAT_MODE_OFF)
-                            PlayerActionChip("☷ Queue", "Queue and playlist", onQueue)
-                            PlayerActionChip("+ Add", "Add media files", onAddFiles)
-                            PlayerActionChip("▣ PiP", "Picture in Picture", onPictureInPicture)
+                            if (showPlaylistActions) {
+                                PlayerActionChip(if (shuffleEnabled) "⇄ ON" else "⇄", "Shuffle", onToggleShuffle, shuffleEnabled)
+                                PlayerActionChip(repeatLabel(repeatMode), "Repeat mode", onToggleRepeat, repeatMode != Player.REPEAT_MODE_OFF)
+                                PlayerActionChip("☷ Queue", "Queue and playlist", onQueue)
+                                PlayerActionChip("+ Add", "Add media files", onAddFiles)
+                            }
+                            if (showPictureInPicture) {
+                                PlayerActionChip("▣ PiP", "Picture in Picture", onPictureInPicture)
+                            }
                             PlayerActionChip("⌑ Lock", "Lock controls", { onLockChanged(true) })
                         }
                     }
@@ -535,6 +546,7 @@ private fun TransportControls(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onReveal: () -> Unit,
+    showTrackNavigation: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     Row(
@@ -542,15 +554,17 @@ private fun TransportControls(
         horizontalArrangement = Arrangement.spacedBy(5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlayerActionButton(
-            label = "|◀",
-            description = "Previous item",
-            size = buttonSize,
-            background = Color(0x66303038),
-            foreground = Color.White,
-            fontSize = 11.sp,
-            onClick = { onPrevious(); onReveal() },
-        )
+        if (showTrackNavigation) {
+            PlayerActionButton(
+                label = "|◀",
+                description = "Previous item",
+                size = buttonSize,
+                background = Color(0x66303038),
+                foreground = Color.White,
+                fontSize = 11.sp,
+                onClick = { onPrevious(); onReveal() },
+            )
+        }
         PlayerActionButton(
             label = "↶10",
             description = "Rewind 10 seconds",
@@ -588,15 +602,17 @@ private fun TransportControls(
                 onReveal()
             },
         )
-        PlayerActionButton(
-            label = "▶|",
-            description = "Next item",
-            size = buttonSize,
-            background = Color(0x66303038),
-            foreground = Color.White,
-            fontSize = 11.sp,
-            onClick = { onNext(); onReveal() },
-        )
+        if (showTrackNavigation) {
+            PlayerActionButton(
+                label = "▶|",
+                description = "Next item",
+                size = buttonSize,
+                background = Color(0x66303038),
+                foreground = Color.White,
+                fontSize = 11.sp,
+                onClick = { onNext(); onReveal() },
+            )
+        }
     }
 }
 
@@ -692,18 +708,15 @@ private fun PlayerTimeline(
                                 var fraction = (down.position.x / width).coerceIn(0f, 1f)
                                 onScrubStart()
                                 onScrub(fraction)
-                                down.consume()
                                 while (true) {
                                     val event = awaitPointerEvent()
                                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                     fraction = (change.position.x / width).coerceIn(0f, 1f)
                                     onScrub(fraction)
                                     if (!change.pressed) {
-                                        change.consume()
                                         onScrubFinished(fraction)
                                         break
                                     }
-                                    change.consume()
                                 }
                             }
                         }
