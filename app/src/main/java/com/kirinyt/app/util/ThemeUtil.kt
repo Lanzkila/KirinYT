@@ -97,7 +97,7 @@ object ThemeUtil {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
 
         //update accent
-        when (sharedPreferences.getString("theme_accent","blue")) {
+        when (sharedPreferences.getString("theme_accent","kirin")) {
             "Default" -> {
                 DynamicColors.applyToActivityIfAvailable(activity)
                 activity.setTheme(R.style.BaseTheme)
@@ -109,6 +109,7 @@ object ThemeUtil {
             "yellow" -> activity.setTheme(R.style.Theme_Yellow)
             "orange" -> activity.setTheme(R.style.Theme_Orange)
             "monochrome" -> activity.setTheme(R.style.Theme_Monochrome)
+            "kirin" -> activity.setTheme(R.style.Theme_Kirin)
         }
 
         //high contrast theme
@@ -137,14 +138,10 @@ object ThemeUtil {
 
     fun getThemeColor(context: Context, colorCode: Int): Int {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val accent = sharedPreferences.getString("theme_accent", "blue")
-        return if (accent == "blue"){
-            "d43c3b".toInt(16)
-        }else{
-            val value = TypedValue()
-            context.theme.resolveAttribute(colorCode, value, true)
-            value.data
-        }
+        val accent = sharedPreferences.getString("theme_accent", "kirin")
+        val value = TypedValue()
+        context.theme.resolveAttribute(colorCode, value, true)
+        value.data
 
     }
 
