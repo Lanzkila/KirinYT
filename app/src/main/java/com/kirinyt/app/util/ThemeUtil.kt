@@ -138,10 +138,9 @@ object ThemeUtil {
 
     fun getThemeColor(context: Context, colorCode: Int): Int {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(context)
-        val accent = sharedPreferences.getString("theme_accent", "kirin")
         val value = TypedValue()
         context.theme.resolveAttribute(colorCode, value, true)
-        value.data
+        return value.data
 
     }
 
