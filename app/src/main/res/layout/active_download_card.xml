@@ -23,7 +23,6 @@
             app:strokeColor="?attr/colorOutlineVariant"
             app:strokeWidth="1dp"
             android:checkable="true"
-            app:strokeWidth="0dp"
             app:cardPreventCornerOverlap="true"
             android:layout_margin="10dp">
 
