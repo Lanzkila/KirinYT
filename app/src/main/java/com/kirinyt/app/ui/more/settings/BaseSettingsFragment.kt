@@ -8,8 +8,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
-import androidx.preference.Preference
-import androidx.preference.PreferenceGroup
 import java.util.WeakHashMap
 import android.os.Bundle
 import android.util.Log
