@@ -12,6 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.textfield.MaterialAutoCompleteTextView
 import com.google.android.material.textfield.TextInputLayout
@@ -32,6 +33,7 @@ class ChangeLogFragment : Fragment() {
     private lateinit var releaseCount: TextView
     private lateinit var errorDetails: TextView
     private lateinit var emptyMessage: TextView
+    private lateinit var retryButton: MaterialButton
     private lateinit var filterGroup: MaterialButtonToggleGroup
     private lateinit var versionSelector: TextInputLayout
     private lateinit var versionDropdown: MaterialAutoCompleteTextView
@@ -39,7 +41,7 @@ class ChangeLogFragment : Fragment() {
     private var allReleases: List<ChangelogRelease> = emptyList()
     private var filteredReleases: List<ChangelogRelease> = emptyList()
 
-    private val changelogRepository = ChangelogRepository()
+    private lateinit var changelogRepository: ChangelogRepository
     private var loadJob: Job? = null
 
     override fun onCreateView(
@@ -63,6 +65,8 @@ class ChangeLogFragment : Fragment() {
         releaseCount = view.findViewById(R.id.release_count)
         errorDetails = view.findViewById(R.id.error_details)
         emptyMessage = view.findViewById(R.id.empty_message)
+        retryButton = view.findViewById(R.id.changelog_retry)
+        changelogRepository = ChangelogRepository(requireContext())
         filterGroup = view.findViewById(R.id.release_filter)
         versionSelector = view.findViewById(R.id.version_selector)
         versionDropdown = view.findViewById(R.id.version_dropdown)
@@ -73,6 +77,7 @@ class ChangeLogFragment : Fragment() {
         versionDropdown.setOnItemClickListener { _, _, position, _ ->
             showSelectedRelease(filteredReleases.getOrNull(position))
         }
+        retryButton.setOnClickListener { loadReleases() }
 
         listAdapter = ChangelogAdapter(requireActivity())
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -92,6 +97,7 @@ class ChangeLogFragment : Fragment() {
         versionSelector.isVisible = false
         emptyState.isVisible = false
         errorState.isVisible = false
+        retryButton.isVisible = false
         releaseCount.text = getString(R.string.changelog_loading_count)
 
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
@@ -101,6 +107,7 @@ class ChangeLogFragment : Fragment() {
             loadingState.isVisible = false
             result.fold(
                 onSuccess = { releases ->
+                    retryButton.isVisible = false
                     allReleases = releases
                     filterGroup.isVisible = true
                     versionSelector.isVisible = true
@@ -119,6 +126,7 @@ class ChangeLogFragment : Fragment() {
                         ?.take(MAX_ERROR_MESSAGE_LENGTH)
                         .orEmpty()
                     errorDetails.isVisible = errorDetails.text.isNotBlank()
+                    retryButton.isVisible = true
                     errorState.isVisible = true
                 }
             )

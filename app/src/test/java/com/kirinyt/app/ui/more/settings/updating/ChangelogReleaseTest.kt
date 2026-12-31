@@ -1,6 +1,8 @@
 package com.kirinyt.app.ui.more.settings.updating
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import java.time.Instant
 import org.junit.Test
 import java.util.Date
 
@@ -62,6 +64,51 @@ class ChangelogReleaseTest {
 
         assertEquals("1.2.3", release.displayVersion)
         assertEquals("1.2.3", release.dropdownLabel)
+    }
+
+
+    @Test
+    fun parsesGithubPreReleaseWithNullNotesAndLargeApkAsset() {
+        val releases = ChangelogReleaseParser.parse(
+            """
+            [
+              {
+                "html_url": "https://github.com/Lanzkila/KirinYT/releases/tag/v1.9.8",
+                "tag_name": "v1.9.8",
+                "body": null,
+                "published_at": "2026-12-31T05:57:36Z",
+                "created_at": "2026-12-31T05:48:23Z",
+                "assets": [
+                  {
+                    "name": "KirinYT-1.9.8-universal-release.apk",
+                    "browser_download_url": "https://github.com/Lanzkila/KirinYT/releases/download/v1.9.8/KirinYT-1.9.8-universal-release.apk",
+                    "size": 229029947
+                  }
+                ],
+                "prerelease": true,
+                "draft": false
+              }
+            ]
+            """.trimIndent()
+        )
+
+        assertEquals(1, releases.size)
+        val release = releases.single()
+        assertEquals("v1.9.8", release.tag_name)
+        assertEquals(Date.from(Instant.parse("2026-12-31T05:57:36Z")), release.releaseDate)
+        assertNull(release.body)
+        assertEquals(true, release.prerelease)
+        assertEquals(1, release.assets?.size)
+        assertEquals(229029947L, release.assets?.single()?.size)
+    }
+
+    @Test
+    fun parserRejectsNonArrayGithubErrorPayload() {
+        val error = runCatching {
+            ChangelogReleaseParser.parse("""{"message":"API rate limit exceeded"}""")
+        }.exceptionOrNull()
+
+        assertEquals(true, error is java.io.IOException)
     }
 
     private fun release(
