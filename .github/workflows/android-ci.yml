@@ -43,33 +43,10 @@ jobs:
       - name: Verify GitHub debug build and unit tests
         run: ./gradlew --no-daemon :app:assembleGithubDebug :app:testGithubDebugUnitTest
 
-      - name: Upload built APK for platform smoke checks
-        uses: actions/upload-artifact@v4
-        with:
-          name: kirinyt-github-debug-apk
-          path: app/build/outputs/apk/github/debug/*.apk
-          if-no-files-found: error
-          retention-days: 1
-
-  platform-smoke:
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
-
-      - name: Download built Android APK
-        uses: actions/download-artifact@v4
-        with:
-          name: kirinyt-github-debug-apk
-          path: artifacts
 
       - name: Download x86_64 helper runtime APKs
         shell: bash
@@ -90,6 +67,6 @@ jobs:
       - name: Validate Android runtime APKs and test bundled yt-dlp
         run: |
           python scripts/ci/platform_smoke.py \
-            --apk-dir artifacts \
+            --apk-dir app/build/outputs/apk/github/debug \
             --python-apk "$RUNNER_TEMP/python-x86_64.apk" \
             --aria2-apk "$RUNNER_TEMP/aria2c-x86_64.apk"
