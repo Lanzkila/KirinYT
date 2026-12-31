@@ -606,7 +606,9 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                             resultViewModel.cancelParsingQueries()
                         }
                     }
-                    resultViewModel.getHomeRecommendations()
+                    lifecycleScope.launch {
+                        resultViewModel.refreshHomeRecommendations()
+                    }
                     searchBar!!.setText("")
                     showDownloadAllFab = false
                     downloadAllFab!!.visibility = GONE
