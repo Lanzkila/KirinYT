@@ -289,7 +289,8 @@ class NewPipeUtil(context: Context) {
 
             return items
         }catch (err: Exception) {
-            return arrayListOf()
+            if (err is CancellationException) throw err
+            throw IllegalStateException("Unable to load YouTube Trending feed", err)
         }
     }
 

@@ -86,9 +86,10 @@
             app:title="@string/video_recommendations" />
 
         <EditTextPreference
+            android:defaultValue=""
             android:icon="@drawable/baseline_recommend_24"
-            app:key="custom_home_recommendation_url"
-            app:useSimpleSummaryProvider="true" />
+            android:inputType="textMultiLine|textUri"
+            app:key="custom_home_recommendation_url" />
 
         <ListPreference
             android:defaultValue="YT_DLP"

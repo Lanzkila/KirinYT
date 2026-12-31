@@ -20,6 +20,7 @@ import com.kirinyt.app.database.models.ChapterItem
 import com.kirinyt.app.database.models.Format
 import com.kirinyt.app.database.models.ResultItem
 import com.kirinyt.app.database.models.SearchHistoryItem
+import com.kirinyt.app.database.repository.CustomHomeFeedSources
 import com.kirinyt.app.database.repository.ResultRepository
 import com.kirinyt.app.database.repository.SearchHistoryRepository
 import com.kirinyt.app.util.NotificationUtil
@@ -31,6 +32,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,12 +43,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import java.util.concurrent.CancellationException
 import kotlin.collections.filter
 
+
+private const val KEY_LAST_HOME_FEED_SIGNATURE = "last_home_feed_signature"
+private const val KEY_HOME_FEED_REFRESH_REQUIRED = "home_feed_refresh_required"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ResultViewModel(private val application: Application) : AndroidViewModel(application) {
@@ -87,6 +94,9 @@ class ResultViewModel(private val application: Application) : AndroidViewModel(a
     private var parsingQueriesJobList : MutableList<Job> = mutableListOf()
 
     private val sharedPreferences: SharedPreferences
+    private val homeFeedRefreshMutex = Mutex()
+    val homeFeedRefreshing = MutableStateFlow(false)
+    val homeFeedRefreshErrors = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     init {
         val dbManager = DBManager.getInstance(application)
@@ -132,40 +142,88 @@ class ResultViewModel(private val application: Application) : AndroidViewModel(a
         playlistFilter.value = ""
     }
 
-    fun checkTrending() = viewModelScope.launch(Dispatchers.IO){
-        try {
-            val item = repository.getFirstResult()
-            if (
-                item == null || (item.playlistTitle == getApplication<App>().getString(R.string.trendingPlaylist)
-                && item.creationTime < (System.currentTimeMillis() / 1000) - 86400)
-            ){
-                getHomeRecommendations()
-            }
-        }catch (e : Exception){
-            e.printStackTrace()
-            getHomeRecommendations()
+    private fun currentHomeFeedSignature(): String {
+        val source = sharedPreferences.getString("recommendations_home", "").orEmpty()
+        return if (source == "custom") {
+            "$source\n${CustomHomeFeedSources.signature(
+                sharedPreferences.getString("custom_home_recommendation_url", "")
+            )}"
+        } else {
+            source
         }
     }
 
+    fun invalidateHomeFeedCache() {
+        sharedPreferences.edit()
+            .putBoolean(KEY_HOME_FEED_REFRESH_REQUIRED, true)
+            .apply()
+    }
 
-    fun getHomeRecommendations() = viewModelScope.launch(Dispatchers.IO){
-        val homeRecommendations = sharedPreferences.getString("recommendations_home", "")
-        val customHomeRecommendations = sharedPreferences.getString("custom_home_recommendation_url", "")
-        val emptyCustomRecommendations = customHomeRecommendations.isNullOrBlank() && homeRecommendations == "custom"
+    fun checkTrending() = viewModelScope.launch(Dispatchers.IO) {
+        try {
+            val source = sharedPreferences.getString("recommendations_home", "").orEmpty()
+            val refreshRequired = sharedPreferences.getBoolean(KEY_HOME_FEED_REFRESH_REQUIRED, false)
+            if (source.isBlank() && !refreshRequired) return@launch
 
-        if (!homeRecommendations.isNullOrBlank() && !emptyCustomRecommendations){
-            kotlin.runCatching {
-                uiState.update {it.copy(processing = true)}
-                repository.getHomeRecommendations()
-                uiState.update {it.copy(processing = false)}
-            }.onFailure { t ->
-                uiState.update {it.copy(
-                    processing = false,
-                    errorMessage =  t.message.toString(),
-                )}
+            val item = repository.getFirstResult()
+            val signature = currentHomeFeedSignature()
+            val previousSignature = sharedPreferences.getString(KEY_LAST_HOME_FEED_SIGNATURE, null)
+            val firstFeedLoad = item == null && previousSignature == null && source.isNotBlank()
+            val sourceChanged = previousSignature != null && previousSignature != signature
+            val legacyTrendingExpired = previousSignature == null &&
+                item != null &&
+                item.playlistTitle == getApplication<App>().getString(R.string.trendingPlaylist) &&
+                item.creationTime < (System.currentTimeMillis() / 1000) - 86400
+
+            if (refreshRequired || firstFeedLoad || sourceChanged || legacyTrendingExpired) {
+                refreshHomeRecommendations()
             }
-        }else{
-            deleteAll()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Log.e(tag, "Unable to check Home feed freshness", error)
+            homeFeedRefreshErrors.tryEmit(Unit)
+        }
+    }
+
+    suspend fun refreshHomeRecommendations(): Result<Unit> = homeFeedRefreshMutex.withLock {
+        withContext(Dispatchers.IO) {
+            val source = sharedPreferences.getString("recommendations_home", "").orEmpty()
+            val refreshRequired = sharedPreferences.getBoolean(KEY_HOME_FEED_REFRESH_REQUIRED, false)
+            if (source.isBlank() && !refreshRequired) {
+                return@withContext Result.success(Unit)
+            }
+
+            homeFeedRefreshing.value = true
+            val requestedSignature = currentHomeFeedSignature()
+            try {
+                if (source.isBlank()) {
+                    repository.deleteAll()
+                    repository.itemCount.value = 0
+                    playlistFilter.value = ""
+                } else {
+                    repository.getHomeRecommendations()
+                }
+
+                if (currentHomeFeedSignature() != requestedSignature) {
+                    throw CancellationException("Home feed settings changed during refresh")
+                }
+
+                sharedPreferences.edit()
+                    .putString(KEY_LAST_HOME_FEED_SIGNATURE, requestedSignature)
+                    .putBoolean(KEY_HOME_FEED_REFRESH_REQUIRED, false)
+                    .apply()
+
+                Result.success(Unit)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                Log.e(tag, "Unable to refresh Home feed", error)
+                homeFeedRefreshErrors.tryEmit(Unit)
+                Result.failure(error)
+            } finally {
+                homeFeedRefreshing.value = false
+            }
         }
     }
 

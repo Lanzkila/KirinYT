@@ -207,6 +207,14 @@
     <string name="format_source">Formats source</string>
     <string name="video_recommendations">Video recommendations</string>
     <string name="video_recommendations_summary">Get recommended videos on the home screen</string>
+    <string name="home_feed_refresh_failed">Couldn’t refresh Home feed. Your previous videos are still shown. Pull down to try again.</string>
+    <string name="custom_home_recommendation_input_hint">Enter one YouTube video, playlist, channel URL or yt-dlp search query per line. Home combines the results from every source.</string>
+    <string name="custom_home_recommendation_no_sources">No Custom sources configured. Add one source per line.</string>
+    <string name="custom_home_recommendation_no_results">No videos could be loaded from the Custom sources. Check the URLs, availability and YouTube cookies for private content.</string>
+    <plurals name="custom_home_recommendation_sources_count">
+        <item quantity="one">%d source configured · Home combines its videos</item>
+        <item quantity="other">%d sources configured · Home combines their videos</item>
+    </plurals>
     <string name="preferred_search_engine">Preferred search engine</string>
     <string name="preferred_search_engine_summary">The search engine to use for in-app searches</string>
     <string name="format_filtering_hint">All items must be of the same type to use this option</string>

@@ -1,9 +1,11 @@
 package com.kirinyt.app.database.repository
 
 import android.content.Context
+import android.util.Log
 import android.util.Patterns
 import androidx.preference.PreferenceManager
 import com.kirinyt.app.database.DBManager.SORTING
+import com.kirinyt.app.R
 import com.kirinyt.app.database.dao.CommandTemplateDao
 import com.kirinyt.app.database.dao.ResultDao
 import com.kirinyt.app.database.models.ChapterItem
@@ -27,6 +29,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import java.util.concurrent.CancellationException
 
 class ResultRepository(private val resultDao: ResultDao, commandTemplateDao: CommandTemplateDao, private val context: Context) {
     val KIRINYT_SEARCH = "KIRINYT_SEARCH"
@@ -60,25 +63,89 @@ class ResultRepository(private val resultDao: ResultDao, commandTemplateDao: Com
     }
 
     suspend fun getHomeRecommendations(){
-        deleteAll()
-        val category = sharedPreferences.getString("recommendations_home", "")
+        val category = sharedPreferences.getString("recommendations_home", "").orEmpty()
+        val customSources = if (category == "custom") {
+            sharedPreferences.getString("custom_home_recommendation_url", "").orEmpty()
+        } else {
+            ""
+        }
+        val requestedSignature = homeFeedConfigurationSignature(category, customSources)
+
         val items = when(category) {
             "newpipe" -> newPipeUtil.getTrending()
             "yt_dlp_watch_later" -> ytdlpUtil.getYoutubeWatchLater()
             "yt_dlp_recommendations" -> ytdlpUtil.getYoutubeRecommendations()
             "yt_dlp_liked" -> ytdlpUtil.getYoutubeLikedVideos()
             "yt_dlp_watch_history" -> ytdlpUtil.getYoutubeWatchHistory()
-            "custom" -> {
-                val customURL = sharedPreferences.getString("custom_home_recommendation_url", "")
-                if (customURL.isNullOrBlank()) arrayListOf()
-                else ytdlpUtil.getFromYTDL(customURL, resultsGenerated = {})
-            }
+            "custom" -> getCustomHomeRecommendations(customSources)
             else -> arrayListOf()
         }
 
-        itemCount.value = items.size
         currentCoroutineContext().ensureActive()
-        resultDao.insertMultiple(items)
+        val currentCategory = sharedPreferences.getString("recommendations_home", "").orEmpty()
+        val currentCustomSources = if (currentCategory == "custom") {
+            sharedPreferences.getString("custom_home_recommendation_url", "").orEmpty()
+        } else {
+            ""
+        }
+        if (homeFeedConfigurationSignature(currentCategory, currentCustomSources) != requestedSignature) {
+            throw CancellationException("Home feed settings changed during refresh")
+        }
+
+        resultDao.replaceAll(items)
+        itemCount.value = items.size
+    }
+
+    private fun homeFeedConfigurationSignature(category: String, customSources: String): String =
+        if (category == "custom") {
+            "$category\n${CustomHomeFeedSources.signature(customSources)}"
+        } else {
+            category
+        }
+
+    private suspend fun getCustomHomeRecommendations(rawSources: String?): ArrayList<ResultItem> {
+        val sources = CustomHomeFeedSources.parse(rawSources)
+        if (sources.isEmpty()) return arrayListOf()
+
+        val collected = mutableListOf<ResultItem>()
+        val failedSources = mutableListOf<String>()
+
+        for (source in sources) {
+            currentCoroutineContext().ensureActive()
+            try {
+                val sourceItems = ytdlpUtil.getFromYTDL(source, resultsGenerated = {})
+                if (sourceItems.isEmpty()) {
+                    failedSources.add(source)
+                } else {
+                    collected.addAll(sourceItems)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                failedSources.add(source)
+                Log.w("ResultRepository", "Custom Home feed source failed: $source", error)
+            }
+        }
+
+        val combined = collected.distinctBy { item ->
+            val url = item.url.trim()
+            url.getIDFromYoutubeURL()?.let { "youtube:$it" } ?: url
+        }
+
+        if (combined.isEmpty()) {
+            throw IllegalStateException(
+                context.getString(R.string.custom_home_recommendation_no_results)
+            )
+        }
+
+        if (failedSources.isNotEmpty()) {
+            Log.w(
+                "ResultRepository",
+                "Custom Home feed returned no videos from ${failedSources.size} of ${sources.size} sources"
+            )
+        }
+
+        return ArrayList(combined)
     }
 
     fun getSearchSuggestions(searchQuery: String) : ArrayList<String> {

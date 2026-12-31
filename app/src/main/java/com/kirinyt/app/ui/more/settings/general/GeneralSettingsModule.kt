@@ -7,7 +7,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.Settings
+import android.text.InputType
 import android.util.DisplayMetrics
+import android.view.Gravity
 import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
@@ -29,6 +31,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.kirinyt.app.R
+import com.kirinyt.app.database.repository.CustomHomeFeedSources
 import com.kirinyt.app.database.viewmodel.ResultViewModel
 import com.kirinyt.app.databinding.NavOptionsItemBinding
 import com.kirinyt.app.ui.adapter.IconsSheetAdapter
@@ -364,18 +367,15 @@ object GeneralSettingsModule : SettingModule {
                         "${s}\n[${entries[entryValues.indexOf(value)]}]"
                     }
                     setOnPreferenceChangeListener { _, newValue ->
-                        host.hostLifecycleOwner.lifecycleScope.launch {
-                            withContext(Dispatchers.IO) {
-                                resultViewModel.deleteAll()
-                            }
-                            val s = context.getString(R.string.video_recommendations_summary)
-                            summary = if ((newValue as String).isBlank()) {
-                                s
-                            }else {
-                                "${s}\n[${entries[entryValues.indexOf(value)]}]"
-                            }
-                            host.refreshUI()
+                        val selectedValue = newValue as? String ?: ""
+                        resultViewModel.invalidateHomeFeedCache()
+                        host.findPref("custom_home_recommendation_url")?.isVisible = selectedValue == "custom"
+                        summary = if (selectedValue.isBlank()) {
+                            s
+                        } else {
+                            "${s}\n[${entries.getOrNull(entryValues.indexOf(selectedValue)) ?: selectedValue}]"
                         }
+                        host.refreshUI()
                         true
                     }
                 }
@@ -383,14 +383,39 @@ object GeneralSettingsModule : SettingModule {
             "custom_home_recommendation_url" -> {
                 (pref as EditTextPreference).apply {
                     title = "[${context.getString(R.string.video_recommendations)}] ${context.getString(R.string.custom)}"
+                    dialogTitle = title
+                    dialogMessage = context.getString(R.string.custom_home_recommendation_input_hint)
                     isVisible = preferences.getString("recommendations_home", "") == "custom"
 
-                    setOnPreferenceChangeListener { preference, newValue ->
-                        host.hostLifecycleOwner.lifecycleScope.launch {
-                            withContext(Dispatchers.IO) {
-                                resultViewModel.deleteAll()
-                            }
+                    setOnBindEditTextListener { editText ->
+                        editText.inputType = InputType.TYPE_CLASS_TEXT or
+                            InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                            InputType.TYPE_TEXT_VARIATION_URI
+                        editText.setSingleLine(false)
+                        editText.minLines = 4
+                        editText.maxLines = 10
+                        editText.gravity = Gravity.TOP or Gravity.START
+                        editText.hint = context.getString(R.string.custom_home_recommendation_input_hint)
+                    }
+
+                    fun updateSourcesSummary(rawValue: String?) {
+                        val sourceCount = CustomHomeFeedSources.parse(rawValue).size
+                        summary = if (sourceCount == 0) {
+                            context.getString(R.string.custom_home_recommendation_no_sources)
+                        } else {
+                            context.resources.getQuantityString(
+                                R.plurals.custom_home_recommendation_sources_count,
+                                sourceCount,
+                                sourceCount
+                            )
                         }
+                    }
+
+                    updateSourcesSummary(preferences.getString(key, ""))
+
+                    setOnPreferenceChangeListener { _, newValue ->
+                        updateSourcesSummary(newValue as? String)
+                        resultViewModel.invalidateHomeFeedCache()
                         host.refreshUI()
                         true
                     }

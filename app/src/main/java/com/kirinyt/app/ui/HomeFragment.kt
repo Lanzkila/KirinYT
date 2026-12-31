@@ -47,6 +47,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.kirinyt.app.MainActivity
 import com.kirinyt.app.R
 import com.kirinyt.app.database.enums.DownloadType
@@ -76,6 +77,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -122,6 +124,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     private var chipGroupDivider: View? = null
     private var queriesChipGroup: ChipGroup? = null
     private var recyclerView: RecyclerView? = null
+    private var homeSwipeRefresh: SwipeRefreshLayout? = null
     private var searchSuggestionsRecyclerView: RecyclerView? = null
     private var uiHandler: Handler? = null
     private var quickLaunchSheet = false
@@ -193,6 +196,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                 requireActivity()
             )
         recyclerView = view.findViewById(R.id.recyclerViewHome)
+        homeSwipeRefresh = view.findViewById(R.id.home_swipe_refresh)
         recyclerView?.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
         recyclerView?.adapter = homeAdapter
         recyclerView?.enableFastScroll()
@@ -214,6 +218,43 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         val progressBar = view.findViewById<View>(R.id.progress)
 
         resultViewModel = ViewModelProvider(requireActivity())[ResultViewModel::class.java]
+
+        homeSwipeRefresh?.apply {
+            setOnChildScrollUpCallback { _, _ ->
+                recyclerView?.canScrollVertically(-1) == true
+            }
+            setColorSchemeColors(
+                MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimary)
+            )
+            setProgressBackgroundColorSchemeColor(
+                MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface)
+            )
+            setOnRefreshListener {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        resultViewModel.refreshHomeRecommendations()
+                    } finally {
+                        homeSwipeRefresh?.isRefreshing = resultViewModel.homeFeedRefreshing.value
+                    }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            resultViewModel.homeFeedRefreshing.collectLatest { refreshing ->
+                homeSwipeRefresh?.isRefreshing = refreshing
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            resultViewModel.homeFeedRefreshErrors.collectLatest {
+                Snackbar.make(
+                    view,
+                    R.string.home_feed_refresh_failed,
+                    Snackbar.LENGTH_LONG
+                ).show()
+            }
+        }
 
         lifecycleScope.launch {
             resultViewModel.paginatedItems.collectLatest {

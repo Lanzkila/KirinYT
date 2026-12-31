@@ -49,6 +49,12 @@ interface ResultDao {
     suspend fun insertMultiple(items: List<ResultItem>) : List<Long>
 
     @Transaction
+    suspend fun replaceAll(items: List<ResultItem>) {
+        deleteAll()
+        insertMultiple(items)
+    }
+
+    @Transaction
     suspend fun insertMultipleNoDuplicates(items: List<ResultItem>) : List<Long> {
         return insertMultiple(items.filter { getResultByURL(it.url) == null })
     }

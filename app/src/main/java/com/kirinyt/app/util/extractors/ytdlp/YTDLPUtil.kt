@@ -13,6 +13,7 @@ import com.afollestad.materialdialogs.utils.MDUtil.getStringArray
 import com.anggrayudi.storage.extension.count
 import com.kirinyt.app.R
 import com.kirinyt.app.core.RuntimeManager
+import com.kirinyt.app.core.models.ExecuteResponse
 import com.kirinyt.app.core.models.YTDLRequest
 import com.kirinyt.app.database.dao.CommandTemplateDao
 import com.kirinyt.app.database.enums.DownloadType
@@ -327,81 +328,42 @@ class YTDLPUtil(private val context: Context, private val commandTemplateDao: Co
         return items
     }
 
-    fun getYoutubeWatchLater() : ArrayList<ResultItem> {
+    private fun getYoutubeHomeFeed(extractorTarget: String, sourceName: String): ArrayList<ResultItem> {
         val request = YTDLRequest(listOf())
         request.setYoutubeExtractorArgs(null)
-        request.addOption( "-j")
+        request.addOption("-j")
         request.addOption("--flat-playlist")
         request.applyDefaultOptionsForFetchingData(null)
-        request.addOption(":ytwatchlater")
-        val ytdlResponse = RuntimeManager.getInstance().execute(request)
-        val results: List<String?> = try {
-            val lineSeparator = System.getProperty("line.separator")
-            ytdlResponse.out.split(lineSeparator!!)
-        } catch (e: Exception) {
-            listOf(ytdlResponse.out)
-        }.filter { it.isNotBlank() }.apply {
-            if (this.isEmpty()) return arrayListOf()
-        }
-        return parseYTDLPListResults(results)
+        request.addOption(extractorTarget)
+
+        val response = RuntimeManager.getInstance().execute(request)
+        ensureHomeFeedRequestSucceeded(response, sourceName)
+
+        return parseYTDLPListResults(
+            response.out.lineSequence().filter { it.isNotBlank() }.toList()
+        )
     }
 
-    fun getYoutubeRecommendations() : ArrayList<ResultItem> {
-        val request = YTDLRequest(listOf())
-        request.setYoutubeExtractorArgs(null)
-        request.addOption( "-j")
-        request.addOption("--flat-playlist")
-        request.applyDefaultOptionsForFetchingData(null)
-        request.addOption(":ytrec")
-        val ytdlResponse = RuntimeManager.getInstance().execute(request)
-        val results: List<String?> = try {
-            val lineSeparator = System.getProperty("line.separator")
-            ytdlResponse.out.split(lineSeparator!!)
-        } catch (e: Exception) {
-            listOf(ytdlResponse.out)
-        }.filter { it.isNotBlank() }.apply {
-            if (this.isEmpty()) return arrayListOf()
+    private fun ensureHomeFeedRequestSucceeded(response: ExecuteResponse, sourceName: String) {
+        if (response.exitCode != 0) {
+            val details = response.err.trim().ifBlank {
+                "$sourceName request failed (exit code ${response.exitCode})"
+            }
+            throw IllegalStateException(details)
         }
-        return parseYTDLPListResults(results)
     }
 
-    fun getYoutubeLikedVideos() : ArrayList<ResultItem> {
-        val request = YTDLRequest(listOf())
-        request.setYoutubeExtractorArgs(null)
-        request.addOption( "-j")
-        request.addOption("--flat-playlist")
-        request.applyDefaultOptionsForFetchingData(null)
-        request.addOption(":ytfav")
-        val ytdlResponse = RuntimeManager.getInstance().execute(request)
-        val results: List<String?> = try {
-            val lineSeparator = System.getProperty("line.separator")
-            ytdlResponse.out.split(lineSeparator!!)
-        } catch (e: Exception) {
-            listOf(ytdlResponse.out)
-        }.filter { it.isNotBlank() }.apply {
-            if (this.isEmpty()) return arrayListOf()
-        }
-        return parseYTDLPListResults(results)
-    }
+    fun getYoutubeWatchLater() : ArrayList<ResultItem> =
+        getYoutubeHomeFeed(":ytwatchlater", "YouTube Watch Later")
 
-    fun getYoutubeWatchHistory() : ArrayList<ResultItem> {
-        val request = YTDLRequest(listOf())
-        request.setYoutubeExtractorArgs(null)
-        request.addOption( "-j")
-        request.addOption("--flat-playlist")
-        request.applyDefaultOptionsForFetchingData(null)
-        request.addOption(":ythis")
-        val ytdlResponse = RuntimeManager.getInstance().execute(request)
-        val results: List<String?> = try {
-            val lineSeparator = System.getProperty("line.separator")
-            ytdlResponse.out.split(lineSeparator!!)
-        } catch (e: Exception) {
-            listOf(ytdlResponse.out)
-        }.filter { it.isNotBlank() }.apply {
-            if (this.isEmpty()) return arrayListOf()
-        }
-        return parseYTDLPListResults(results)
-    }
+    fun getYoutubeRecommendations() : ArrayList<ResultItem> =
+        getYoutubeHomeFeed(":ytrec", "YouTube Recommendations")
+
+    fun getYoutubeLikedVideos() : ArrayList<ResultItem> =
+        getYoutubeHomeFeed(":ytfav", "YouTube Liked Videos")
+
+    fun getYoutubeWatchHistory() : ArrayList<ResultItem> =
+        getYoutubeHomeFeed(":ythis", "YouTube Watch History")
 
 
     suspend fun getFormatsForAll(urls: List<String>, progress: (progress: ResultViewModel.MultipleFormatProgress) -> Unit) : Result<MutableList<MutableList<Format>>>  {
