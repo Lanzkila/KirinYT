@@ -1,7 +1,7 @@
 KirinYT Pre-release build trigger
 31 December 2026
 
-Build the current merged main branch for device testing. This is a retry for version 1.9.8; app/build.gradle already persists the three-part version so the release job does not need to push another version commit.
+Build the latest merged main branch for device testing after PR #17. The last published pre-release is v1.9.8; let the release workflow resolve the next version automatically (expected v1.9.9).
 
 - Use the release workflow's automatic version resolver and build configuration. Do not edit app/build.gradle or release notes manually.
 - Run unit tests, build and sign all five GitHub APK variants.
