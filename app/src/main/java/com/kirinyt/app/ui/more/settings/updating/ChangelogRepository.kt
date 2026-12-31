@@ -14,8 +14,11 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.time.Instant
+import java.text.ParseException
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -135,7 +138,7 @@ internal object ChangelogReleaseParser {
                     null
                 } else {
                     try {
-                        Date.from(Instant.parse(json.asString))
+                        parseApiDate(json.asString)
                     } catch (_: Exception) {
                         throw JsonParseException("Invalid GitHub release date: " + json.asString)
                     }
@@ -143,6 +146,25 @@ internal object ChangelogReleaseParser {
             }
         )
         .create()
+
+    private fun parseApiDate(value: String): Date {
+        val patterns = listOf(
+            "yyyy-MM-dd'T'HH:mm:ss.SSSX",
+            "yyyy-MM-dd'T'HH:mm:ssX"
+        )
+        patterns.forEach { pattern ->
+            val formatter = SimpleDateFormat(pattern, Locale.US).apply {
+                isLenient = false
+                timeZone = TimeZone.getTimeZone("UTC")
+            }
+            try {
+                formatter.parse(value)?.let { return it }
+            } catch (_: ParseException) {
+                // Try the next supported ISO-8601 precision.
+            }
+        }
+        throw ParseException("Unsupported GitHub release date: " + value, 0)
+    }
 
     fun parse(json: String): List<ChangelogRelease> {
         val payload = JsonParser.parseString(json)

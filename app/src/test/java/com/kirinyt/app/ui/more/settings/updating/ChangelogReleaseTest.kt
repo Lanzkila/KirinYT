@@ -2,8 +2,9 @@ package com.kirinyt.app.ui.more.settings.updating
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import java.time.Instant
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.util.Date
 
 class ChangelogReleaseTest {
@@ -66,7 +67,6 @@ class ChangelogReleaseTest {
         assertEquals("1.2.3", release.dropdownLabel)
     }
 
-
     @Test
     fun parsesGithubPreReleaseWithNullNotesAndLargeApkAsset() {
         val releases = ChangelogReleaseParser.parse(
@@ -97,9 +97,9 @@ class ChangelogReleaseTest {
         assertEquals("v1.9.8", release.tag_name)
         assertEquals(Date.from(Instant.parse("2026-12-31T05:57:36Z")), release.releaseDate)
         assertNull(release.body)
-        assertEquals(true, release.prerelease)
-        assertEquals(1, release.assets?.size)
-        assertEquals(229029947L, release.assets?.single()?.size)
+        assertTrue(release.prerelease)
+        assertEquals(1, release.assets?.size ?: 0)
+        assertEquals(229029947L, release.assets?.single()?.size ?: -1L)
     }
 
     @Test
