@@ -61,6 +61,7 @@ import com.kirinyt.app.ui.downloads.HistoryFragment
 import com.kirinyt.app.ui.more.settings.SettingsActivity
 import com.kirinyt.app.ui.theme.KirinHomeBrandPalette
 import com.kirinyt.app.util.ApkInstallUtil
+import com.kirinyt.app.util.ThemeUtil
 import com.kirinyt.app.util.CrashListener
 import com.kirinyt.app.util.NavbarUtil
 import com.kirinyt.app.util.NavbarUtil.applyNavBarStyle
