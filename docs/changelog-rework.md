@@ -79,7 +79,7 @@ The repository currently exposes both stable and prerelease releases through Git
 - Verify Pre-release entries never display release-note bodies.
 - Verify loading, empty, and error states.
 - Verify Markdown links and existing APK asset links.
-- Verify full release notes and RecyclerView recycling.
+- Verify Stable release notes, hidden Pre-release bodies and RecyclerView recycling.
 - Verify light theme, dark theme, and the available accent themes.
 - Run the applicable Android unit tests and build before preparing any APK.
 
@@ -136,7 +136,7 @@ The earlier release-workflow notes above describe the planned `v1.9.6` pre-relea
 
 - Added a compact release-history header with a live published-release count.
 - Refreshed release cards with a clearer version/date hierarchy and themed Latest, Stable and Pre-release badges.
-- Kept every release body fully visible as Markdown and retained the original GitHub APK/checksum asset links. No filters, expand/collapse controls, retry button or additional GitHub action button were introduced.
+- Kept Stable release bodies fully visible as Markdown and retained the original GitHub APK/checksum asset links. The later update adds Stable/Pre-release filtering and version selection; no expand/collapse, retry or extra GitHub action buttons were added.
 - Changed the release-type label from the narrower BETA wording to PRE-RELEASE, matching GitHub's release flag.
 - Made release body, publication date and assets tolerant of nullable GitHub API fields. The display date falls back from `published_at` to `created_at`.
 - Kept the request independent from `UpdateUtil`, added the GitHub API User-Agent/API version headers, kept the 100-release page size and sort by the effective publication date.
