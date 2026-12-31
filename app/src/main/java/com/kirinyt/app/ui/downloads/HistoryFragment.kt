@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.transition.ChangeBounds
+import android.transition.TransitionManager
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.LayoutInflater
@@ -41,6 +43,7 @@ import androidx.paging.PagingData
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.kirinyt.app.MainActivity
 import com.kirinyt.app.R
@@ -97,6 +100,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
     private lateinit var sharedPreferences: SharedPreferences
     private var websiteList: MutableList<String> = mutableListOf()
     private var totalCount = 0
+    private var downloadsGridLayout = false
     private var actionMode : ActionMode? = null
 
     private lateinit var sortChip: Chip
@@ -115,6 +119,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         super.onViewCreated(view, savedInstanceState)
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        downloadsGridLayout = sharedPreferences.getBoolean("downloads_grid_layout", false)
         fragmentContext = context
         layoutinflater = LayoutInflater.from(context)
         topAppBar = view.findViewById(R.id.history_toolbar)
@@ -132,12 +137,14 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         }
         topAppBar.setNavigationOnClickListener { mainActivity?.onBackPressedDispatcher?.onBackPressed() }
         historyAdapter = HistoryPaginatedAdapter(this, requireActivity())
+        historyAdapter.isGridLayout = downloadsGridLayout
         recyclerView = view.findViewById(R.id.recyclerviewhistorys)
         recyclerView.enableFastScroll()
         toggleAdapterView = view.findViewById(R.id.toggleView)
         toggleAdapterView.setOnClickListener {
             historyAdapter.toggleCardDesign()
         }
+        toggleAdapterView.isVisible = !downloadsGridLayout
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         if (preferences.getStringSet("swipe_gesture", requireContext().resources.getStringArray(R.array.swipe_gestures_values).toSet())!!.toList().contains("history")){
@@ -145,7 +152,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             itemTouchHelper.attachToRecyclerView(recyclerView)
         }
 
-        recyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
+        recyclerView.layoutManager = createDownloadsLayoutManager()
         noResults.isVisible = false
         historyViewModel = ViewModelProvider(this)[HistoryViewModel::class.java]
         recyclerView.adapter = historyAdapter
@@ -173,6 +180,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                     noResults.isVisible = false
                     selectionChipsContainer.isVisible = true
                     selectionChips.isVisible = true
+                    toggleAdapterView.isVisible = !downloadsGridLayout
                     topAppBar.menu.children.firstOrNull { m -> m.itemId == R.id.filters }?.isVisible = true
 
                     websiteList = mutableListOf()
@@ -278,8 +286,12 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         topAppBar.setOnClickListener { scrollToTop() }
         val showingDownloadQueue = NavbarUtil.getNavBarItems(requireContext()).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
         topAppBar.menu.findItem(R.id.download_queue).isVisible = !showingDownloadQueue
+        updateDownloadsLayoutMenuItem()
         topAppBar.setOnMenuItemClickListener { m: MenuItem ->
             when (m.itemId) {
+                R.id.toggle_download_layout -> {
+                    toggleDownloadsLayout()
+                }
                 R.id.remove_history -> {
                     if(websiteList.isEmpty()){
                         Toast.makeText(context, R.string.history_is_empty, Toast.LENGTH_SHORT).show()
@@ -389,6 +401,57 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             }
             true
         }
+    }
+
+    private fun createDownloadsLayoutManager(): GridLayoutManager {
+        val spanCount = if (downloadsGridLayout) {
+            maxOf(2, resources.getInteger(R.integer.grid_size))
+        } else {
+            1
+        }
+        return GridLayoutManager(requireContext(), spanCount)
+    }
+
+    private fun updateDownloadsLayoutMenuItem() {
+        val item = topAppBar.menu.findItem(R.id.toggle_download_layout) ?: return
+        if (downloadsGridLayout) {
+            item.setIcon(R.drawable.ic_view_list_24)
+            item.title = getString(R.string.switch_to_list)
+        } else {
+            item.setIcon(R.drawable.ic_view_grid_24)
+            item.title = getString(R.string.switch_to_grid)
+        }
+    }
+
+    private fun toggleDownloadsLayout() {
+        val currentLayoutManager = recyclerView.layoutManager as? GridLayoutManager
+        val firstVisiblePosition = currentLayoutManager
+            ?.findFirstVisibleItemPosition()
+            ?.coerceAtLeast(0) ?: 0
+        val firstVisibleOffset = currentLayoutManager
+            ?.findViewByPosition(firstVisiblePosition)
+            ?.top ?: 0
+
+        downloadsGridLayout = !downloadsGridLayout
+        sharedPreferences.edit()
+            .putBoolean("downloads_grid_layout", downloadsGridLayout)
+            .apply()
+        historyAdapter.isGridLayout = downloadsGridLayout
+        toggleAdapterView.isVisible = !downloadsGridLayout
+
+        val nextLayoutManager = createDownloadsLayoutManager()
+        TransitionManager.beginDelayedTransition(
+            recyclerView,
+            ChangeBounds().apply { duration = 300L }
+        )
+        recyclerView.layoutManager = nextLayoutManager
+        recyclerView.post {
+            nextLayoutManager.scrollToPositionWithOffset(
+                firstVisiblePosition,
+                firstVisibleOffset
+            )
+        }
+        updateDownloadsLayoutMenuItem()
     }
 
     private fun changeSortIcon(item: TextView, order: SORTING){

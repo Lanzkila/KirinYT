@@ -13,6 +13,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.transition.ChangeBounds
+import android.transition.TransitionManager
 import android.util.Log
 import android.util.Patterns
 import android.view.LayoutInflater
@@ -38,6 +40,9 @@ import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.ViewModelProvider
@@ -132,6 +137,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     private var actionMode: ActionMode? = null
     private var appBarLayout: AppBarLayout? = null
     private var homeHeader: ComposeView? = null
+    private var homeGridLayout by mutableStateOf(false)
     private var loadingItems: Boolean = false
     private var queryList = mutableListOf<String>()
 
@@ -164,6 +170,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         downloadQueue = ArrayList()
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        homeGridLayout = sharedPreferences?.getBoolean("home_grid_layout", false) ?: false
 
         //initViews
         searchBar = view.findViewById(R.id.search_bar)
@@ -185,7 +192,11 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
             )
             setContent {
                 KirinTheme {
-                    KirinHomeHeader(logoResource = R.drawable.kirinyt_readme_logo)
+                    KirinHomeHeader(
+                        logoResource = R.drawable.kirinyt_readme_logo,
+                        isGridLayout = homeGridLayout,
+                        onToggleLayout = { toggleHomeLayout() }
+                    )
                 }
             }
         }
@@ -197,7 +208,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
             )
         recyclerView = view.findViewById(R.id.recyclerViewHome)
         homeSwipeRefresh = view.findViewById(R.id.home_swipe_refresh)
-        recyclerView?.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
+        recyclerView?.layoutManager = createHomeLayoutManager()
         recyclerView?.adapter = homeAdapter
         recyclerView?.enableFastScroll()
 
@@ -500,6 +511,44 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                     clipboardFab?.shrink()
                 }
             }
+        }
+    }
+
+    private fun createHomeLayoutManager(): GridLayoutManager {
+        val spanCount = if (homeGridLayout) {
+            maxOf(2, resources.getInteger(R.integer.grid_size))
+        } else {
+            1
+        }
+        return GridLayoutManager(requireContext(), spanCount)
+    }
+
+    private fun toggleHomeLayout() {
+        val list = recyclerView ?: return
+        val currentLayoutManager = list.layoutManager as? GridLayoutManager
+        val firstVisiblePosition = currentLayoutManager
+            ?.findFirstVisibleItemPosition()
+            ?.coerceAtLeast(0) ?: 0
+        val firstVisibleOffset = currentLayoutManager
+            ?.findViewByPosition(firstVisiblePosition)
+            ?.top ?: 0
+
+        homeGridLayout = !homeGridLayout
+        sharedPreferences?.edit()
+            ?.putBoolean("home_grid_layout", homeGridLayout)
+            ?.apply()
+
+        val nextLayoutManager = createHomeLayoutManager()
+        TransitionManager.beginDelayedTransition(
+            list,
+            ChangeBounds().apply { duration = 300L }
+        )
+        list.layoutManager = nextLayoutManager
+        list.post {
+            nextLayoutManager.scrollToPositionWithOffset(
+                firstVisiblePosition,
+                firstVisibleOffset
+            )
         }
     }
 

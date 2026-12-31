@@ -678,4 +678,6 @@
     <string name="player_design_summary">Choose the layout for the playback controls.</string>
     <string name="fullscreen">Enter fullscreen</string>
     <string name="exit_fullscreen">Exit fullscreen</string>
+    <string name="switch_to_grid">Switch to grid view</string>
+    <string name="switch_to_list">Switch to list view</string>
 </resources>

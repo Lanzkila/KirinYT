@@ -10,7 +10,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -47,6 +53,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -571,6 +578,8 @@ internal object KirinHomeBrandPalette {
 @Composable
 fun KirinHomeHeader(
     logoResource: Int,
+    isGridLayout: Boolean = false,
+    onToggleLayout: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -613,5 +622,37 @@ fun KirinHomeHeader(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
+        Spacer(modifier = Modifier.weight(1f))
+        IconButton(onClick = onToggleLayout) {
+            AnimatedContent(
+                targetState = isGridLayout,
+                transitionSpec = {
+                    (fadeIn(animationSpec = tween(130)) +
+                        scaleIn(initialScale = 0.76f, animationSpec = tween(130))) togetherWith
+                        (fadeOut(animationSpec = tween(100)) +
+                            scaleOut(targetScale = 0.76f, animationSpec = tween(100)))
+                },
+                label = "Home grid and list toggle"
+            ) { gridLayout ->
+                androidx.compose.material3.Icon(
+                    painter = painterResource(
+                        id = if (gridLayout) {
+                            com.kirinyt.app.R.drawable.ic_view_list_24
+                        } else {
+                            com.kirinyt.app.R.drawable.ic_view_grid_24
+                        }
+                    ),
+                    contentDescription = androidx.compose.ui.res.stringResource(
+                        id = if (gridLayout) {
+                            com.kirinyt.app.R.string.switch_to_list
+                        } else {
+                            com.kirinyt.app.R.string.switch_to_grid
+                        }
+                    ),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
 }
