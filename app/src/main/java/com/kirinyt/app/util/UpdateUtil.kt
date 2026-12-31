@@ -70,24 +70,35 @@ class UpdateUtil(var context: Context) {
             Log.w(tag, "KirinYT update repository is not configured")
             return emptyList()
         }
-        val url = "https://api.github.com/repos/$repository/releases"
-        val conn: HttpURLConnection
-        var json = listOf<GithubRelease>()
-        try {
-            val req = URL(url)
-            conn = req.openConnection() as HttpURLConnection
-            conn.requestMethod = "GET"
-            conn.connectTimeout = 10000
-            conn.readTimeout = 5000
-            if (conn.responseCode < 300) {
-                val myType = object : TypeToken<List<GithubRelease>>() {}.type
-                json = Gson().fromJson(InputStreamReader(conn.inputStream), myType)
+
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = URL(
+                "https://api.github.com/repos/$repository/releases?per_page=100"
+            ).openConnection() as HttpURLConnection
+            connection.requestMethod = "GET"
+            connection.setRequestProperty("Accept", "application/vnd.github+json")
+            connection.setRequestProperty("User-Agent", "KirinYT-Android")
+            connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+            connection.connectTimeout = 15_000
+            connection.readTimeout = 15_000
+
+            val responseCode = connection.responseCode
+            if (responseCode !in HttpURLConnection.HTTP_OK..299) {
+                Log.e(tag, "GitHub Releases request failed (HTTP $responseCode)")
+                emptyList()
+            } else {
+                val releaseType = object : TypeToken<List<GithubRelease>>() {}.type
+                connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                    Gson().fromJson<List<GithubRelease>>(reader, releaseType).orEmpty()
+                }
             }
-            conn.disconnect()
-        } catch (e: Exception) {
-            Log.e(tag, e.toString())
+        } catch (error: Exception) {
+            Log.e(tag, "Unable to fetch GitHub Releases", error)
+            emptyList()
+        } finally {
+            connection?.disconnect()
         }
-        return json
     }
 
     data class YTDLPUpdateResponse (
