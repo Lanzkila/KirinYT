@@ -23,6 +23,28 @@ data class ChangelogRelease(
 ) {
     val releaseDate: Date
         get() = published_at ?: created_at ?: Date(0)
+
+    /** The user-facing version always uses MAJOR.MINOR.PATCH. */
+    val displayVersion: String
+        get() {
+            val match = VERSION_TAG.matchEntire(tag_name) ?: return tag_name.removePrefix("v")
+            return "${match.groupValues[1]}.${match.groupValues[2]}.${match.groupValues[3]}"
+        }
+
+    /** Distinguishes old numbered builds without creating a fourth version component. */
+    val dropdownLabel: String
+        get() {
+            val build = VERSION_TAG.matchEntire(tag_name)?.groupValues?.get(4)?.toIntOrNull()
+            return if (build != null && build > 0) {
+                "$displayVersion · Build $build"
+            } else {
+                displayVersion
+            }
+        }
+
+    private companion object {
+        val VERSION_TAG = Regex("""^v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[0-9A-Za-z.-]+)?$""")
+    }
 }
 
 data class ChangelogReleaseAsset(

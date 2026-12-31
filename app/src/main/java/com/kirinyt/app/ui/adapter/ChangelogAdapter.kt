@@ -47,6 +47,7 @@ class ChangelogAdapter(
         val date: TextView = itemView.findViewById(R.id.date)
         val latestBadge: TextView = itemView.findViewById(R.id.badge_latest)
         val typeBadge: TextView = itemView.findViewById(R.id.badge_type)
+        val notesDivider: View = itemView.findViewById(R.id.notes_divider)
         val content: TextView = itemView.findViewById(R.id.content)
         val assetsTitle: TextView = itemView.findViewById(R.id.assets_title)
         val assets: ChipGroup = itemView.findViewById(R.id.assets)
@@ -67,7 +68,7 @@ class ChangelogAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val release = getItem(position)
-        holder.version.text = release.tag_name
+        holder.version.text = release.displayVersion
         holder.date.text = SimpleDateFormat(
             DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMyyyy"),
             Locale.getDefault()
@@ -80,12 +81,17 @@ class ChangelogAdapter(
             else R.string.changelog_release_stable
         )
 
-        markwon.setMarkdown(
-            holder.content,
-            release.body.orEmpty().ifBlank {
-                activity.getString(R.string.changelog_no_notes)
-            }
-        )
+        val showReleaseNotes = !release.prerelease
+        holder.notesDivider.visibility = if (showReleaseNotes) View.VISIBLE else View.GONE
+        holder.content.visibility = if (showReleaseNotes) View.VISIBLE else View.GONE
+        if (showReleaseNotes) {
+            markwon.setMarkdown(
+                holder.content,
+                release.body.orEmpty().ifBlank {
+                    activity.getString(R.string.changelog_no_notes)
+                }
+            )
+        }
 
         holder.assets.removeAllViews()
         release.assets.orEmpty().forEach { asset ->

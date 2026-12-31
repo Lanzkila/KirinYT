@@ -74,6 +74,7 @@
             tools:text="28 December 2026" />
 
         <View
+            android:id="@+id/notes_divider"
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="13dp"
