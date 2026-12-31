@@ -3,6 +3,12 @@ package com.kirinyt.app.ui.more.settings
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Resources
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
+import java.util.WeakHashMap
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -22,6 +28,92 @@ import androidx.core.graphics.drawable.DrawableCompat
 import android.graphics.Color
 import com.kirinyt.app.util.ApkInstallUtil
 
+
+
+/**
+ * Gives every Settings preference icon the same colored rounded-square treatment
+ * used by the More action cards. Original icons are cached so repeated refreshes
+ * never tint or wrap an already-styled drawable.
+ */
+internal object SettingsIconStyler {
+    private val originalIcons = WeakHashMap<Preference, Drawable>()
+
+    private val palette = intArrayOf(
+        Color.rgb(76, 132, 231),
+        Color.rgb(27, 160, 151),
+        Color.rgb(231, 143, 57),
+        Color.rgb(143, 105, 218),
+        Color.rgb(211, 91, 118),
+        Color.rgb(88, 157, 91),
+        Color.rgb(56, 151, 196),
+        Color.rgb(196, 143, 49),
+        Color.rgb(164, 103, 173),
+        Color.rgb(104, 143, 73),
+        Color.rgb(74, 119, 171),
+        Color.rgb(205, 108, 74),
+    )
+
+    fun apply(screen: PreferenceGroup, resources: Resources) {
+        styleGroup(screen, resources)
+    }
+
+    private fun styleGroup(group: PreferenceGroup, resources: Resources) {
+        for (index in 0 until group.preferenceCount) {
+            val preference = group.getPreference(index)
+            val identity = preference.key?.takeIf { it.isNotBlank() }
+                ?: preference.title?.toString()?.takeIf { it.isNotBlank() }
+
+            if (identity != null) {
+                preference.icon?.let { currentIcon ->
+                    val originalIcon = synchronized(originalIcons) {
+                        originalIcons.getOrPut(preference) {
+                            currentIcon.constantState?.newDrawable(resources)?.mutate()
+                                ?: currentIcon.mutate()
+                        }
+                    }
+                    val accent = palette[Math.floorMod(identity.hashCode(), palette.size)]
+                    preference.icon = createIconTile(originalIcon, accent, resources)
+                }
+            }
+
+            if (preference is PreferenceGroup) {
+                styleGroup(preference, resources)
+            }
+        }
+    }
+
+    private fun createIconTile(
+        originalIcon: Drawable,
+        accent: Int,
+        resources: Resources
+    ): Drawable {
+        val density = resources.displayMetrics.density
+        val tileSize = (42f * density + 0.5f).toInt()
+        val iconInset = (10f * density + 0.5f).toInt()
+        val softAccent = (accent and 0x00FFFFFF) or (0x21 shl 24)
+
+        val background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 13f * density
+            setColor(softAccent)
+            setSize(tileSize, tileSize)
+        }
+
+        val icon = DrawableCompat.wrap(
+            originalIcon.constantState?.newDrawable(resources)?.mutate()
+                ?: originalIcon.mutate()
+        ).mutate()
+        DrawableCompat.setTint(icon, accent)
+
+        return LayerDrawable(arrayOf(background, icon)).apply {
+            setLayerSize(0, tileSize, tileSize)
+            setLayerSize(1, (21f * density + 0.5f).toInt(), (21f * density + 0.5f).toInt())
+            setLayerInset(1, iconInset, iconInset, iconInset, iconInset)
+            setLayerGravity(0, Gravity.CENTER)
+            setLayerGravity(1, Gravity.CENTER)
+        }
+    }
+}
 
 abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     abstract val title: Int
@@ -56,33 +148,7 @@ abstract class BaseSettingsFragment : PreferenceFragmentCompat(), SettingHost {
     }
 
     private fun applySettingsIconColors() {
-        val palette = intArrayOf(
-            Color.rgb(76, 132, 231),
-            Color.rgb(27, 160, 151),
-            Color.rgb(231, 143, 57),
-            Color.rgb(143, 105, 218),
-            Color.rgb(211, 91, 118),
-            Color.rgb(88, 157, 91),
-            Color.rgb(56, 151, 196),
-            Color.rgb(196, 143, 49),
-            Color.rgb(164, 103, 173),
-            Color.rgb(104, 143, 73),
-            Color.rgb(74, 119, 171),
-            Color.rgb(205, 108, 74),
-        )
-
-        getPreferences(preferenceScreen, mutableListOf()).forEach { preference ->
-            val originalIcon = preference.icon ?: return@forEach
-            val identity = preference.key?.takeIf { it.isNotBlank() }
-                ?: preference.title?.toString()?.takeIf { it.isNotBlank() }
-                ?: return@forEach
-            val paletteIndex = Math.floorMod(identity.hashCode(), palette.size)
-            val icon = DrawableCompat.wrap(
-                originalIcon.constantState?.newDrawable(resources) ?: originalIcon
-            ).mutate()
-            DrawableCompat.setTint(icon, palette[paletteIndex])
-            preference.icon = icon
-        }
+        SettingsIconStyler.apply(preferenceScreen, resources)
     }
 
     fun getPreferences(p: Preference, list: MutableList<Preference>) : List<Preference> {
