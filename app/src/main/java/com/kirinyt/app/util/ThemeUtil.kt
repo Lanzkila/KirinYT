@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Build
 import android.text.Spanned
 import android.util.TypedValue
 import androidx.annotation.DrawableRes
@@ -17,6 +18,7 @@ import androidx.preference.PreferenceManager
 import com.kirinyt.app.MainActivity
 import com.kirinyt.app.R
 import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.DynamicColorsOptions
 
 
 object ThemeUtil {
@@ -111,6 +113,23 @@ object ThemeUtil {
             "Default" -> {
                 DynamicColors.applyToActivityIfAvailable(activity)
                 activity.setTheme(R.style.BaseTheme)
+            }
+            "custom" -> {
+                activity.setTheme(R.style.BaseTheme)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    val customSeed = sharedPreferences.getInt(
+                        "custom_theme_color",
+                        0xFF6750A4.toInt()
+                    )
+                    DynamicColors.applyToActivityIfAvailable(
+                        activity,
+                        DynamicColorsOptions.Builder()
+                            .setContentBasedSource(customSeed)
+                            .build()
+                    )
+                } else {
+                    activity.setTheme(R.style.Theme_Blue)
+                }
             }
             "blue" -> activity.setTheme(R.style.Theme_Blue)
             "red" -> activity.setTheme(R.style.Theme_Red)

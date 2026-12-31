@@ -1,5 +1,6 @@
 package com.kirinyt.app.ui.more.settings.appearance
 
+import android.graphics.Color as AndroidColor
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -20,15 +21,21 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,18 +47,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.graphics.ColorUtils
 import androidx.preference.PreferenceManager
 import com.google.android.material.color.DynamicColors
 import com.kirinyt.app.R
 import com.kirinyt.app.util.ThemeUtil
+import java.util.Locale
+
 
 private data class ThemePaletteOption(
     val value: String,
@@ -75,6 +87,11 @@ internal fun ThemeSettingsScreen() {
     var highContrast by remember {
         mutableStateOf(preferences.getBoolean("high_contrast", false))
     }
+    var customColorArgb by remember {
+        mutableStateOf(preferences.getInt("custom_theme_color", 0xFF6750A4.toInt()))
+    }
+    var showCustomColorDialog by remember { mutableStateOf(false) }
+    var customColorHex by remember { mutableStateOf(formatHexColor(customColorArgb)) }
 
     val wallpaperColorsAvailable = remember { DynamicColors.isDynamicColorAvailable() }
     val palettes = remember(context, wallpaperColorsAvailable) {
@@ -147,6 +164,17 @@ internal fun ThemeSettingsScreen() {
         ThemeUtil.updateThemes()
     }
 
+    fun saveCustomColor(value: Int) {
+        customColorArgb = value
+        selectedAccent = "custom"
+        preferences.edit()
+            .putInt("custom_theme_color", value)
+            .putString("theme_accent", "custom")
+            .apply()
+        showCustomColorDialog = false
+        ThemeUtil.updateThemes()
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
@@ -208,6 +236,24 @@ internal fun ThemeSettingsScreen() {
                         onClick = { saveAccent(palette.value) }
                     )
                 }
+                item {
+                    val customSwatch = listOf(
+                        Color(customColorArgb),
+                        Color(ColorUtils.blendARGB(customColorArgb, AndroidColor.WHITE, 0.34f)),
+                        Color(ColorUtils.blendARGB(customColorArgb, AndroidColor.BLACK, 0.24f))
+                    )
+                    ThemePaletteChoice(
+                        title = stringResource(R.string.custom),
+                        colors = customSwatch,
+                        selected = selectedAccent == "custom",
+                        enabled = wallpaperColorsAvailable,
+                        showEditIcon = true,
+                        onClick = {
+                            customColorHex = formatHexColor(customColorArgb).removePrefix("#")
+                            showCustomColorDialog = true
+                        }
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -218,6 +264,13 @@ internal fun ThemeSettingsScreen() {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (!wallpaperColorsAvailable) {
+                Text(
+                    text = stringResource(R.string.custom_theme_android_12_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         item { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant) }
@@ -258,6 +311,76 @@ internal fun ThemeSettingsScreen() {
                 }
             }
         }
+    }
+
+    if (showCustomColorDialog) {
+        val parsedCustomColor = parseHexColor(customColorHex)
+        AlertDialog(
+            onDismissRequest = { showCustomColorDialog = false },
+            title = {
+                Text(stringResource(R.string.custom_theme_color))
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = stringResource(R.string.custom_theme_color_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            modifier = Modifier.size(44.dp),
+                            shape = CircleShape,
+                            color = Color(parsedCustomColor ?: customColorArgb),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                        ) {}
+                        Text(
+                            text = "#$customColorHex",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    }
+                    OutlinedTextField(
+                        value = customColorHex,
+                        onValueChange = {
+                            customColorHex = it
+                                .removePrefix("#")
+                                .filter { char -> char.isLetterOrDigit() }
+                                .take(6)
+                                .uppercase(Locale.ROOT)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.hex_color)) },
+                        prefix = { Text("#") },
+                        singleLine = true,
+                        isError = parsedCustomColor == null,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+                        supportingText = {
+                            if (parsedCustomColor == null) {
+                                Text(stringResource(R.string.custom_theme_color_hex_error))
+                            }
+                        }
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        parsedCustomColor?.let(::saveCustomColor)
+                    },
+                    enabled = parsedCustomColor != null
+                ) {
+                    Text(stringResource(R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCustomColorDialog = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            }
+        )
     }
 }
 
@@ -400,7 +523,9 @@ private fun ThemePaletteChoice(
     title: String,
     colors: List<Color>,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    showEditIcon: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
     Column(
@@ -411,8 +536,12 @@ private fun ThemePaletteChoice(
         Box(
             modifier = Modifier.size(52.dp)
                 .clip(CircleShape)
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                .semantics { contentDescription = title },
+                .selectable(
+                    selected = selected,
+                    enabled = enabled,
+                    role = Role.RadioButton,
+                    onClick = onClick
+                ),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -420,7 +549,10 @@ private fun ThemePaletteChoice(
                 drawArc(colors[1], startAngle = 90f, sweepAngle = 90f, useCenter = true)
                 drawArc(colors[2], startAngle = 0f, sweepAngle = 90f, useCenter = true)
                 if (selected) {
-                    drawCircle(color = scheme.primary, style = Stroke(width = 2.dp.toPx()))
+                    drawCircle(
+                        color = scheme.primary,
+                        style = Stroke(width = 2.dp.toPx())
+                    )
                 }
             }
             if (selected) {
@@ -431,16 +563,44 @@ private fun ThemePaletteChoice(
                     Text("✓", color = scheme.onPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            if (showEditIcon) {
+                Surface(
+                    modifier = Modifier.align(Alignment.BottomEnd).size(21.dp),
+                    shape = CircleShape,
+                    color = if (enabled) scheme.primary else scheme.surfaceVariant,
+                    border = BorderStroke(1.dp, scheme.surface)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_edit_24),
+                        contentDescription = stringResource(R.string.edit_custom_color),
+                        modifier = Modifier.padding(4.dp),
+                        tint = if (enabled) scheme.onPrimary else scheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         Text(
             text = title,
             style = MaterialTheme.typography.labelMedium,
-            color = if (selected) scheme.primary else scheme.onSurfaceVariant,
+            color = when {
+                !enabled -> scheme.onSurfaceVariant.copy(alpha = 0.45f)
+                selected -> scheme.primary
+                else -> scheme.onSurfaceVariant
+            },
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
     }
 }
+
+private fun parseHexColor(value: String): Int? {
+    val hex = value.trim().removePrefix("#")
+    if (hex.length != 6 || hex.any { it.digitToIntOrNull(16) == null }) return null
+    return runCatching { AndroidColor.parseColor("#$hex") }.getOrNull()
+}
+
+private fun formatHexColor(color: Int): String =
+    "%06X".format(Locale.ROOT, 0xFFFFFF and color)
 
 private fun resourceColor(context: android.content.Context, name: String, fallback: Color): Color {
     val id = context.resources.getIdentifier(name, "color", context.packageName)
