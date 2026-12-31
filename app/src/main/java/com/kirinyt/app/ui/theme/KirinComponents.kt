@@ -627,10 +627,10 @@ fun KirinHomeHeader(
             AnimatedContent(
                 targetState = isGridLayout,
                 transitionSpec = {
-                    (fadeIn(animationSpec = tween(130)) +
-                        scaleIn(initialScale = 0.76f, animationSpec = tween(130))) togetherWith
-                        (fadeOut(animationSpec = tween(100)) +
-                            scaleOut(targetScale = 0.76f, animationSpec = tween(100)))
+                    (fadeIn(animationSpec = tween(190, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.84f, animationSpec = tween(190, easing = FastOutSlowInEasing))) togetherWith
+                        (fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                            scaleOut(targetScale = 0.84f, animationSpec = tween(150, easing = FastOutSlowInEasing)))
                 },
                 label = "Home grid and list toggle"
             ) { gridLayout ->

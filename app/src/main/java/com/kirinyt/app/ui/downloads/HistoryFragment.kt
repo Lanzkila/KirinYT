@@ -14,6 +14,7 @@ import android.os.Looper
 import android.text.InputType
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.LayoutInflater
@@ -424,32 +425,33 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
     }
 
     private fun toggleDownloadsLayout() {
-        val currentLayoutManager = recyclerView.layoutManager as? GridLayoutManager
-        val firstVisiblePosition = currentLayoutManager
-            ?.findFirstVisibleItemPosition()
-            ?.coerceAtLeast(0) ?: 0
-        val firstVisibleOffset = currentLayoutManager
-            ?.findViewByPosition(firstVisiblePosition)
-            ?.top ?: 0
+        val layoutManager = recyclerView.layoutManager as? GridLayoutManager ?: return
 
-        downloadsGridLayout = !downloadsGridLayout
+        if (recyclerView.isComputingLayout) {
+            recyclerView.post { toggleDownloadsLayout() }
+            return
+        }
+
+        val nextGridLayout = !downloadsGridLayout
+        TransitionManager.beginDelayedTransition(
+            recyclerView,
+            ChangeBounds().apply {
+                duration = 420L
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+        )
+
+        downloadsGridLayout = nextGridLayout
         sharedPreferences.edit()
             .putBoolean("downloads_grid_layout", downloadsGridLayout)
             .apply()
         historyAdapter.isGridLayout = downloadsGridLayout
         toggleAdapterView.isVisible = !downloadsGridLayout
 
-        val nextLayoutManager = createDownloadsLayoutManager()
-        TransitionManager.beginDelayedTransition(
-            recyclerView,
-            ChangeBounds().apply { duration = 300L }
-        )
-        recyclerView.layoutManager = nextLayoutManager
-        recyclerView.post {
-            nextLayoutManager.scrollToPositionWithOffset(
-                firstVisiblePosition,
-                firstVisibleOffset
-            )
+        layoutManager.spanCount = if (downloadsGridLayout) {
+            maxOf(2, resources.getInteger(R.integer.grid_size))
+        } else {
+            1
         }
         updateDownloadsLayoutMenuItem()
     }

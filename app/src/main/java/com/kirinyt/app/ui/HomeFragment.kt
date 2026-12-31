@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.Looper
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.util.Log
 import android.util.Patterns
 import android.view.LayoutInflater
@@ -525,30 +526,31 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
 
     private fun toggleHomeLayout() {
         val list = recyclerView ?: return
-        val currentLayoutManager = list.layoutManager as? GridLayoutManager
-        val firstVisiblePosition = currentLayoutManager
-            ?.findFirstVisibleItemPosition()
-            ?.coerceAtLeast(0) ?: 0
-        val firstVisibleOffset = currentLayoutManager
-            ?.findViewByPosition(firstVisiblePosition)
-            ?.top ?: 0
+        val layoutManager = list.layoutManager as? GridLayoutManager ?: return
 
-        homeGridLayout = !homeGridLayout
+        if (list.isComputingLayout) {
+            list.post { toggleHomeLayout() }
+            return
+        }
+
+        val nextGridLayout = !homeGridLayout
+        TransitionManager.beginDelayedTransition(
+            list,
+            ChangeBounds().apply {
+                duration = 420L
+                interpolator = AccelerateDecelerateInterpolator()
+            }
+        )
+
+        homeGridLayout = nextGridLayout
         sharedPreferences?.edit()
             ?.putBoolean("home_grid_layout", homeGridLayout)
             ?.apply()
 
-        val nextLayoutManager = createHomeLayoutManager()
-        TransitionManager.beginDelayedTransition(
-            list,
-            ChangeBounds().apply { duration = 300L }
-        )
-        list.layoutManager = nextLayoutManager
-        list.post {
-            nextLayoutManager.scrollToPositionWithOffset(
-                firstVisiblePosition,
-                firstVisibleOffset
-            )
+        layoutManager.spanCount = if (homeGridLayout) {
+            maxOf(2, resources.getInteger(R.integer.grid_size))
+        } else {
+            1
         }
     }
 
