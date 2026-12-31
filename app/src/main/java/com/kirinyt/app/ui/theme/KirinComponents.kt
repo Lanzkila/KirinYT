@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
@@ -79,6 +80,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /** SealPlus-style Material 3 page structure, with KirinYT keeping its own brand. */
@@ -347,55 +350,88 @@ fun KirinSegmentedTabs(
     var indicatorInitialized = remember { androidx.compose.runtime.mutableStateOf(false) }
     val selectedPosition = tabPositions[selectedIndex]
 
-    LaunchedEffect(selectedIndex, selectedPosition) {
-        val target = selectedPosition ?: return@LaunchedEffect
+    LaunchedEffect(selectedIndex) {
+        val target = snapshotFlow { tabPositions[selectedIndex] }
+            .filterNotNull()
+            .first()
+
         if (!indicatorInitialized.value) {
             indicatorLeft.snapTo(target.left)
             indicatorWidth.snapTo(target.width)
             indicatorInitialized.value = true
-        } else {
-            // Stretch the line around its centre while it travels, then spring
-            // it back to the destination tab width for the worm effect.
-            val stretchedWidth = maxOf(indicatorWidth.value, target.width) * 1.28f
-            val stretchedLeft = target.left + (target.width - stretchedWidth) / 2f
-            coroutineScope {
-                launch {
-                    indicatorWidth.animateTo(
-                        stretchedWidth,
-                        animationSpec = tween(durationMillis = 110)
-                    )
-                }
-                launch {
-                    indicatorLeft.animateTo(
-                        stretchedLeft,
-                        animationSpec = tween(
-                            durationMillis = 250,
-                            easing = FastOutSlowInEasing
-                        )
-                    )
-                }
+            return@LaunchedEffect
+        }
+
+        val startLeft = indicatorLeft.value
+        val startWidth = indicatorWidth.value
+        val contractedWidth = (startWidth * 0.48f).coerceAtLeast(1f)
+        val contractedLeft = startLeft + (startWidth - contractedWidth) / 2f
+        val contractedRight = contractedLeft + contractedWidth
+        val targetRight = target.left + target.width
+        val easing = FastOutSlowInEasing
+
+        // First compress at the current tab before the worm starts moving.
+        coroutineScope {
+            launch {
+                indicatorLeft.animateTo(
+                    contractedLeft,
+                    animationSpec = tween(durationMillis = 90, easing = easing)
+                )
             }
+            launch {
+                indicatorWidth.animateTo(
+                    contractedWidth,
+                    animationSpec = tween(durationMillis = 90, easing = easing)
+                )
+            }
+        }
+
+        if (target.left >= contractedLeft) {
+            // Moving right: the front stretches toward the destination while the tail stays put.
+            indicatorWidth.animateTo(
+                targetRight - contractedLeft,
+                animationSpec = tween(durationMillis = 230, easing = easing)
+            )
+            // The tail catches up, leaving the underline exactly the width of the target tab.
             coroutineScope {
-                launch {
-                    indicatorWidth.animateTo(
-                        target.width,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
-                    )
-                }
                 launch {
                     indicatorLeft.animateTo(
                         target.left,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
+                        animationSpec = tween(durationMillis = 180, easing = easing)
+                    )
+                }
+                launch {
+                    indicatorWidth.animateTo(
+                        target.width,
+                        animationSpec = tween(durationMillis = 180, easing = easing)
                     )
                 }
             }
+        } else {
+            // Moving left: the front stretches leftward while the right edge stays put.
+            coroutineScope {
+                launch {
+                    indicatorLeft.animateTo(
+                        target.left,
+                        animationSpec = tween(durationMillis = 230, easing = easing)
+                    )
+                }
+                launch {
+                    indicatorWidth.animateTo(
+                        contractedRight - target.left,
+                        animationSpec = tween(durationMillis = 230, easing = easing)
+                    )
+                }
+            }
+            // The tail catches up from the right and restores the target tab width.
+            indicatorWidth.animateTo(
+                target.width,
+                animationSpec = tween(durationMillis = 180, easing = easing)
+            )
         }
+
+        indicatorLeft.snapTo(target.left)
+        indicatorWidth.snapTo(target.width)
     }
 
     val indicatorColor = MaterialTheme.colorScheme.primary
@@ -627,10 +663,10 @@ fun KirinHomeHeader(
             AnimatedContent(
                 targetState = isGridLayout,
                 transitionSpec = {
-                    (fadeIn(animationSpec = tween(130)) +
-                        scaleIn(initialScale = 0.76f, animationSpec = tween(130))) togetherWith
-                        (fadeOut(animationSpec = tween(100)) +
-                            scaleOut(targetScale = 0.76f, animationSpec = tween(100)))
+                    (fadeIn(animationSpec = tween(190, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.84f, animationSpec = tween(190, easing = FastOutSlowInEasing))) togetherWith
+                        (fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
+                            scaleOut(targetScale = 0.84f, animationSpec = tween(150, easing = FastOutSlowInEasing)))
                 },
                 label = "Home grid and list toggle"
             ) { gridLayout ->

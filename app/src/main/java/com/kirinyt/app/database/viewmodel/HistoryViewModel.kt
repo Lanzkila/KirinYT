@@ -34,7 +34,7 @@ class HistoryViewModel(application: Application) : AndroidViewModel(application)
     val websiteFilter = MutableStateFlow("")
     val statusFilter = MutableStateFlow(HistoryStatus.ALL)
     private val queryFilter = MutableStateFlow("")
-    private val typeFilter = MutableStateFlow("")
+    val typeFilter = MutableStateFlow("")
 
     var filterCount : StateFlow<Int> = combine(
         websiteFilter,

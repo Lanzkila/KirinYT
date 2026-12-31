@@ -5,7 +5,15 @@
     <fragment
         android:id="@+id/appearanceSettingsFragment"
         android:name="com.kirinyt.app.ui.more.settings.general.GeneralSettingsFragment"
-        android:label="AppearanceSettingsFragment" />
+        android:label="AppearanceSettingsFragment">
+        <action
+            android:id="@+id/action_appearanceSettingsFragment_to_themeSettingsFragment"
+            app:destination="@id/themeSettingsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/themeSettingsFragment"
+        android:name="com.kirinyt.app.ui.more.settings.appearance.ThemeSettingsFragment"
+        android:label="ThemeSettingsFragment" />
     <fragment
         android:id="@+id/processingSettingsFragment"
         android:name="com.kirinyt.app.ui.more.settings.processing.ProcessingSettingsFragment"

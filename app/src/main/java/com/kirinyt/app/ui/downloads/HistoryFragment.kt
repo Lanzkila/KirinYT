@@ -12,10 +12,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
-import android.transition.ChangeBounds
-import android.transition.TransitionManager
+// Temporarily disabled with the Downloads Grid/List toggle.
+// import android.transition.ChangeBounds
+// import android.transition.TransitionManager
+// import android.view.animation.AccelerateDecelerateInterpolator
 import android.util.DisplayMetrics
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuItem
@@ -23,6 +26,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.RadioButton
 import android.widget.RelativeLayout
 import android.widget.TextView
@@ -30,7 +34,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.children
 import androidx.core.view.forEach
@@ -41,7 +44,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.paging.PagingData
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.GridLayoutManager
+// import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -66,6 +69,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
 import it.xabaras.android.recyclerview.swipedecorator.RecyclerViewSwipeDecorator
 import com.kirinyt.app.ui.player.KirinPlayerActivity
@@ -92,6 +96,8 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
     private lateinit var recyclerView: RecyclerView
     private lateinit var historyAdapter: HistoryPaginatedAdapter
     private lateinit var toggleAdapterView: Chip
+    private lateinit var downloadsFilterFab: FloatingActionButton
+    private var downloadFilterPopup: PopupMenu? = null
     private lateinit var sortSheet: BottomSheetDialog
     private lateinit var uiHandler: Handler
     private lateinit var noResults: RelativeLayout
@@ -100,10 +106,9 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
     private lateinit var sharedPreferences: SharedPreferences
     private var websiteList: MutableList<String> = mutableListOf()
     private var totalCount = 0
-    private var downloadsGridLayout = false
+    // Temporarily disabled: Downloads uses the existing list layout.
+    // private var downloadsGridLayout = false
     private var actionMode : ActionMode? = null
-
-    private lateinit var sortChip: Chip
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -119,7 +124,8 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         super.onViewCreated(view, savedInstanceState)
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
-        downloadsGridLayout = sharedPreferences.getBoolean("downloads_grid_layout", false)
+        // Disabled with the Downloads Grid/List toggle; keep Downloads in list mode.
+        // downloadsGridLayout = sharedPreferences.getBoolean("downloads_grid_layout", false)
         fragmentContext = context
         layoutinflater = LayoutInflater.from(context)
         topAppBar = view.findViewById(R.id.history_toolbar)
@@ -127,7 +133,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         selectionChips = view.findViewById(R.id.history_selection_chips)
         selectionChipsContainer = view.findViewById(R.id.history_filter_container)
         uiHandler = Handler(Looper.getMainLooper())
-        sortChip = view.findViewById(R.id.sortChip)
+        downloadsFilterFab = view.findViewById(R.id.download_filter_fab)
 
         val isInNavBar = NavbarUtil.getNavBarItems(requireActivity()).any { n -> n.itemId == R.id.historyFragment && n.isVisible }
         if (isInNavBar) {
@@ -137,14 +143,14 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         }
         topAppBar.setNavigationOnClickListener { mainActivity?.onBackPressedDispatcher?.onBackPressed() }
         historyAdapter = HistoryPaginatedAdapter(this, requireActivity())
-        historyAdapter.isGridLayout = downloadsGridLayout
+        // historyAdapter.isGridLayout = downloadsGridLayout
         recyclerView = view.findViewById(R.id.recyclerviewhistorys)
         recyclerView.enableFastScroll()
         toggleAdapterView = view.findViewById(R.id.toggleView)
         toggleAdapterView.setOnClickListener {
             historyAdapter.toggleCardDesign()
         }
-        toggleAdapterView.isVisible = !downloadsGridLayout
+        // toggleAdapterView.isVisible = !downloadsGridLayout
 
         val preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         if (preferences.getStringSet("swipe_gesture", requireContext().resources.getStringArray(R.array.swipe_gestures_values).toSet())!!.toList().contains("history")){
@@ -152,7 +158,8 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             itemTouchHelper.attachToRecyclerView(recyclerView)
         }
 
-        recyclerView.layoutManager = createDownloadsLayoutManager()
+        // Downloads Grid/List is temporarily disabled; keep the original single-column list.
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
         noResults.isVisible = false
         historyViewModel = ViewModelProvider(this)[HistoryViewModel::class.java]
         recyclerView.adapter = historyAdapter
@@ -176,12 +183,14 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                     selectionChipsContainer.isVisible = false
                     selectionChips.isVisible = false
                     topAppBar.menu.children.firstOrNull { m -> m.itemId == R.id.filters }?.isVisible = false
+                    downloadsFilterFab.isVisible = false
                 }else{
                     noResults.isVisible = false
                     selectionChipsContainer.isVisible = true
                     selectionChips.isVisible = true
-                    toggleAdapterView.isVisible = !downloadsGridLayout
+                    // toggleAdapterView.isVisible = !downloadsGridLayout
                     topAppBar.menu.children.firstOrNull { m -> m.itemId == R.id.filters }?.isVisible = true
+                    downloadsFilterFab.isVisible = true
 
                     websiteList = mutableListOf()
                     for (item in it){
@@ -195,26 +204,6 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         lifecycleScope.launch {
             historyViewModel.totalCount.collectLatest {
                 totalCount = it
-            }
-        }
-
-        lifecycleScope.launch {
-            historyViewModel.sortOrder.collectLatest {
-                when(it){
-                    SORTING.ASC -> sortChip.chipIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_down)
-                    SORTING.DESC -> sortChip.chipIcon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_up)
-                }
-            }
-        }
-
-        lifecycleScope.launch {
-            historyViewModel.sortType.collectLatest {
-            when(it){
-                    HistoryRepository.HistorySortType.AUTHOR -> sortChip.text = getString(R.string.author)
-                    HistoryRepository.HistorySortType.DATE -> sortChip.text = getString(R.string.date_added)
-                    HistoryRepository.HistorySortType.TITLE -> sortChip.text = getString(R.string.title)
-                    HistoryRepository.HistorySortType.FILESIZE -> sortChip.text = getString(R.string.file_size)
-                }
             }
         }
 
@@ -286,12 +275,12 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         topAppBar.setOnClickListener { scrollToTop() }
         val showingDownloadQueue = NavbarUtil.getNavBarItems(requireContext()).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
         topAppBar.menu.findItem(R.id.download_queue).isVisible = !showingDownloadQueue
-        updateDownloadsLayoutMenuItem()
+        // updateDownloadsLayoutMenuItem() // Downloads Grid/List is temporarily disabled.
         topAppBar.setOnMenuItemClickListener { m: MenuItem ->
             when (m.itemId) {
-                R.id.toggle_download_layout -> {
-                    toggleDownloadsLayout()
-                }
+                // R.id.toggle_download_layout -> {
+                //     toggleDownloadsLayout()
+                // }
                 R.id.remove_history -> {
                     if(websiteList.isEmpty()){
                         Toast.makeText(context, R.string.history_is_empty, Toast.LENGTH_SHORT).show()
@@ -403,56 +392,59 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         }
     }
 
-    private fun createDownloadsLayoutManager(): GridLayoutManager {
-        val spanCount = if (downloadsGridLayout) {
-            maxOf(2, resources.getInteger(R.integer.grid_size))
-        } else {
-            1
-        }
-        return GridLayoutManager(requireContext(), spanCount)
-    }
+    // The Downloads Grid/List implementation is preserved here but disabled for now.
+    // private fun createDownloadsLayoutManager(): GridLayoutManager {
+    // val spanCount = if (downloadsGridLayout) {
+    // maxOf(2, resources.getInteger(R.integer.grid_size))
+    // } else {
+    // 1
+    // }
+    // return GridLayoutManager(requireContext(), spanCount)
+    // }
 
-    private fun updateDownloadsLayoutMenuItem() {
-        val item = topAppBar.menu.findItem(R.id.toggle_download_layout) ?: return
-        if (downloadsGridLayout) {
-            item.setIcon(R.drawable.ic_view_list_24)
-            item.title = getString(R.string.switch_to_list)
-        } else {
-            item.setIcon(R.drawable.ic_view_grid_24)
-            item.title = getString(R.string.switch_to_grid)
-        }
-    }
+    // private fun updateDownloadsLayoutMenuItem() {
+    // val item = topAppBar.menu.findItem(R.id.toggle_download_layout) ?: return
+    // if (downloadsGridLayout) {
+    // item.setIcon(R.drawable.ic_view_list_24)
+    // item.title = getString(R.string.switch_to_list)
+    // } else {
+    // item.setIcon(R.drawable.ic_view_grid_24)
+    // item.title = getString(R.string.switch_to_grid)
+    // }
+    // }
 
-    private fun toggleDownloadsLayout() {
-        val currentLayoutManager = recyclerView.layoutManager as? GridLayoutManager
-        val firstVisiblePosition = currentLayoutManager
-            ?.findFirstVisibleItemPosition()
-            ?.coerceAtLeast(0) ?: 0
-        val firstVisibleOffset = currentLayoutManager
-            ?.findViewByPosition(firstVisiblePosition)
-            ?.top ?: 0
+    // private fun toggleDownloadsLayout() {
+    // val layoutManager = recyclerView.layoutManager as? GridLayoutManager ?: return
 
-        downloadsGridLayout = !downloadsGridLayout
-        sharedPreferences.edit()
-            .putBoolean("downloads_grid_layout", downloadsGridLayout)
-            .apply()
-        historyAdapter.isGridLayout = downloadsGridLayout
-        toggleAdapterView.isVisible = !downloadsGridLayout
+    // if (recyclerView.isComputingLayout) {
+    // recyclerView.post { toggleDownloadsLayout() }
+    // return
+    // }
 
-        val nextLayoutManager = createDownloadsLayoutManager()
-        TransitionManager.beginDelayedTransition(
-            recyclerView,
-            ChangeBounds().apply { duration = 300L }
-        )
-        recyclerView.layoutManager = nextLayoutManager
-        recyclerView.post {
-            nextLayoutManager.scrollToPositionWithOffset(
-                firstVisiblePosition,
-                firstVisibleOffset
-            )
-        }
-        updateDownloadsLayoutMenuItem()
-    }
+    // val nextGridLayout = !downloadsGridLayout
+    // TransitionManager.beginDelayedTransition(
+    // recyclerView,
+    // ChangeBounds().apply {
+    // duration = 420L
+    // interpolator = AccelerateDecelerateInterpolator()
+    // }
+    // )
+
+    // downloadsGridLayout = nextGridLayout
+    // sharedPreferences.edit()
+    // .putBoolean("downloads_grid_layout", downloadsGridLayout)
+    // .apply()
+    // historyAdapter.isGridLayout = downloadsGridLayout
+    // // toggleAdapterView.isVisible = !downloadsGridLayout
+
+    // layoutManager.spanCount = if (downloadsGridLayout) {
+    // maxOf(2, resources.getInteger(R.integer.grid_size))
+    // } else {
+    // 1
+    // }
+    // updateDownloadsLayoutMenuItem()
+    // }
+
 
     private fun changeSortIcon(item: TextView, order: SORTING){
         when(order){
@@ -467,87 +459,145 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
 
 
     private fun initChips() {
-        val sortChip = fragmentView.findViewById<Chip>(R.id.sortChip)
-        sortChip.setOnClickListener {
-            sortSheet = BottomSheetDialog(requireContext())
-            sortSheet.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            sortSheet.setContentView(R.layout.history_sort_sheet)
-
-            val date = sortSheet.findViewById<TextView>(R.id.date)
-            val title = sortSheet.findViewById<TextView>(R.id.title)
-            val author = sortSheet.findViewById<TextView>(R.id.author)
-            val filesize = sortSheet.findViewById<TextView>(R.id.filesize)
-
-            val sortOptions = listOf(date!!, title!!, author!!, filesize!!)
-            sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty,0,0,0) }
-            when(historyViewModel.sortType.value!!) {
-                HistoryRepository.HistorySortType.DATE -> changeSortIcon(date, historyViewModel.sortOrder.value!!)
-                HistoryRepository.HistorySortType.TITLE -> changeSortIcon(title, historyViewModel.sortOrder.value!!)
-                HistoryRepository.HistorySortType.AUTHOR -> changeSortIcon(author, historyViewModel.sortOrder.value!!)
-                HistoryRepository.HistorySortType.FILESIZE -> changeSortIcon(filesize, historyViewModel.sortOrder.value!!)
-            }
-
-            date.setOnClickListener {
-                sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty,0,0,0) }
-                historyViewModel.setSorting(HistoryRepository.HistorySortType.DATE)
-                changeSortIcon(date, historyViewModel.sortOrder.value!!)
-            }
-            title.setOnClickListener {
-                sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty,0,0,0) }
-                historyViewModel.setSorting(HistoryRepository.HistorySortType.TITLE)
-                changeSortIcon(title, historyViewModel.sortOrder.value!!)
-            }
-            author.setOnClickListener {
-                sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty,0,0,0) }
-                historyViewModel.setSorting(HistoryRepository.HistorySortType.AUTHOR)
-                changeSortIcon(author, historyViewModel.sortOrder.value!!)
-            }
-            filesize.setOnClickListener {
-                sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty,0,0,0) }
-                historyViewModel.setSorting(HistoryRepository.HistorySortType.FILESIZE)
-                changeSortIcon(filesize, historyViewModel.sortOrder.value!!)
-            }
-            val displayMetrics = DisplayMetrics()
-            requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
-            sortSheet.behavior.peekHeight = displayMetrics.heightPixels
-            sortSheet.show()
-        }
-
-        //format
-        val audio = fragmentView.findViewById<Chip>(R.id.audio_chip)
-        audio.setOnClickListener {
-            if (audio.isChecked) {
-                historyViewModel.setTypeFilter(DownloadType.audio.toString())
-                audio.isChecked = true
+        downloadsFilterFab.setOnClickListener {
+            val openPopup = downloadFilterPopup
+            if (openPopup != null) {
+                openPopup.dismiss()
             } else {
-                historyViewModel.setTypeFilter("")
-                audio.isChecked = false
+                showDownloadFilterPopup()
             }
         }
-        val video = fragmentView.findViewById<Chip>(R.id.video_chip)
-        video.setOnClickListener {
-            if (video.isChecked) {
-                historyViewModel.setTypeFilter(DownloadType.video.toString())
-                video.isChecked = true
-            } else {
-                historyViewModel.setTypeFilter("")
-                video.isChecked = false
-            }
-        }
-        val command = fragmentView.findViewById<Chip>(R.id.command_chip)
-        command.setOnClickListener {
-            if (command.isChecked) {
-                historyViewModel.setTypeFilter(DownloadType.command.toString())
-                command.isChecked = true
-            } else {
-                historyViewModel.setTypeFilter("")
-                command.isChecked = false
-            }
-        }
-
-
     }
 
+    private fun showDownloadFilterPopup() {
+        if (!isAdded || !downloadsFilterFab.isVisible) return
+
+        val popup = PopupMenu(requireContext(), downloadsFilterFab, Gravity.TOP or Gravity.END)
+        popup.menuInflater.inflate(R.menu.downloads_filter_menu, popup.menu)
+
+        val selectedType = historyViewModel.typeFilter.value
+        popup.menu.findItem(R.id.filter_audio).isChecked = selectedType == DownloadType.audio.toString()
+        popup.menu.findItem(R.id.filter_video).isChecked = selectedType == DownloadType.video.toString()
+        popup.menu.findItem(R.id.filter_command).isChecked = selectedType == DownloadType.command.toString()
+
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.sort_history -> {
+                    downloadsFilterFab.post {
+                        if (isAdded) showSortSheet()
+                    }
+                    true
+                }
+                R.id.filter_audio -> {
+                    toggleTypeFilter(DownloadType.audio)
+                    true
+                }
+                R.id.filter_video -> {
+                    toggleTypeFilter(DownloadType.video)
+                    true
+                }
+                R.id.filter_command -> {
+                    toggleTypeFilter(DownloadType.command)
+                    true
+                }
+                else -> false
+            }
+        }
+        popup.setOnDismissListener {
+            if (downloadFilterPopup === popup) {
+                downloadFilterPopup = null
+                animateFilterFab(expanded = false)
+            }
+        }
+
+        downloadFilterPopup = popup
+        animateFilterFab(expanded = true)
+        popup.show()
+    }
+
+    private fun toggleTypeFilter(type: DownloadType) {
+        val selected = type.toString()
+        historyViewModel.setTypeFilter(
+            if (historyViewModel.typeFilter.value == selected) "" else selected
+        )
+    }
+
+    private fun animateFilterFab(expanded: Boolean) {
+        if (!::downloadsFilterFab.isInitialized) return
+
+        downloadsFilterFab.animate().cancel()
+        val icon = if (expanded) R.drawable.baseline_close_24 else R.drawable.baseline_filter_alt_24
+        downloadsFilterFab.animate()
+            .scaleX(0.76f)
+            .scaleY(0.76f)
+            .alpha(0.25f)
+            .setDuration(90L)
+            .withEndAction {
+                if (!isAdded || !::downloadsFilterFab.isInitialized) return@withEndAction
+                downloadsFilterFab.setImageResource(icon)
+                downloadsFilterFab.animate()
+                    .scaleX(1f)
+                    .scaleY(1f)
+                    .alpha(1f)
+                    .rotation(if (expanded) 90f else 0f)
+                    .setDuration(190L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator())
+                    .start()
+            }
+            .start()
+    }
+
+    private fun showSortSheet() {
+        sortSheet = BottomSheetDialog(requireContext())
+        sortSheet.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        sortSheet.setContentView(R.layout.history_sort_sheet)
+
+        val date = sortSheet.findViewById<TextView>(R.id.date)
+        val title = sortSheet.findViewById<TextView>(R.id.title)
+        val author = sortSheet.findViewById<TextView>(R.id.author)
+        val filesize = sortSheet.findViewById<TextView>(R.id.filesize)
+        val sortOptions = listOf(date!!, title!!, author!!, filesize!!)
+
+        sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty, 0, 0, 0) }
+        when (historyViewModel.sortType.value!!) {
+            HistoryRepository.HistorySortType.DATE -> changeSortIcon(date, historyViewModel.sortOrder.value!!)
+            HistoryRepository.HistorySortType.TITLE -> changeSortIcon(title, historyViewModel.sortOrder.value!!)
+            HistoryRepository.HistorySortType.AUTHOR -> changeSortIcon(author, historyViewModel.sortOrder.value!!)
+            HistoryRepository.HistorySortType.FILESIZE -> changeSortIcon(filesize, historyViewModel.sortOrder.value!!)
+        }
+
+        date.setOnClickListener {
+            sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty, 0, 0, 0) }
+            historyViewModel.setSorting(HistoryRepository.HistorySortType.DATE)
+            changeSortIcon(date, historyViewModel.sortOrder.value!!)
+        }
+        title.setOnClickListener {
+            sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty, 0, 0, 0) }
+            historyViewModel.setSorting(HistoryRepository.HistorySortType.TITLE)
+            changeSortIcon(title, historyViewModel.sortOrder.value!!)
+        }
+        author.setOnClickListener {
+            sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty, 0, 0, 0) }
+            historyViewModel.setSorting(HistoryRepository.HistorySortType.AUTHOR)
+            changeSortIcon(author, historyViewModel.sortOrder.value!!)
+        }
+        filesize.setOnClickListener {
+            sortOptions.forEach { it.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.empty, 0, 0, 0) }
+            historyViewModel.setSorting(HistoryRepository.HistorySortType.FILESIZE)
+            changeSortIcon(filesize, historyViewModel.sortOrder.value!!)
+        }
+
+        val displayMetrics = DisplayMetrics()
+        requireActivity().windowManager.defaultDisplay.getMetrics(displayMetrics)
+        sortSheet.behavior.peekHeight = displayMetrics.heightPixels
+        sortSheet.show()
+    }
+
+    override fun onDestroyView() {
+        downloadFilterPopup?.dismiss()
+        downloadFilterPopup = null
+        super.onDestroyView()
+    }
 
     override fun onCardClick(itemID: Long, filePresent: Boolean) {
         lifecycleScope.launch {

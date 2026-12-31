@@ -28,6 +28,11 @@ class GeneralSettingsFragment : BaseSettingsFragment() {
         findPreference<Preference>("reset_preferences")?.setOnPreferenceClickListener {
             UiUtil.showGenericConfirmDialog(requireContext(), getString(R.string.reset), getString(R.string.reset_preferences_in_screen)) {
                 resetPreferences(editor, preferenceXMLRes)
+                preferences.edit()
+                    .remove("kirinyt_theme")
+                    .remove("theme_accent")
+                    .remove("high_contrast")
+                    .apply()
                 ThemeUtil.updateThemes()
                 findNavController().currentDestination?.id?.apply {
                     findNavController().popBackStack(this,true)

@@ -12,7 +12,8 @@
             app:summary=""
             app:title="@string/language" />
 
-        <ListPreference
+        <!-- Legacy preference retained but disabled; replaced by the Material 3 theme page.
+<ListPreference
             android:entries="@array/themes"
             android:entryValues="@array/themes_values"
             android:icon="@drawable/baseline_format_paint_24"
@@ -20,15 +21,24 @@
             app:key="kirinyt_theme"
             app:summary="@string/defaultValue"
             app:title="@string/Theme" />
+-->
 
-        <Preference
+
+                <Preference
+            android:icon="@drawable/baseline_color_lens_24"
+            android:title="@string/app_theme"
+            android:summary="@string/app_theme_summary"
+            app:key="app_theme" />
+
+<Preference
             android:defaultValue="default"
             android:icon="@drawable/ic_frame"
             android:title="@string/app_icon"
             android:summary="@string/defaultValue"
             app:key="kirinyt_icon" />
 
-        <ListPreference
+        <!-- Legacy preference retained but disabled; replaced by the Material 3 theme page.
+<ListPreference
             android:entries="@array/accents"
             android:entryValues="@array/accents_values"
             android:icon="@drawable/baseline_color_lens_24"
@@ -36,14 +46,19 @@
             app:key="theme_accent"
             app:summary="Blue"
             app:title="@string/accents" />
+-->
 
-        <SwitchPreferenceCompat
+
+        <!-- Legacy preference retained but disabled; replaced by the Material 3 theme page.
+<SwitchPreferenceCompat
             android:widgetLayout="@layout/preferece_material_switch"
             app:defaultValue="false"
             android:icon="@drawable/baseline_invert_colors_24"
             android:key="high_contrast"
             app:summary="@string/pure_theme_summary"
             app:title="@string/high_contrast" />
+-->
+
 
 
         <MultiSelectListPreference
