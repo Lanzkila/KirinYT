@@ -363,17 +363,36 @@ fun KirinSegmentedTabs(
         }
 
         val startLeft = indicatorLeft.value
-        val startRight = startLeft + indicatorWidth.value
+        val startWidth = indicatorWidth.value
+        val contractedWidth = (startWidth * 0.48f).coerceAtLeast(1f)
+        val contractedLeft = startLeft + (startWidth - contractedWidth) / 2f
+        val contractedRight = contractedLeft + contractedWidth
         val targetRight = target.left + target.width
         val easing = FastOutSlowInEasing
 
-        if (target.left >= startLeft) {
-            // Moving right: extend the leading edge first, keeping the tail in place.
+        // First compress at the current tab before the worm starts moving.
+        coroutineScope {
+            launch {
+                indicatorLeft.animateTo(
+                    contractedLeft,
+                    animationSpec = tween(durationMillis = 90, easing = easing)
+                )
+            }
+            launch {
+                indicatorWidth.animateTo(
+                    contractedWidth,
+                    animationSpec = tween(durationMillis = 90, easing = easing)
+                )
+            }
+        }
+
+        if (target.left >= contractedLeft) {
+            // Moving right: the front stretches toward the destination while the tail stays put.
             indicatorWidth.animateTo(
-                targetRight - startLeft,
-                animationSpec = tween(durationMillis = 220, easing = easing)
+                targetRight - contractedLeft,
+                animationSpec = tween(durationMillis = 230, easing = easing)
             )
-            // Then let the trailing edge catch up and restore the exact tab width.
+            // The tail catches up, leaving the underline exactly the width of the target tab.
             coroutineScope {
                 launch {
                     indicatorLeft.animateTo(
@@ -389,29 +408,28 @@ fun KirinSegmentedTabs(
                 }
             }
         } else {
-            // Moving left: extend the leading edge to the left while the right tail stays put.
+            // Moving left: the front stretches leftward while the right edge stays put.
             coroutineScope {
                 launch {
                     indicatorLeft.animateTo(
                         target.left,
-                        animationSpec = tween(durationMillis = 220, easing = easing)
+                        animationSpec = tween(durationMillis = 230, easing = easing)
                     )
                 }
                 launch {
                     indicatorWidth.animateTo(
-                        startRight - target.left,
-                        animationSpec = tween(durationMillis = 220, easing = easing)
+                        contractedRight - target.left,
+                        animationSpec = tween(durationMillis = 230, easing = easing)
                     )
                 }
             }
-            // Contract the trailing edge to the destination tab's exact width.
+            // The tail catches up from the right and restores the target tab width.
             indicatorWidth.animateTo(
                 target.width,
                 animationSpec = tween(durationMillis = 180, easing = easing)
             )
         }
 
-        // Prevent accumulated spring overshoot or interrupted intermediate widths.
         indicatorLeft.snapTo(target.left)
         indicatorWidth.snapTo(target.width)
     }
