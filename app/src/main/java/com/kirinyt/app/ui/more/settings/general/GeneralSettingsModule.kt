@@ -180,6 +180,8 @@ object GeneralSettingsModule : SettingModule {
                     }
                 }
             }
+            // Legacy theme ListPreference popup; retained as a comment and no longer invoked.
+            /*
             "kirinyt_theme" -> {
                 (pref as ListPreference).apply {
                     summary = entry
@@ -212,6 +214,33 @@ object GeneralSettingsModule : SettingModule {
                     }
                 }
             }
+            */
+            "app_theme" -> {
+                val themeMode = when (preferences.getString("kirinyt_theme", "System")) {
+                    "Dark" -> context.getString(R.string.dark)
+                    "Light" -> context.getString(R.string.light)
+                    else -> context.getString(R.string.system)
+                }
+                val accent = when (preferences.getString("theme_accent", "blue")) {
+                    "Default" -> context.getString(R.string.material_you)
+                    "red" -> context.getString(R.string.red)
+                    "green" -> context.getString(R.string.green)
+                    "purple" -> context.getString(R.string.purple)
+                    "yellow" -> context.getString(R.string.yellow)
+                    "orange" -> context.getString(R.string.orange)
+                    "monochrome" -> context.getString(R.string.monochrome)
+                    else -> context.getString(R.string.blue)
+                }
+                val summary = mutableListOf(themeMode, accent)
+                if (preferences.getBoolean("high_contrast", false)) {
+                    summary.add(context.getString(R.string.high_contrast))
+                }
+                pref.summary = summary.joinToString(" • ")
+                pref.setOnPreferenceClickListener {
+                    host.requestNavigate(R.id.action_appearanceSettingsFragment_to_themeSettingsFragment)
+                    true
+                }
+            }
             "kirinyt_icon" -> {
                 pref.apply {
                     val currentValue = preferences.getString("kirinyt_icon", "default")
@@ -241,6 +270,8 @@ object GeneralSettingsModule : SettingModule {
                     }
                 }
             }
+            // Legacy accent and contrast popup handlers; now managed by the Material 3 theme page.
+            /*
             "theme_accent" -> {
                 (pref as ListPreference).apply {
                     summary = entry
@@ -260,6 +291,7 @@ object GeneralSettingsModule : SettingModule {
                     }
                 }
             }
+            */
             "show_terminal" -> {
                 (pref as SwitchPreferenceCompat).apply {
                     setOnPreferenceChangeListener { pref, _ ->
