@@ -10,11 +10,13 @@
         app:showAsAction="collapseActionView|always"
         app:actionViewClass="androidx.appcompat.widget.SearchView"/>
 
+    <!-- Temporarily disabled: Downloads Grid/List toggle.
     <item
         android:id="@+id/toggle_download_layout"
         android:title="@string/switch_to_grid"
         android:icon="@drawable/ic_view_grid_24"
         app:showAsAction="always" />
+    -->
 
     <item
         android:id="@+id/filters"
