@@ -44,6 +44,7 @@ class ChangelogReleaseTest {
         val release = release(null, null, "v1.9.7.3")
 
         assertEquals("1.9.7", release.displayVersion)
+        assertEquals(3, release.legacyBuildNumber)
         assertEquals("1.9.7 · Build 3", release.dropdownLabel)
     }
 

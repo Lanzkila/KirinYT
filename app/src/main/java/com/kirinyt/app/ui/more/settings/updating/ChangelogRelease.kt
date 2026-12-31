@@ -31,16 +31,13 @@ data class ChangelogRelease(
             return "${match.groupValues[1]}.${match.groupValues[2]}.${match.groupValues[3]}"
         }
 
+    /** Historical build suffix, displayed separately from the three-part version. */
+    val legacyBuildNumber: Int?
+        get() = VERSION_TAG.matchEntire(tag_name)?.groupValues?.get(4)?.toIntOrNull()?.takeIf { it > 0 }
+
     /** Distinguishes old numbered builds without creating a fourth version component. */
     val dropdownLabel: String
-        get() {
-            val build = VERSION_TAG.matchEntire(tag_name)?.groupValues?.get(4)?.toIntOrNull()
-            return if (build != null && build > 0) {
-                "$displayVersion · Build $build"
-            } else {
-                displayVersion
-            }
-        }
+        get() = legacyBuildNumber?.let { "$displayVersion · Build $it" } ?: displayVersion
 
     private companion object {
         val VERSION_TAG = Regex("""^v?(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-[0-9A-Za-z.-]+)?$""")

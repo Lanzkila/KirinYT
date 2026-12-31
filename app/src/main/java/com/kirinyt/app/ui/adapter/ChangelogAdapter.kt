@@ -46,6 +46,7 @@ class ChangelogAdapter(
         val version: TextView = itemView.findViewById(R.id.version)
         val date: TextView = itemView.findViewById(R.id.date)
         val latestBadge: TextView = itemView.findViewById(R.id.badge_latest)
+        val buildBadge: TextView = itemView.findViewById(R.id.badge_build)
         val typeBadge: TextView = itemView.findViewById(R.id.badge_type)
         val notesDivider: View = itemView.findViewById(R.id.notes_divider)
         val content: TextView = itemView.findViewById(R.id.content)
@@ -76,6 +77,12 @@ class ChangelogAdapter(
 
         holder.latestBadge.visibility =
             if (release.tag_name == latestReleaseTag) View.VISIBLE else View.GONE
+        release.legacyBuildNumber?.let { build ->
+            holder.buildBadge.text = activity.getString(R.string.changelog_build_badge, build)
+            holder.buildBadge.visibility = View.VISIBLE
+        } ?: run {
+            holder.buildBadge.visibility = View.GONE
+        }
         holder.typeBadge.setText(
             if (release.prerelease) R.string.changelog_release_prerelease
             else R.string.changelog_release_stable
