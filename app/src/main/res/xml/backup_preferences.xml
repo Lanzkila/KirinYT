@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/backup">
+        <Preference
+            android:key="backup"
+            app:icon="@drawable/baseline_save_alt_24"
+            app:title="@string/backup"
+            app:summary="@string/backup_action_summary" />
+
+        <ListPreference
+            android:key="backup_format"
+            app:icon="@drawable/baseline_settings_input_component_24"
+            app:title="@string/backup_format"
+            app:summary="@string/backup_format_summary"
+            app:entries="@array/backup_format_entries"
+            app:entryValues="@array/backup_format_values"
+            app:defaultValue="kyt" />
+
+        <Preference
+            android:key="backup_path"
+            app:icon="@drawable/baseline_folder_24"
+            app:title="@string/backup_path" />
+
+        <Preference
+            android:key="backup_privacy"
+            app:icon="@drawable/baseline_security_24"
+            app:title="@string/backup_privacy"
+            app:summary="@string/backup_privacy_summary"
+            app:selectable="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/restore">
+        <Preference
+            android:key="restore"
+            app:icon="@drawable/baseline_restore_page_24"
+            app:title="@string/restore" />
+
+        <SwitchPreferenceCompat
+            android:widgetLayout="@layout/preferece_material_switch"
+            app:defaultValue="true"
+            app:icon="@drawable/ic_clock"
+            app:key="automatic_backup"
+            android:summary="@string/automatic_backup_summary"
+            app:title="@string/automatic_backup" />
+    </PreferenceCategory>
+</PreferenceScreen>

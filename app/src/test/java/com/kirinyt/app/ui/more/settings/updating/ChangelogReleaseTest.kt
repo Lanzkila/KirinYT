@@ -39,12 +39,38 @@ class ChangelogReleaseTest {
         assertEquals(Date(0), release.releaseDate)
     }
 
+    @Test
+    fun displayVersionUsesThreeNumericComponentsForLegacyBuildTags() {
+        val release = release(null, null, "v1.9.7.3")
+
+        assertEquals("1.9.7", release.displayVersion)
+        assertEquals(3, release.legacyBuildNumber)
+        assertEquals("1.9.7 · Build 3", release.dropdownLabel)
+    }
+
+    @Test
+    fun displayVersionStripsLegacyBetaSuffix() {
+        val release = release(null, null, "v1.9.5.9-beta")
+
+        assertEquals("1.9.5", release.displayVersion)
+        assertEquals("1.9.5 · Build 9", release.dropdownLabel)
+    }
+
+    @Test
+    fun displayVersionKeepsThreePartStableTags() {
+        val release = release(null, null, "v1.2.3")
+
+        assertEquals("1.2.3", release.displayVersion)
+        assertEquals("1.2.3", release.dropdownLabel)
+    }
+
     private fun release(
         publishedAt: Date?,
-        createdAt: Date?
+        createdAt: Date?,
+        tagName: String = "v1.9.6"
     ) = ChangelogRelease(
-        html_url = "https://github.com/Lanzkila/KirinYT/releases/tag/v1.9.6",
-        tag_name = "v1.9.6",
+        html_url = "https://github.com/Lanzkila/KirinYT/releases/tag/$tagName",
+        tag_name = tagName,
         body = null,
         published_at = publishedAt,
         created_at = createdAt,

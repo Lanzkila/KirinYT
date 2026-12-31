@@ -25,11 +25,15 @@ object BackupSettingsUtil {
             prefs.remove("use_bgutils_potoken_generator")
             prefs.remove("api_key")
 
-            val res = prefs.map { BackupSettingsItem(
-                key = it.key,
-                value = it.value.toString(),
-                type = it.value!!::class.simpleName
-            ) }
+            val res = prefs.mapNotNull { (key, value) ->
+                value?.let {
+                    BackupSettingsItem(
+                        key = key,
+                        value = if (it is Set<*>) Gson().toJson(it) else it.toString(),
+                        type = if (it is Set<*>) "StringSetJson" else it::class.simpleName
+                    )
+                }
+            }
 
             val arr = JsonArray()
             res.forEach {

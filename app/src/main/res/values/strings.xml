@@ -261,6 +261,15 @@
     <string name="backup_created_successfully">Backup file saved successfully</string>
     <string name="appearance">Appearance</string>
     <string name="backup_restore">Backup and restore</string>
+    <string name="backup_restore_summary">Export and restore app settings, downloads and saved data</string>
+    <string name="backup_action_summary">Choose which data categories to include in this backup</string>
+    <string name="backup_format">Backup format</string>
+    <string name="backup_format_summary">Choose JSON, readable text, or the compact KirinYT format</string>
+    <string name="backup_format_json">JSON</string>
+    <string name="backup_format_txt">Plain text (.txt)</string>
+    <string name="backup_format_kyt">KirinYT backup (.kyt)</string>
+    <string name="backup_privacy">Backup privacy</string>
+    <string name="backup_privacy_summary">Backups may contain browser cookies. KYT compresses the data but does not encrypt it. Keep backup files private.</string>
     <string name="socks5_proxy_summary">Use the specified HTTP/HTTPS/SOCKS proxy</string>
     <string name="socks5_proxy">SOCKS5 proxy URL</string>
     <string name="search_suggestions">Search suggestions</string>
@@ -593,14 +602,16 @@
     <!-- Changelog screen -->
     <string name="changelog_header_title">Release history</string>
     <string name="changelog_header_subtitle">What changed across KirinYT versions.</string>
-    <string name="changelog_release_count">%1$d published releases</string>
+    <string name="changelog_release_count">%1$d versions available</string>
+    <string name="changelog_version">Version</string>
+    <string name="changelog_build_badge">BUILD %1$d</string>
     <string name="changelog_loading_count">Syncing releases…</string>
     <string name="changelog_unavailable_count">History unavailable</string>
     <string name="changelog_latest">LATEST</string>
     <string name="changelog_loading">Loading published releases…</string>
     <string name="changelog_load_error">Unable to load release history.</string>
-    <string name="changelog_empty">No published releases found.</string>
-    <string name="changelog_empty_details">Published release notes will appear here.</string>
+    <string name="changelog_empty">No versions are available in this channel.</string>
+    <string name="changelog_empty_details">Switch between Stable and Pre-release to view the other channel.</string>
     <string name="changelog_downloads">Available downloads</string>
     <string name="changelog_asset_checksums">Checksums</string>
     <string name="changelog_release_stable">STABLE</string>

@@ -5,19 +5,21 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateFormat
+import android.text.format.Formatter
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.GridLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.kirinyt.app.R
 import com.kirinyt.app.ui.more.settings.updating.ChangelogRelease
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import com.google.android.material.card.MaterialCardView
 import io.noties.markwon.AbstractMarkwonPlugin
 import io.noties.markwon.Markwon
 import io.noties.markwon.MarkwonConfiguration
@@ -46,10 +48,12 @@ class ChangelogAdapter(
         val version: TextView = itemView.findViewById(R.id.version)
         val date: TextView = itemView.findViewById(R.id.date)
         val latestBadge: TextView = itemView.findViewById(R.id.badge_latest)
+        val buildBadge: TextView = itemView.findViewById(R.id.badge_build)
         val typeBadge: TextView = itemView.findViewById(R.id.badge_type)
+        val notesDivider: View = itemView.findViewById(R.id.notes_divider)
         val content: TextView = itemView.findViewById(R.id.content)
         val assetsTitle: TextView = itemView.findViewById(R.id.assets_title)
-        val assets: ChipGroup = itemView.findViewById(R.id.assets)
+        val assets: GridLayout = itemView.findViewById(R.id.assets)
     }
 
     fun setLatestReleaseTag(tag: String?) {
@@ -67,7 +71,7 @@ class ChangelogAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val release = getItem(position)
-        holder.version.text = release.tag_name
+        holder.version.text = release.displayVersion
         holder.date.text = SimpleDateFormat(
             DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMyyyy"),
             Locale.getDefault()
@@ -75,36 +79,82 @@ class ChangelogAdapter(
 
         holder.latestBadge.visibility =
             if (release.tag_name == latestReleaseTag) View.VISIBLE else View.GONE
+        release.legacyBuildNumber?.let { build ->
+            holder.buildBadge.text = activity.getString(R.string.changelog_build_badge, build)
+            holder.buildBadge.visibility = View.VISIBLE
+        } ?: run {
+            holder.buildBadge.visibility = View.GONE
+        }
         holder.typeBadge.setText(
             if (release.prerelease) R.string.changelog_release_prerelease
             else R.string.changelog_release_stable
         )
 
-        markwon.setMarkdown(
-            holder.content,
-            release.body.orEmpty().ifBlank {
-                activity.getString(R.string.changelog_no_notes)
-            }
-        )
-
-        holder.assets.removeAllViews()
-        release.assets.orEmpty().forEach { asset ->
-            val chip = Chip(activity).apply {
-                text = assetLabel(asset.name)
-                contentDescription = asset.name
-                isCheckable = false
-                isClickable = true
-                isFocusable = true
-                setEnsureMinTouchTargetSize(false)
-                setOnClickListener { openUrl(asset.browser_download_url) }
-            }
-            holder.assets.addView(chip)
+        val showReleaseNotes = !release.prerelease
+        holder.notesDivider.visibility = if (showReleaseNotes) View.VISIBLE else View.GONE
+        holder.content.visibility = if (showReleaseNotes) View.VISIBLE else View.GONE
+        if (showReleaseNotes) {
+            markwon.setMarkdown(
+                holder.content,
+                release.body.orEmpty().ifBlank {
+                    activity.getString(R.string.changelog_no_notes)
+                }
+            )
         }
 
-        val hasAssets = !release.assets.isNullOrEmpty()
-        holder.assetsTitle.visibility = if (hasAssets) View.VISIBLE else View.GONE
-        holder.assets.visibility = if (hasAssets) View.VISIBLE else View.GONE
+        bindAssets(holder, release)
+
     }
+
+    private fun bindAssets(holder: ViewHolder, release: ChangelogRelease) {
+        holder.assets.removeAllViews()
+        val assets = release.assets.orEmpty()
+        val apkCount = assets.count { it.name.endsWith(".apk", ignoreCase = true) }
+        val featuredApkIndex = if (apkCount % 2 == 1) {
+            assets.indexOfFirst { it.name.endsWith(".apk", ignoreCase = true) }
+        } else {
+            -1
+        }
+
+        assets.forEachIndexed { index, asset ->
+            val isApk = asset.name.endsWith(".apk", ignoreCase = true)
+            val title = assetLabel(asset.name)
+            val size = asset.size.takeIf { it > 0L }
+                ?.let { Formatter.formatFileSize(activity, it) }
+                .orEmpty()
+            val card = LayoutInflater.from(activity)
+                .inflate(R.layout.changelog_asset_card, holder.assets, false) as MaterialCardView
+
+            card.findViewById<TextView>(R.id.asset_title).text = title
+            card.findViewById<TextView>(R.id.asset_size).apply {
+                text = size
+                isVisible = size.isNotBlank()
+            }
+            card.contentDescription = listOf(title, size)
+                .filter { it.isNotBlank() }
+                .joinToString(", ")
+            card.setOnClickListener { openUrl(asset.browser_download_url) }
+
+            val span = if (!isApk || index == featuredApkIndex) 2 else 1
+            val params = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED),
+                GridLayout.spec(GridLayout.UNDEFINED, span, GridLayout.FILL, 1f)
+            ).apply {
+                width = 0
+                height = ViewGroup.LayoutParams.WRAP_CONTENT
+                val margin = dp(5)
+                setMargins(margin, margin, margin, margin)
+            }
+            holder.assets.addView(card, params)
+        }
+
+        val hasAssets = assets.isNotEmpty()
+        holder.assetsTitle.isVisible = hasAssets
+        holder.assets.isVisible = hasAssets
+    }
+
+    private fun dp(value: Int): Int =
+        (value * activity.resources.displayMetrics.density + 0.5f).toInt()
 
     private fun assetLabel(fileName: String): String {
         val name = fileName.lowercase(Locale.ROOT)

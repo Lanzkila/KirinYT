@@ -20,7 +20,8 @@ object SettingsRegistry {
         R.xml.downloading_preferences to DownloadSettingsModule,
         R.xml.processing_preferences to ProcessingSettingsModule,
         R.xml.updating_preferences to UpdateSettingsModule,
-        R.xml.advanced_preferences to AdvancedSettingsModule
+        R.xml.advanced_preferences to AdvancedSettingsModule,
+        R.xml.backup_preferences to BackupSettingsModule
     )
 
     fun getModuleForXml(xmlRes: Int) = xmlToModule[xmlRes]

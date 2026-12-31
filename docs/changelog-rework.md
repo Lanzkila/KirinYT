@@ -51,7 +51,9 @@ The repository currently exposes both stable and prerelease releases through Git
 ### 2. Changelog screen
 
 - Keep the existing Settings navigation and toolbar title behavior.
-- Show the release list directly, with no additional category/filter controls.
+- Provide Stable and Pre-release channel filters.
+- Provide a version dropdown populated from every release in the selected channel, newest first.
+- Select the newest version by default and show only that version's release card.
 - Show a loading state, an empty state, or an API/network error state as appropriate.
 - Do not add filter, retry, expand/collapse, or separate external-release action buttons.
 
@@ -60,8 +62,8 @@ The repository currently exposes both stable and prerelease releases through Git
 - Use Material 3 cards that match the existing KirinYT theme.
 - Show the version, published date, and release type clearly.
 - Mark the newest release as **Latest**.
-- Render the release body with Markdown support and readable spacing.
-- Show the full release notes in the card without an expand/collapse button.
+- Render Stable release notes with Markdown support and readable spacing.
+- Never render a release-notes body for Pre-release entries; show version, date, channel and assets only.
 - Keep links in the Markdown body usable.
 
 ### 4. Release assets
@@ -73,10 +75,11 @@ The repository currently exposes both stable and prerelease releases through Git
 
 ### 5. Quality checks
 
-- Verify that the changelog contains no added filter, retry, expand/collapse, or separate GitHub action buttons.
+- Verify Stable/Pre-release filtering, version dropdown ordering and selected-version behavior.
+- Verify Pre-release entries never display release-note bodies.
 - Verify loading, empty, and error states.
 - Verify Markdown links and existing APK asset links.
-- Verify full release notes and RecyclerView recycling.
+- Verify Stable release notes, hidden Pre-release bodies and RecyclerView recycling.
 - Verify light theme, dark theme, and the available accent themes.
 - Run the applicable Android unit tests and build before preparing any APK.
 
@@ -99,13 +102,13 @@ The repository currently exposes both stable and prerelease releases through Git
 - [x] Restored `UpdateUtil.kt` and `database/models/GithubRelease.kt` to their original versions; Changelog uses its own `ChangelogRelease` model and no longer depends on updater code.
 - [x] Rebuilt the Changelog page as a direct release list with loading, empty, and error states only.
 - [x] Rebuilt release entries as Material cards with date, release-type label, latest marker, and full Markdown notes.
-- [x] Kept the Changelog free of new filter, retry, expand/collapse, and separate GitHub action buttons; the pre-existing APK asset links remain available.
+- [x] Kept the Changelog free of retry, expand/collapse, and separate GitHub action buttons; the pre-existing APK asset links remain available.
 - [x] Replaced long raw APK filenames with short architecture labels and retained the original asset URLs.
 - [x] Reused one Markwon renderer per adapter and corrected DiffUtil content comparison.
 
 ### Scope correction
 
-The first implementation included extra filters and actions that were not wanted. Those controls were removed. The Changelog is limited to release information and its existing APK asset links. The shared update lookup was also restored to its original implementation, with a separate fetch path used only by Changelog. The update popup UI and its settings/navigation files were not changed.
+The initial Changelog implementation was a simple unfiltered release list. The later requirement supersedes that layout: the screen now has Stable/Pre-release filters and a version dropdown. The original updater lookup remains separate and unchanged. The update popup UI and its settings/navigation files were not changed.
 
 ### Verification
 
@@ -133,7 +136,7 @@ The earlier release-workflow notes above describe the planned `v1.9.6` pre-relea
 
 - Added a compact release-history header with a live published-release count.
 - Refreshed release cards with a clearer version/date hierarchy and themed Latest, Stable and Pre-release badges.
-- Kept every release body fully visible as Markdown and retained the original GitHub APK/checksum asset links. No filters, expand/collapse controls, retry button or additional GitHub action button were introduced.
+- Kept Stable release bodies fully visible as Markdown and retained the original GitHub APK/checksum asset links. The later update adds Stable/Pre-release filtering and version selection; no expand/collapse, retry or extra GitHub action buttons were added.
 - Changed the release-type label from the narrower BETA wording to PRE-RELEASE, matching GitHub's release flag.
 - Made release body, publication date and assets tolerant of nullable GitHub API fields. The display date falls back from `published_at` to `created_at`.
 - Kept the request independent from `UpdateUtil`, added the GitHub API User-Agent/API version headers, kept the 100-release page size and sort by the effective publication date.
@@ -164,3 +167,13 @@ This source audit confirms that the changelog rework did not replace or detach t
 - [ ] Device check of changelog layout in light/dark and accent themes.
 - [ ] Confirm actual published-release ordering, Markdown rendering and asset downloads.
 - [ ] Device check of the original update notification card, alert dialog, APK download and install hand-off.
+
+
+## Follow-up — 31 December 2026
+
+- Added Stable and Pre-release filters and a version dropdown. The dropdown is populated from all releases in the selected channel, newest first.
+- The selected version is displayed as a three-component version (for example, `1.2.3`). Legacy numbered builds remain distinguishable in the dropdown as `1.2.3 · Build 3`, without creating a fourth version component.
+- Stable entries show their release notes. Pre-release entries show version, date and APK/checksum assets only; the release body is hidden.
+- Updated the release workflow to generate only three-component version tags. Legacy four-component and `-beta` tags are read only to calculate the next version; the workflow will no longer create them.
+- Pre-release GitHub Releases are published with an empty body. Stable publication and promotion still require the curated `release-notes/vX.Y.Z.md` file.
+- Legacy published release records remain available, but their Pre-release note bodies are not rendered in the app.

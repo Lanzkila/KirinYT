@@ -1623,4 +1623,16 @@
         <item>external</item>
     </string-array>
 
+
+    <string-array name="backup_format_entries">
+        <item>@string/backup_format_json</item>
+        <item>@string/backup_format_txt</item>
+        <item>@string/backup_format_kyt</item>
+    </string-array>
+
+    <string-array name="backup_format_values">
+        <item>json</item>
+        <item>txt</item>
+        <item>kyt</item>
+    </string-array>
 </resources>

@@ -1,13 +1,16 @@
 package com.kirinyt.app.ui.theme
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -107,17 +110,45 @@ fun KirinHeroPanel(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
+    val configuration = LocalConfiguration.current
+    val isDarkTheme = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+    val heroGradient = if (isDarkTheme) {
+        listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
+    } else {
+        listOf(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.surface
+        )
+    }
+    val heroEyebrowColor = if (isDarkTheme) KirinBrand.Jade else MaterialTheme.colorScheme.primary
+    val heroTitleColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
+    val heroSubtitleColor = if (isDarkTheme) Color(0xFFD2D9DE) else MaterialTheme.colorScheme.onSurfaceVariant
+
+    val heroContainerColor = if (isDarkTheme) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val heroBorder = if (isDarkTheme) {
+        null
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
     Card(
         modifier = modifier.fillMaxWidth().animateContentSize(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(containerColor = heroContainerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = heroBorder
     ) {
         Row(
             modifier = Modifier
                 .background(
                     Brush.linearGradient(
-                        listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
+                        heroGradient
                     )
                 )
                 .padding(horizontal = 18.dp, vertical = 18.dp),
@@ -126,20 +157,20 @@ fun KirinHeroPanel(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "MEDIA WORKSPACE",
-                    color = KirinBrand.Jade,
+                    color = heroEyebrowColor,
                     style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 1.2.sp
                 )
                 Spacer(Modifier.height(7.dp))
                 Text(
                     text = title,
-                    color = Color.White,
+                    color = heroTitleColor,
                     style = MaterialTheme.typography.headlineMedium
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    color = Color(0xFFD2D9DE),
+                    color = heroSubtitleColor,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -198,7 +229,7 @@ fun KirinActionCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = CardDefaults.outlinedCardBorder()
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),

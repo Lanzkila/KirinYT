@@ -78,6 +78,7 @@ class SettingsActivity : BaseActivity(), SettingHost {
         R.xml.processing_preferences to R.id.processingSettingsFragment,
         R.xml.updating_preferences to R.id.updateSettingsFragment,
         R.xml.advanced_preferences to R.id.advancedSettingsFragment,
+        R.xml.backup_preferences to R.id.backupSettingsFragment,
     )
     fun getDestinationIdForXml(xmlRes: Int): Int = xmlToNavId[xmlRes] ?: R.id.mainSettingsFragment
 

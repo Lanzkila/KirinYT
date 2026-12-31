@@ -2,6 +2,7 @@
 
     <style name="BaseTheme" parent="Theme.Material3.Light.NoActionBar">
         <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:windowBackground">?android:attr/colorBackground</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="alertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
         <item name="dialogCornerRadius">28dp</item>
