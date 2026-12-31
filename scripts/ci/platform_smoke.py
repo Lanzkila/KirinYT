@@ -83,7 +83,7 @@ def find_android_apk(apk_dir: pathlib.Path) -> pathlib.Path:
         try:
             with zipfile.ZipFile(apk) as archive:
                 names = set(archive.namelist())
-                # Python is a zipped runtime; aria2c 3.1.0 is a standalone
+                # Python is a zipped runtime; aria2c 3.1.5 is a standalone
                 # static executable and intentionally has no .zip.so payload.
                 has_python = (
                     "lib/x86_64/libpython.so" in names
@@ -137,7 +137,7 @@ def validate_runtime_apk(apk_path: pathlib.Path, runtime: str) -> None:
         check_elf_x86_64(archive.read(executable), f"{apk_path.name}:{executable}")
 
         # Python's standard library is delivered in libpython.zip.so.
-        # aria2c 3.1.0 is statically linked and only ships libaria2c.so.
+        # aria2c 3.1.5 is statically linked and only ships libaria2c.so.
         payload_present = payload in names
         if runtime == "python" and not payload_present:
             raise RuntimeError(f"{apk_path.name} is missing Python runtime archive: {payload}")
