@@ -207,6 +207,14 @@
     <string name="format_source">Formats source</string>
     <string name="video_recommendations">Video recommendations</string>
     <string name="video_recommendations_summary">Get recommended videos on the home screen</string>
+    <string name="home_feed_refresh_failed">Couldn’t refresh Home feed. Your previous videos are still shown. Pull down to try again.</string>
+    <string name="custom_home_recommendation_input_hint">Enter one YouTube video, playlist, channel URL or yt-dlp search query per line. Home combines the results from every source.</string>
+    <string name="custom_home_recommendation_no_sources">No Custom sources configured. Add one source per line.</string>
+    <string name="custom_home_recommendation_no_results">No videos could be loaded from the Custom sources. Check the URLs, availability and YouTube cookies for private content.</string>
+    <plurals name="custom_home_recommendation_sources_count">
+        <item quantity="one">%d source configured · Home combines its videos</item>
+        <item quantity="other">%d sources configured · Home combines their videos</item>
+    </plurals>
     <string name="preferred_search_engine">Preferred search engine</string>
     <string name="preferred_search_engine_summary">The search engine to use for in-app searches</string>
     <string name="format_filtering_hint">All items must be of the same type to use this option</string>
@@ -604,12 +612,20 @@
     <string name="changelog_header_subtitle">What changed across KirinYT versions.</string>
     <string name="changelog_release_count">%1$d versions available</string>
     <string name="changelog_version">Version</string>
+    <string name="changelog_version_family">Version family</string>
+    <string name="changelog_build">Build</string>
+    <string name="changelog_family_build_count">%1$s · %2$d builds</string>
+    <string name="changelog_build_option">Build %1$d</string>
+    <string name="changelog_build_beta_option">Build %1$d · Beta</string>
+    <string name="changelog_base_release">Base release</string>
+    <string name="changelog_beta_base_release">Beta release</string>
     <string name="changelog_build_badge">BUILD %1$d</string>
     <string name="changelog_loading_count">Syncing releases…</string>
     <string name="changelog_unavailable_count">History unavailable</string>
     <string name="changelog_latest">LATEST</string>
     <string name="changelog_loading">Loading published releases…</string>
     <string name="changelog_load_error">Unable to load release history.</string>
+    <string name="changelog_retry">Retry</string>
     <string name="changelog_empty">No versions are available in this channel.</string>
     <string name="changelog_empty_details">Switch between Stable and Pre-release to view the other channel.</string>
     <string name="changelog_downloads">Available downloads</string>
@@ -662,4 +678,6 @@
     <string name="player_design_summary">Choose the layout for the playback controls.</string>
     <string name="fullscreen">Enter fullscreen</string>
     <string name="exit_fullscreen">Exit fullscreen</string>
+    <string name="switch_to_grid">Switch to grid view</string>
+    <string name="switch_to_list">Switch to list view</string>
 </resources>

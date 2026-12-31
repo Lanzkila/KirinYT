@@ -42,6 +42,7 @@ class SettingsActivity : BaseActivity(), SettingHost {
     private lateinit var settingViewModel: SettingsViewModel
     private lateinit var navController: NavController
     private lateinit var searchAdapter: SettingsSearchAdapter
+    private var searchActionEnabled = false
 
     private lateinit var installLauncher: ActivityResultLauncher<Intent>
 
@@ -90,6 +91,20 @@ class SettingsActivity : BaseActivity(), SettingHost {
         settingViewModel = ViewModelProvider(this)[SettingsViewModel::class.java]
         setContentView(binding.root)
 
+        binding.settingsToolbar.inflateMenu(R.menu.settings_menu)
+        binding.settingsToolbar.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.search) {
+                binding.searchView.show()
+                true
+            } else {
+                false
+            }
+        }
+
+        binding.appBar.addOnOffsetChangedListener(AppBarLayout.OnOffsetChangedListener { _, _ ->
+            updateSearchActionVisibility()
+        })
+
         installLauncher = ApkInstallUtil.registerInstallLauncher(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.appBar) { v, insets ->
@@ -114,10 +129,11 @@ class SettingsActivity : BaseActivity(), SettingHost {
         val listener =
             NavController.OnDestinationChangedListener { controller, destination, arguments ->
                 if (destination.id == R.id.mainSettingsFragment) {
-                    if (binding.collapsingToolbar.title != getString(R.string.settings)) {
-                        changeTopAppbarTitle(getString(R.string.settings), false)
-                        settingViewModel.indexSearchSettings()
-                    }
+                    changeTopAppbarTitle(getString(R.string.settings), false)
+                    settingViewModel.indexSearchSettings()
+                } else {
+                    searchActionEnabled = false
+                    binding.settingsToolbar.menu.findItem(R.id.search)?.isVisible = false
                 }
             }
 
@@ -199,7 +215,30 @@ class SettingsActivity : BaseActivity(), SettingHost {
     }
 
     fun changeTopAppbarTitle(text: String, hideSearch: Boolean = true) {
-        if (this::binding.isInitialized) binding.collapsingToolbar.title = text
-        binding.searchBar.isVisible = !hideSearch
+        if (this::binding.isInitialized) {
+            binding.collapsingToolbar.title = text
+            binding.searchBar.isVisible = !hideSearch
+            searchActionEnabled = !hideSearch
+            updateSearchActionVisibility()
+        }
+    }
+
+    private fun updateSearchActionVisibility() {
+        if (!this::binding.isInitialized) return
+
+        val searchItem = binding.settingsToolbar.menu.findItem(R.id.search) ?: return
+        if (!searchActionEnabled || !binding.searchBar.isVisible) {
+            searchItem.isVisible = false
+            return
+        }
+
+        val searchLocation = IntArray(2)
+        val toolbarLocation = IntArray(2)
+        binding.searchBar.getLocationOnScreen(searchLocation)
+        binding.settingsToolbar.getLocationOnScreen(toolbarLocation)
+
+        val searchBottom = searchLocation[1] + binding.searchBar.height
+        val toolbarBottom = toolbarLocation[1] + binding.settingsToolbar.height
+        searchItem.isVisible = searchBottom <= toolbarBottom
     }
 }

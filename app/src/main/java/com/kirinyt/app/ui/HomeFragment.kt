@@ -13,6 +13,8 @@ import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.transition.ChangeBounds
+import android.transition.TransitionManager
 import android.util.Log
 import android.util.Patterns
 import android.view.LayoutInflater
@@ -38,6 +40,9 @@ import androidx.core.view.forEach
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.ViewModelProvider
@@ -47,6 +52,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.kirinyt.app.MainActivity
 import com.kirinyt.app.R
 import com.kirinyt.app.database.enums.DownloadType
@@ -76,6 +82,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.search.SearchBar
 import com.google.android.material.search.SearchView
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -122,6 +129,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     private var chipGroupDivider: View? = null
     private var queriesChipGroup: ChipGroup? = null
     private var recyclerView: RecyclerView? = null
+    private var homeSwipeRefresh: SwipeRefreshLayout? = null
     private var searchSuggestionsRecyclerView: RecyclerView? = null
     private var uiHandler: Handler? = null
     private var quickLaunchSheet = false
@@ -129,6 +137,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     private var actionMode: ActionMode? = null
     private var appBarLayout: AppBarLayout? = null
     private var homeHeader: ComposeView? = null
+    private var homeGridLayout by mutableStateOf(false)
     private var loadingItems: Boolean = false
     private var queryList = mutableListOf<String>()
 
@@ -161,6 +170,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         downloadQueue = ArrayList()
 
         sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+        homeGridLayout = sharedPreferences?.getBoolean("home_grid_layout", false) ?: false
 
         //initViews
         searchBar = view.findViewById(R.id.search_bar)
@@ -182,7 +192,11 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
             )
             setContent {
                 KirinTheme {
-                    KirinHomeHeader(logoResource = R.drawable.kirinyt_readme_logo)
+                    KirinHomeHeader(
+                        logoResource = R.drawable.kirinyt_readme_logo,
+                        isGridLayout = homeGridLayout,
+                        onToggleLayout = { toggleHomeLayout() }
+                    )
                 }
             }
         }
@@ -193,7 +207,8 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                 requireActivity()
             )
         recyclerView = view.findViewById(R.id.recyclerViewHome)
-        recyclerView?.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
+        homeSwipeRefresh = view.findViewById(R.id.home_swipe_refresh)
+        recyclerView?.layoutManager = createHomeLayoutManager()
         recyclerView?.adapter = homeAdapter
         recyclerView?.enableFastScroll()
 
@@ -214,6 +229,43 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         val progressBar = view.findViewById<View>(R.id.progress)
 
         resultViewModel = ViewModelProvider(requireActivity())[ResultViewModel::class.java]
+
+        homeSwipeRefresh?.apply {
+            setOnChildScrollUpCallback { _, _ ->
+                recyclerView?.canScrollVertically(-1) == true
+            }
+            setColorSchemeColors(
+                MaterialColors.getColor(view, com.google.android.material.R.attr.colorPrimary)
+            )
+            setProgressBackgroundColorSchemeColor(
+                MaterialColors.getColor(view, com.google.android.material.R.attr.colorSurface)
+            )
+            setOnRefreshListener {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    try {
+                        resultViewModel.refreshHomeRecommendations()
+                    } finally {
+                        homeSwipeRefresh?.isRefreshing = resultViewModel.homeFeedRefreshing.value
+                    }
+                }
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            resultViewModel.homeFeedRefreshing.collectLatest { refreshing ->
+                homeSwipeRefresh?.isRefreshing = refreshing
+            }
+        }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            resultViewModel.homeFeedRefreshErrors.collectLatest {
+                Snackbar.make(
+                    view,
+                    R.string.home_feed_refresh_failed,
+                    Snackbar.LENGTH_LONG
+                ).show()
+            }
+        }
 
         lifecycleScope.launch {
             resultViewModel.paginatedItems.collectLatest {
@@ -462,6 +514,44 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         }
     }
 
+    private fun createHomeLayoutManager(): GridLayoutManager {
+        val spanCount = if (homeGridLayout) {
+            maxOf(2, resources.getInteger(R.integer.grid_size))
+        } else {
+            1
+        }
+        return GridLayoutManager(requireContext(), spanCount)
+    }
+
+    private fun toggleHomeLayout() {
+        val list = recyclerView ?: return
+        val currentLayoutManager = list.layoutManager as? GridLayoutManager
+        val firstVisiblePosition = currentLayoutManager
+            ?.findFirstVisibleItemPosition()
+            ?.coerceAtLeast(0) ?: 0
+        val firstVisibleOffset = currentLayoutManager
+            ?.findViewByPosition(firstVisiblePosition)
+            ?.top ?: 0
+
+        homeGridLayout = !homeGridLayout
+        sharedPreferences?.edit()
+            ?.putBoolean("home_grid_layout", homeGridLayout)
+            ?.apply()
+
+        val nextLayoutManager = createHomeLayoutManager()
+        TransitionManager.beginDelayedTransition(
+            list,
+            ChangeBounds().apply { duration = 300L }
+        )
+        list.layoutManager = nextLayoutManager
+        list.post {
+            nextLayoutManager.scrollToPositionWithOffset(
+                firstVisiblePosition,
+                firstVisibleOffset
+            )
+        }
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     private fun initMenu() {
         val queriesConstraint = requireView().findViewById<ConstraintLayout>(R.id.queries_constraint)
@@ -565,7 +655,9 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                             resultViewModel.cancelParsingQueries()
                         }
                     }
-                    resultViewModel.getHomeRecommendations()
+                    lifecycleScope.launch {
+                        resultViewModel.refreshHomeRecommendations()
+                    }
                     searchBar!!.setText("")
                     showDownloadAllFab = false
                     downloadAllFab!!.visibility = GONE
@@ -729,32 +821,43 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     }
 
     private fun startSearch() {
-        lifecycleScope.launch(Dispatchers.IO){
-            resultViewModel.deleteAll()
-            if(sharedPreferences!!.getBoolean("quick_download", false) || sharedPreferences!!.getString("preferred_download_type", "video") == "command"){
-                if (queryList.size == 1 && Patterns.WEB_URL.matcher(queryList.first()).matches()){
-                    if (sharedPreferences!!.getBoolean("download_card", true)) {
-                        withContext(Dispatchers.Main){
-                            showSingleDownloadSheet(
-                                resultItem = downloadViewModel.createEmptyResultItem(queryList.first()),
-                                type = DownloadType.valueOf(sharedPreferences!!.getString("preferred_download_type", "video")!!)
-                            )
-                        }
-                    } else {
+        val preferredDownloadType = sharedPreferences!!.getString("preferred_download_type", "video")!!
+        val shouldQuickDownload = sharedPreferences!!.getBoolean("quick_download", false) ||
+            preferredDownloadType == "command"
+        val singleUrl = queryList.singleOrNull()
+            ?.takeIf { Patterns.WEB_URL.matcher(it).matches() }
+
+        if (shouldQuickDownload && singleUrl != null) {
+            lifecycleScope.launch(Dispatchers.Main.immediate) {
+                resultViewModel.deleteAll()
+                val downloadType = DownloadType.valueOf(preferredDownloadType)
+
+                if (sharedPreferences!!.getBoolean("download_card", true)) {
+                    showSingleDownloadSheet(
+                        resultItem = downloadViewModel.createEmptyResultItem(singleUrl),
+                        type = downloadType
+                    )
+                } else {
+                    withContext(Dispatchers.IO) {
                         val downloadItem = downloadViewModel.createDownloadItemFromResult(
-                            result = downloadViewModel.createEmptyResultItem(queryList.first()),
-                            givenType = DownloadType.valueOf(sharedPreferences!!.getString("preferred_download_type", "video")!!)
+                            result = downloadViewModel.createEmptyResultItem(singleUrl),
+                            givenType = downloadType
                         )
                         downloadViewModel.queueDownloads(listOf(downloadItem))
                     }
-
-                }else{
-                    resultViewModel.parseQueries(queryList){}
                 }
-            }else{
-                resultViewModel.parseQueries(queryList){}
             }
+            return
         }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            resultViewModel.deleteAll()
+            resultViewModel.parseQueries(queryList) {}
+        }
+    }
+
+    fun openSearchView() {
+        searchBar?.performClick()
     }
 
     fun scrollToTop() {

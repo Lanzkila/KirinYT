@@ -50,14 +50,19 @@ jobs:
 
       - name: Download x86_64 helper runtime APKs
         shell: bash
+        env:
+          PYTHON_PACKAGE_VERSION: "3.14.10"
+          ARIA2C_PACKAGE_VERSION: "3.1.5"
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 \
             --output "$RUNNER_TEMP/python-x86_64.apk" \
-            https://github.com/deniscerri/ytdlnis-packages/releases/download/python-3.14.6/app-x86_64-release.apk
+            "https://github.com/deniscerri/ytdlnis-packages/releases/download/python-${PYTHON_PACKAGE_VERSION}/app-python-x86_64-release.apk"
           curl --fail --location --retry 3 \
             --output "$RUNNER_TEMP/aria2c-x86_64.apk" \
-            https://github.com/deniscerri/ytdlnis-packages/releases/download/aria2c-3.1.0/app-aria2c-x86_64-release.apk
+            "https://github.com/deniscerri/ytdlnis-packages/releases/download/aria2c-${ARIA2C_PACKAGE_VERSION}/app-aria2c-x86_64-release.apk"
+          test -s "$RUNNER_TEMP/python-x86_64.apk"
+          test -s "$RUNNER_TEMP/aria2c-x86_64.apk"
 
       - name: Install host aria2c for downloader integration test
         run: |

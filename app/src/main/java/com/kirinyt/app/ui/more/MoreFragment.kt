@@ -21,7 +21,7 @@ import com.kirinyt.app.R
 import com.kirinyt.app.database.viewmodel.DownloadViewModel
 import com.kirinyt.app.ui.more.settings.SettingsActivity
 import com.kirinyt.app.ui.more.terminal.TerminalActivity
-import com.kirinyt.app.ui.player.KirinPlayerActivity
+// import com.kirinyt.app.ui.player.KirinPlayerActivity
 import com.kirinyt.app.ui.theme.KirinBrand
 import com.kirinyt.app.ui.theme.KirinTheme
 import com.kirinyt.app.util.NavbarUtil
@@ -61,20 +61,20 @@ class MoreFragment : Fragment() {
         val navController = findNavController()
 
         val sections = listOf(
-            KirinMoreSection(
-                title = getString(R.string.kirin_player),
-                subtitle = "Playback",
-                actions = listOf(
-                    KirinMoreAction(
-                        title = getString(R.string.kirin_player),
-                        description = "Play local audio and video with the Kirin player.",
-                        iconResource = R.drawable.ic_music,
-                        accent = KirinBrand.Jade
-                    ) {
-                        startActivity(Intent(requireContext(), KirinPlayerActivity::class.java))
-                    }
-                )
-            ),
+//             KirinMoreSection(
+//                 title = getString(R.string.kirin_player),
+//                 subtitle = "Playback",
+//                 actions = listOf(
+//                     KirinMoreAction(
+//                         title = getString(R.string.kirin_player),
+//                         description = "Play local audio and video with the Kirin player.",
+//                         iconResource = R.drawable.ic_music,
+//                         accent = KirinBrand.Jade
+//                     ) {
+//                         startActivity(Intent(requireContext(), KirinPlayerActivity::class.java))
+//                     }
+//                 )
+//             ),
             KirinMoreSection(
                 title = getString(R.string.downloads),
                 subtitle = "Manage your media tasks and completed files.",

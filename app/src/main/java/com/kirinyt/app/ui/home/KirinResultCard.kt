@@ -2,6 +2,7 @@ package com.kirinyt.app.ui.home
 
 import android.graphics.Color as AndroidColor
 import android.widget.ImageView
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -54,6 +55,7 @@ internal fun KirinResultCard(
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .animateContentSize()
             .padding(horizontal = 10.dp, vertical = 8.dp)
             .combinedClickable(onClick = onOpen, onLongClick = onLongPress),
         shape = RoundedCornerShape(20.dp),

@@ -15,6 +15,7 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.isVisible
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.paging.PagingDataAdapter
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
@@ -42,6 +43,12 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
     private val activity: Activity
     private val sharedPreferences: SharedPreferences
     var useDownloadCardDesign: Boolean = false
+    var isGridLayout: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            notifyDataSetChanged()
+        }
 
     init {
         checkedItems = mutableSetOf()
@@ -75,7 +82,7 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
 
     override fun getItemViewType(position: Int): Int {
         val item = getItem(position) ?: return TYPE_STANDARD_SINGLE
-        if (useDownloadCardDesign) {
+        if (useDownloadCardDesign && !isGridLayout) {
             return if (item.downloadPath.size == 1) {
                 TYPE_DOWNLOAD_CARD_SINGLE
             } else {
@@ -108,6 +115,14 @@ class HistoryPaginatedAdapter(onItemClickListener: OnItemClickListener, activity
         val uiHandler = Handler(Looper.getMainLooper())
 
         if (getItemViewType(position) == TYPE_STANDARD_SINGLE || getItemViewType(position) == TYPE_STANDARD_MULTIPLE) {
+            holder.itemView.findViewById<View>(R.id.history_card_container)?.let { container ->
+                val params = container.layoutParams as? ConstraintLayout.LayoutParams
+                if (params != null) {
+                    params.dimensionRatio = if (isGridLayout) "H,1.25:1" else "H,2.5:1"
+                    container.layoutParams = params
+                }
+            }
+
             val thumbnail = card.findViewById<ImageView>(R.id.downloads_image_view)
 
             // THUMBNAIL ----------------------------------

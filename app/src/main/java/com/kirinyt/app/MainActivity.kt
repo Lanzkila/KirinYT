@@ -167,8 +167,14 @@ class MainActivity : BaseActivity() {
                 navController.graph = graph
             }
             applyNavBarStyle()
-            // Keep only the custom rounded-square selected background; hide Material's built-in indicator.
-            setItemActiveIndicatorEnabled(false)
+            if (this is BottomNavigationView) {
+                // Use the Material 3 moving pill indicator inside the floating navigation container.
+                setItemActiveIndicatorEnabled(true)
+                setItemHorizontalTranslationEnabled(false)
+            } else {
+                // Keep the existing NavigationRail appearance on landscape and large screens.
+                setItemActiveIndicatorEnabled(false)
+            }
 
             val showingDownloadQueue = NavbarUtil.getNavBarItems(this@MainActivity).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
 
@@ -177,7 +183,7 @@ class MainActivity : BaseActivity() {
                 when (it.itemId) {
                     R.id.homeFragment -> {
                         kotlin.runCatching {
-                            (navHostFragment.childFragmentManager.primaryNavigationFragment!! as HomeFragment).scrollToTop()
+                            (navHostFragment.childFragmentManager.primaryNavigationFragment!! as HomeFragment).openSearchView()
                         }
                     }
                     R.id.historyFragment -> {
