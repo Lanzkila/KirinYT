@@ -195,6 +195,7 @@ class UpdateUtil(var context: Context) {
         var updatingYTDL = false
         var updatingApp = false
     }
+}
 
 /**
  * Selects an application release using GitHub's prerelease metadata and numeric
@@ -216,11 +217,11 @@ internal object UpdateReleaseSelector {
 
         val stableRelease = candidates
             .filterNot { isPrerelease(it.release) }
-            .maxWithOrNull(::compareParsedReleases)
+            .maxWithOrNull(Comparator(::compareParsedReleases))
             ?.release
         val prerelease = candidates
             .filter { isPrerelease(it.release) }
-            .maxWithOrNull(::compareParsedReleases)
+            .maxWithOrNull(Comparator(::compareParsedReleases))
             ?.release
 
         fun isNewer(release: GithubRelease): Boolean {
@@ -280,6 +281,4 @@ internal object UpdateReleaseSelector {
         val secondPublished = second.release.published_at.time
         return firstPublished.compareTo(secondPublished)
     }
-}
-
 }
