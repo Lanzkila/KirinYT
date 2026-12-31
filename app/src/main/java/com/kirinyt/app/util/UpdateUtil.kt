@@ -34,59 +34,33 @@ class UpdateUtil(var context: Context) {
         Pair<String, RuntimeManager.UpdateChannel>("master", RuntimeManager.UpdateChannel.MASTER)
     )
 
-    private fun String.tagNameToVersionNumber() : Int {
-        return this.replace("-beta", "").replace(".", "").padEnd(10,'0').toInt()
-    }
-
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
-    fun tryGetNewVersion() : Result<GithubRelease> {
-        try {
-            val skippedVersions = sharedPreferences.getString("skip_updates", "")?.split(",")?.distinct()?.toMutableList() ?: mutableListOf()
-            val res = getGithubReleases()
+    fun tryGetNewVersion(): Result<GithubRelease> {
+        return try {
+            val skippedVersions = sharedPreferences.getString("skip_updates", "")
+                ?.split(",")
+                ?.distinct()
+                .orEmpty()
+            val releases = getGithubReleases()
 
-            if (res.isEmpty()){
+            if (releases.isEmpty()) {
                 return Result.failure(Error(context.getString(R.string.network_error)))
             }
 
-            val currentVersion = BuildConfig.VERSION_NAME
-            val currentVerNumber = currentVersion.tagNameToVersionNumber()
+            val selectedRelease = UpdateReleaseSelector.findUpdate(
+                releases = releases,
+                currentVersion = BuildConfig.VERSION_NAME,
+                includePrereleases = sharedPreferences.getBoolean("update_beta", false)
+            )
 
-            val useBeta = sharedPreferences.getBoolean("update_beta", false)
-            var isInLatest = true
-
-            var v: GithubRelease
-            if (useBeta) {
-                v = res.firstOrNull { it.tag_name.contains("beta", true) } ?: res.first()
-                val stableV = res.first { !it.tag_name.contains("beta", true) }
-
-                val incomingVerNumber = v.tag_name.removePrefix("v").tagNameToVersionNumber()
-                val incomingStableVerNumber = stableV.tag_name.removePrefix("v").tagNameToVersionNumber()
-
-                //if in beta but latest stable higher
-                if (currentVerNumber < incomingStableVerNumber) {
-                    isInLatest = false
-                    v = stableV
-                }else{
-                    isInLatest = currentVerNumber >= incomingVerNumber
-                }
-            }else {
-                v = res.first { !it.tag_name.contains("beta", true) }
-                val incomingVerNumber = v.tag_name.removePrefix("v").tagNameToVersionNumber()
-
-                //if current version is beta but wants to downgrade to stable, allow it
-                isInLatest = if (currentVersion.contains("beta", true)) {
-                    false
-                }else {
-                    currentVerNumber >= incomingVerNumber
-                }
+            if (selectedRelease == null || skippedVersions.contains(selectedRelease.tag_name)) {
+                Result.failure(Error(context.getString(R.string.you_are_in_latest_version)))
+            } else {
+                Result.success(selectedRelease)
             }
-
-            if (skippedVersions.contains(v.tag_name)) isInLatest = true
-            if (isInLatest) return Result.failure(Error(context.getString(R.string.you_are_in_latest_version)))
-            return Result.success(v)
-        }catch (e: Exception){
-            e.printStackTrace()
-            return Result.failure(e)
+        } catch (error: Exception) {
+            Log.e(tag, "Unable to check for app updates", error)
+            Result.failure(error)
         }
     }
 
@@ -221,4 +195,91 @@ class UpdateUtil(var context: Context) {
         var updatingYTDL = false
         var updatingApp = false
     }
+
+/**
+ * Selects an application release using GitHub's prerelease metadata and numeric
+ * version components. GitHub release titles are not a reliable channel flag:
+ * a release such as v1.9.8 can be a Pre-release without containing "beta".
+ */
+internal object UpdateReleaseSelector {
+
+    fun findUpdate(
+        releases: List<GithubRelease>,
+        currentVersion: String,
+        includePrereleases: Boolean
+    ): GithubRelease? {
+        val current = parseVersion(currentVersion) ?: return null
+        val candidates = releases.mapNotNull { release ->
+            parseVersion(release.tag_name)?.let { ParsedRelease(release, it) }
+        }
+        if (candidates.isEmpty()) return null
+
+        val stableRelease = candidates
+            .filterNot { isPrerelease(it.release) }
+            .maxWithOrNull(::compareParsedReleases)
+            ?.release
+        val prerelease = candidates
+            .filter { isPrerelease(it.release) }
+            .maxWithOrNull(::compareParsedReleases)
+            ?.release
+
+        fun isNewer(release: GithubRelease): Boolean {
+            val version = parseVersion(release.tag_name) ?: return false
+            return compareVersions(version, current) > 0
+        }
+
+        if (includePrereleases) {
+            // Prefer a newer Stable release; otherwise offer the newest opted-in
+            // Pre-release. This matches YTDLnis' update-channel behavior.
+            return stableRelease?.takeIf(::isNewer)
+                ?: prerelease?.takeIf(::isNewer)
+        }
+
+        // When leaving a beta build, allow returning to Stable even when its
+        // numeric version is equal to or lower than the installed beta version.
+        if (currentVersion.contains("beta", ignoreCase = true)) {
+            return stableRelease
+        }
+
+        return stableRelease?.takeIf(::isNewer)
+    }
+
+    private data class ParsedRelease(
+        val release: GithubRelease,
+        val version: List<Int>
+    )
+
+    private fun isPrerelease(release: GithubRelease): Boolean =
+        release.prerelease || release.tag_name.contains("beta", ignoreCase = true)
+
+    private fun parseVersion(tag: String): List<Int>? {
+        val numericVersion = tag.removePrefix("v").substringBefore("-")
+        if (numericVersion.isBlank()) return null
+
+        val components = numericVersion.split(".")
+        if (components.isEmpty()) return null
+        return components.map { component ->
+            component.toIntOrNull() ?: return null
+        }
+    }
+
+    private fun compareVersions(first: List<Int>, second: List<Int>): Int {
+        for (index in 0 until maxOf(first.size, second.size)) {
+            val difference = first.getOrElse(index) { 0 }
+                .compareTo(second.getOrElse(index) { 0 })
+            if (difference != 0) return difference
+        }
+        return 0
+    }
+
+    private fun compareParsedReleases(first: ParsedRelease, second: ParsedRelease): Int {
+        val versionComparison = compareVersions(first.version, second.version)
+        if (versionComparison != 0) return versionComparison
+
+        val firstPublished = first.release.published_at.time
+        val secondPublished = second.release.published_at.time
+        return firstPublished.compareTo(secondPublished)
+    }
+}
+
 }
