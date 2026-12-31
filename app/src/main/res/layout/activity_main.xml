@@ -54,6 +54,7 @@
         android:elevation="8dp"
         app:labelVisibilityMode="labeled"
         app:itemBackground="@drawable/kirin_nav_item_background"
+        app:itemActiveIndicatorEnabled="false"
         app:itemIconSize="24dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
