@@ -71,54 +71,6 @@
 
                     </com.google.android.material.chip.ChipGroup>
 
-                    <View style="@style/Divider.Vertical"/>
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content">
-
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/sortChip"
-                            style="@style/Widget.Material3.Chip.Assist"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/sort_by"
-                            app:chipIcon="@drawable/ic_down" />
-
-                    </com.google.android.material.chip.ChipGroup>
-
-                    <View style="@style/Divider.Vertical"/>
-
-                    <com.google.android.material.chip.ChipGroup
-                        android:layout_width="wrap_content"
-                        app:selectionRequired="false"
-                        app:singleSelection="true"
-                        android:layout_height="wrap_content">
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/audio_chip"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/audio"/>
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/video_chip"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/video"/>
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/command_chip"
-                            style="@style/Widget.Material3.Chip.Filter"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/command"/>
-
-                    </com.google.android.material.chip.ChipGroup>
-
                 </LinearLayout>
 
             </HorizontalScrollView>
@@ -158,6 +110,20 @@
     <include layout="@layout/no_results"
         android:visibility="gone" />
 
+
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/download_filter_fab"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="20dp"
+        android:contentDescription="Download filters"
+        android:visibility="gone"
+        app:backgroundTint="?attr/colorPrimaryContainer"
+        app:tint="?attr/colorOnPrimaryContainer"
+        app:srcCompat="@drawable/baseline_filter_alt_24"
+        app:elevation="6dp" />
 
     <include
         android:id="@+id/no_results"
