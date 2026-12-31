@@ -183,7 +183,7 @@ class MainActivity : BaseActivity() {
                 when (it.itemId) {
                     R.id.homeFragment -> {
                         kotlin.runCatching {
-                            (navHostFragment.childFragmentManager.primaryNavigationFragment!! as HomeFragment).scrollToTop()
+                            (navHostFragment.childFragmentManager.primaryNavigationFragment!! as HomeFragment).openSearchView()
                         }
                     }
                     R.id.historyFragment -> {

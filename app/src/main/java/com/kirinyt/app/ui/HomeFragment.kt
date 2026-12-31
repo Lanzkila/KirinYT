@@ -849,6 +849,10 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         }
     }
 
+    fun openSearchView() {
+        searchBar?.performClick()
+    }
+
     fun scrollToTop() {
         recyclerView!!.scrollToPosition(0)
         runCatching { (searchBar!!.parent as AppBarLayout).setExpanded(true, true) }
