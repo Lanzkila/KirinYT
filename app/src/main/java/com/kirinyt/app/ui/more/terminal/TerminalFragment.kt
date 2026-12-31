@@ -68,7 +68,7 @@ class TerminalFragment : Fragment() {
     private var sessionId: String? = null
 
     private fun terminalZoom(): Int {
-        val zoom = sharedPreferences.getFloat("terminal_text_zoom", 35f)
+        val zoom = sharedPreferences.getFloat("terminal_text_zoom", 16f)
         return if (zoom.isFinite()) zoom.coerceIn(10f, 37f).toInt() else 35
     }
 
