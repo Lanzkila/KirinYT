@@ -2794,10 +2794,12 @@ object UiUtil {
         var tmpDownloadJob: Job? = null
 
         val skippedVersions = preferences.getString("skip_updates", "")?.split(",")?.distinct()?.toMutableList() ?: mutableListOf()
+        val releaseNotes = v.body?.takeIf { it.isNotBlank() }
+            ?: context.getString(R.string.changelog_no_notes)
 
         val updateDialog = MaterialAlertDialogBuilder(context)
             .setTitle(v.tag_name)
-            .setMessage(v.body)
+            .setMessage(releaseNotes)
             .setCancelable(false)
             .setIcon(R.drawable.ic_update_app)
             .setNeutralButton(R.string.ignore){ d: DialogInterface?, _:Int ->
@@ -2812,17 +2814,18 @@ object UiUtil {
             .setPositiveButton(R.string.update, null)
         val view = updateDialog.show()
         val textView = view.findViewById<TextView>(android.R.id.message)
-        textView!!.movementMethod = LinkMovementMethod.getInstance()
-        val mw = Markwon.builder(context).usePlugin(object: AbstractMarkwonPlugin() {
-
-            override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
-                builder.linkResolver { view, link ->
-                    val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
-                    context.startActivity(browserIntent)
+        textView?.let { messageView ->
+            messageView.movementMethod = LinkMovementMethod.getInstance()
+            val markwon = Markwon.builder(context).usePlugin(object : AbstractMarkwonPlugin() {
+                override fun configureConfiguration(builder: MarkwonConfiguration.Builder) {
+                    builder.linkResolver { _, link ->
+                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(link))
+                        context.startActivity(browserIntent)
+                    }
                 }
-            }
-        }).build()
-        mw.setMarkdown(textView, v.body)
+            }).build()
+            markwon.setMarkdown(messageView, releaseNotes)
+        }
 
         positiveButton = view.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
         negativeButton = view.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)
