@@ -115,14 +115,16 @@
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <com.google.android.material.chip.ChipGroup
+        <android.widget.GridLayout
             android:id="@+id/assets"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
-            android:visibility="gone"
-            app:chipSpacingHorizontal="6dp"
-            app:chipSpacingVertical="3dp" />
+            android:layout_marginTop="7dp"
+            android:alignmentMode="alignMargins"
+            android:columnCount="2"
+            android:rowOrderPreserved="false"
+            android:useDefaultMargins="false"
+            android:visibility="gone" />
 
     </LinearLayout>
 
