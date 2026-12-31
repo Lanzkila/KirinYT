@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.platform.setContent
 import androidx.fragment.app.Fragment
 import com.kirinyt.app.R
 import com.kirinyt.app.ui.more.settings.SettingsActivity
