@@ -15,7 +15,7 @@ Open **Actions → KirinYT Release → Run workflow**.
 Every new release uses one numeric version tag: `vMAJOR.MINOR.PATCH`.
 
 1. Run the workflow with **Pre-release** selected.
-2. The workflow tests and builds the signed APKs, verifies package ID, version name, signatures and SHA-256 checksums, then publishes the release with an **empty release body**.
+2. The workflow tests and builds the signed APKs, verifies package ID, version name, signatures and SHA-256 checksums, then persists the generated three-part version to the selected branch and publishes the release with an **empty release body**. The release tag targets that version commit.
 3. Install and test that APK.
 4. After it passes, run the same workflow with **Stable** selected and the version unchanged.
 5. The workflow promotes the exact same GitHub Release and fills in its Stable release notes from `release-notes/vX.Y.Z.md`. It does not rebuild the APKs, upload duplicate assets or create another tag.

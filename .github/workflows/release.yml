@@ -493,6 +493,29 @@ jobs:
           echo "apk_dir=$APK_DIR" >> "$GITHUB_OUTPUT"
           echo "Verified Universal, ARM64-v8a, ARMv7, x86 and x86_64 KirinYT APKs."
 
+      - name: Persist generated three-part version
+        id: version_commit
+        if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.metadata_only != 'true' }}
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config --local user.email 'action@github.com'
+          git config --local user.name 'Kirin-Bot'
+
+          if git diff --quiet -- app/build.gradle; then
+            TARGET_COMMIT="$(git rev-parse HEAD)"
+          else
+            git add app/build.gradle
+            git commit -m "chore(release): set app version to $RELEASE_VERSION [skip ci]"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+            TARGET_COMMIT="$(git rev-parse HEAD)"
+          fi
+
+          echo "target_commitish=$TARGET_COMMIT" >> "$GITHUB_OUTPUT"
+          echo "Persisted KirinYT $RELEASE_VERSION on $GITHUB_REF_NAME at $TARGET_COMMIT."
+
       - name: Move Stable release back to Pre-release
         if: ${{ (github.event_name == 'push' || inputs.publish_release) && steps.version.outputs.demote_only == 'true' }}
         shell: bash
@@ -552,6 +575,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.version.outputs.version }}
+          target_commitish: ${{ steps.version_commit.outputs.target_commitish }}
           name: KirinYT ${{ steps.version.outputs.version }}
           body_path: ${{ steps.channel.outputs.channel == 'stable' && steps.version.outputs.release_notes_path || '' }}
           prerelease: ${{ steps.channel.outputs.prerelease }}
