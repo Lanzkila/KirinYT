@@ -37,6 +37,12 @@ class ChangeLogFragment : Fragment() {
     private lateinit var filterGroup: MaterialButtonToggleGroup
     private lateinit var versionSelector: TextInputLayout
     private lateinit var versionDropdown: MaterialAutoCompleteTextView
+    private lateinit var buildSelector: TextInputLayout
+    private lateinit var buildDropdown: MaterialAutoCompleteTextView
+
+    private var isShowingPrerelease = false
+    private var prereleaseFamilies: List<Pair<String, List<ChangelogRelease>>> = emptyList()
+    private var selectedPrereleaseFamily: Pair<String, List<ChangelogRelease>>? = null
 
     private var allReleases: List<ChangelogRelease> = emptyList()
     private var filteredReleases: List<ChangelogRelease> = emptyList()
@@ -70,12 +76,28 @@ class ChangeLogFragment : Fragment() {
         filterGroup = view.findViewById(R.id.release_filter)
         versionSelector = view.findViewById(R.id.version_selector)
         versionDropdown = view.findViewById(R.id.version_dropdown)
+        buildSelector = view.findViewById(R.id.build_selector)
+        buildDropdown = view.findViewById(R.id.build_dropdown)
 
         filterGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
             if (isChecked) showChannel(checkedId == R.id.changelog_filter_prerelease)
         }
         versionDropdown.setOnItemClickListener { _, _, position, _ ->
-            showSelectedRelease(filteredReleases.getOrNull(position))
+            if (isShowingPrerelease) {
+                showPrereleaseFamily(position)
+            } else {
+                showSelectedRelease(filteredReleases.getOrNull(position))
+            }
+        }
+        buildDropdown.setOnItemClickListener { _, _, position, _ ->
+            selectedPrereleaseFamily?.second?.getOrNull(position)?.let { release ->
+                selectedPrereleaseFamily?.first?.let { familyVersion ->
+                    changelogPreferences().edit()
+                        .putString(prereleaseBuildPreferenceKey(familyVersion), release.tag_name)
+                        .apply()
+                }
+                showSelectedRelease(release)
+            }
         }
         retryButton.setOnClickListener { loadReleases() }
 
@@ -85,6 +107,7 @@ class ChangeLogFragment : Fragment() {
         recyclerView.enableFastScroll()
         filterGroup.isVisible = false
         versionSelector.isVisible = false
+        buildSelector.isVisible = false
 
         loadReleases()
     }
@@ -95,6 +118,7 @@ class ChangeLogFragment : Fragment() {
         recyclerView.isVisible = false
         filterGroup.isVisible = false
         versionSelector.isVisible = false
+        buildSelector.isVisible = false
         emptyState.isVisible = false
         errorState.isVisible = false
         retryButton.isVisible = false
@@ -134,26 +158,114 @@ class ChangeLogFragment : Fragment() {
     }
 
     private fun showChannel(isPrerelease: Boolean) {
+        this.isShowingPrerelease = isPrerelease
         val channelReleases = allReleases.filter { it.prerelease == isPrerelease }
         filteredReleases = channelReleases
-
-        val labels = channelReleases.map { it.dropdownLabel }
-        versionDropdown.setAdapter(
-            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
-        )
-        versionSelector.isEnabled = channelReleases.isNotEmpty()
-        versionDropdown.isEnabled = channelReleases.isNotEmpty()
 
         releaseCount.text = getString(
             R.string.changelog_release_count,
             channelReleases.size
         )
         listAdapter.setLatestReleaseTag(channelReleases.firstOrNull()?.tag_name)
+        versionSelector.isEnabled = channelReleases.isNotEmpty()
+        versionDropdown.isEnabled = channelReleases.isNotEmpty()
 
-        val selected = channelReleases.firstOrNull()
-        versionDropdown.setText(selected?.dropdownLabel.orEmpty(), false)
+        if (isPrerelease) {
+            versionSelector.hint = getString(R.string.changelog_version_family)
+            prereleaseFamilies = channelReleases
+                .groupBy { it.displayVersion }
+                .map { (familyVersion, releases) -> familyVersion to releases }
+
+            val familyLabels = prereleaseFamilies.map { (familyVersion, releases) ->
+                if (releases.size > 1) {
+                    getString(R.string.changelog_family_build_count, familyVersion, releases.size)
+                } else {
+                    familyVersion
+                }
+            }
+            versionDropdown.setAdapter(
+                ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, familyLabels)
+            )
+
+            val rememberedFamily = changelogPreferences()
+                .getString(KEY_LAST_PRERELEASE_FAMILY, null)
+            val selectedIndex = prereleaseFamilies.indexOfFirst { it.first == rememberedFamily }
+                .takeIf { it >= 0 } ?: 0
+            showPrereleaseFamily(selectedIndex)
+        } else {
+            // Stable intentionally keeps its existing one-dropdown-per-release behavior.
+            prereleaseFamilies = emptyList()
+            selectedPrereleaseFamily = null
+            buildSelector.isVisible = false
+            versionSelector.hint = getString(R.string.changelog_version)
+
+            val labels = channelReleases.map { it.dropdownLabel }
+            versionDropdown.setAdapter(
+                ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, labels)
+            )
+            val selected = channelReleases.firstOrNull()
+            versionDropdown.setText(selected?.dropdownLabel.orEmpty(), false)
+            showSelectedRelease(selected)
+        }
+    }
+
+    private fun showPrereleaseFamily(position: Int) {
+        val family = prereleaseFamilies.getOrNull(position) ?: run {
+            selectedPrereleaseFamily = null
+            buildSelector.isVisible = false
+            showSelectedRelease(null)
+            return
+        }
+        selectedPrereleaseFamily = family
+        changelogPreferences().edit()
+            .putString(KEY_LAST_PRERELEASE_FAMILY, family.first)
+            .apply()
+
+        val familyLabel = if (family.second.size > 1) {
+            getString(R.string.changelog_family_build_count, family.first, family.second.size)
+        } else {
+            family.first
+        }
+        versionDropdown.setText(familyLabel, false)
+
+        val familyReleases = family.second
+        val buildLabels = familyReleases.map(::buildDropdownLabel)
+        buildDropdown.setAdapter(
+            ArrayAdapter(requireContext(), android.R.layout.simple_list_item_1, buildLabels)
+        )
+        buildSelector.isVisible = familyReleases.size > 1
+        buildSelector.isEnabled = familyReleases.size > 1
+        buildDropdown.isEnabled = familyReleases.size > 1
+
+        val rememberedTag = changelogPreferences()
+            .getString(prereleaseBuildPreferenceKey(family.first), null)
+        val selected = familyReleases.firstOrNull { it.tag_name == rememberedTag }
+            ?: familyReleases.firstOrNull()
+        buildDropdown.setText(selected?.let(::buildDropdownLabel).orEmpty(), false)
+        selected?.let {
+            changelogPreferences().edit()
+                .putString(prereleaseBuildPreferenceKey(family.first), it.tag_name)
+                .apply()
+        }
         showSelectedRelease(selected)
     }
+
+    private fun buildDropdownLabel(release: ChangelogRelease): String {
+        val build = release.legacyBuildNumber
+        val isBeta = release.tag_name.contains("-beta", ignoreCase = true)
+        return when {
+            build != null && isBeta -> getString(R.string.changelog_build_beta_option, build)
+            build != null -> getString(R.string.changelog_build_option, build)
+            isBeta -> getString(R.string.changelog_beta_base_release)
+            else -> getString(R.string.changelog_base_release)
+        }
+    }
+
+    private fun changelogPreferences() =
+        requireContext().getSharedPreferences(PREFERENCES_NAME, 0)
+
+    private fun prereleaseBuildPreferenceKey(familyVersion: String) =
+        "$KEY_PRERELEASE_BUILD_PREFIX$familyVersion"
 
     private fun showSelectedRelease(release: ChangelogRelease?) {
         if (release == null) {
@@ -177,5 +289,8 @@ class ChangeLogFragment : Fragment() {
 
     private companion object {
         const val MAX_ERROR_MESSAGE_LENGTH = 180
+        const val PREFERENCES_NAME = "changelog_ui_state"
+        const val KEY_LAST_PRERELEASE_FAMILY = "last_prerelease_family"
+        const val KEY_PRERELEASE_BUILD_PREFIX = "prerelease_build_"
     }
 }

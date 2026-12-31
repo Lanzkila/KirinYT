@@ -442,8 +442,7 @@ fun KirinHomeHeader(
 
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp)
+            .fillMaxSize()
             .padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(11.dp),
         verticalAlignment = Alignment.CenterVertically

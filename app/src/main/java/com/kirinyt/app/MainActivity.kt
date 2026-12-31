@@ -169,6 +169,9 @@ class MainActivity : BaseActivity() {
             applyNavBarStyle()
             // Keep only the custom rounded-square selected background; hide Material's built-in indicator.
             setItemActiveIndicatorEnabled(false)
+            if (this is BottomNavigationView) {
+                itemHorizontalTranslationEnabled = false
+            }
 
             val showingDownloadQueue = NavbarUtil.getNavBarItems(this@MainActivity).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
 

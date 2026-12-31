@@ -93,6 +93,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
     private lateinit var uiHandler: Handler
     private lateinit var noResults: RelativeLayout
     private lateinit var selectionChips: LinearLayout
+    private lateinit var selectionChipsContainer: View
     private lateinit var sharedPreferences: SharedPreferences
     private var websiteList: MutableList<String> = mutableListOf()
     private var totalCount = 0
@@ -119,6 +120,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         topAppBar = view.findViewById(R.id.history_toolbar)
         noResults = view.findViewById(R.id.no_results)
         selectionChips = view.findViewById(R.id.history_selection_chips)
+        selectionChipsContainer = view.findViewById(R.id.history_filter_container)
         uiHandler = Handler(Looper.getMainLooper())
         sortChip = view.findViewById(R.id.sortChip)
 
@@ -164,10 +166,12 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             historyViewModel.websites.collectLatest {
                 if(it.isEmpty()) {
                     noResults.isVisible = true
+                    selectionChipsContainer.isVisible = false
                     selectionChips.isVisible = false
                     topAppBar.menu.children.firstOrNull { m -> m.itemId == R.id.filters }?.isVisible = false
                 }else{
                     noResults.isVisible = false
+                    selectionChipsContainer.isVisible = true
                     selectionChips.isVisible = true
                     topAppBar.menu.children.firstOrNull { m -> m.itemId == R.id.filters }?.isVisible = true
 

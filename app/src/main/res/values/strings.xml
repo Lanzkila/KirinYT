@@ -604,6 +604,13 @@
     <string name="changelog_header_subtitle">What changed across KirinYT versions.</string>
     <string name="changelog_release_count">%1$d versions available</string>
     <string name="changelog_version">Version</string>
+    <string name="changelog_version_family">Version family</string>
+    <string name="changelog_build">Build</string>
+    <string name="changelog_family_build_count">%1$s · %2$d builds</string>
+    <string name="changelog_build_option">Build %1$d</string>
+    <string name="changelog_build_beta_option">Build %1$d · Beta</string>
+    <string name="changelog_base_release">Base release</string>
+    <string name="changelog_beta_base_release">Beta release</string>
     <string name="changelog_build_badge">BUILD %1$d</string>
     <string name="changelog_loading_count">Syncing releases…</string>
     <string name="changelog_unavailable_count">History unavailable</string>
