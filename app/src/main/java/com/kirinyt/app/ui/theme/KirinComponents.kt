@@ -1,5 +1,11 @@
 package com.kirinyt.app.ui.theme
 
+import android.content.Context
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -317,12 +323,78 @@ fun KirinSegmentedTabs(
     }
 }
 
+/**
+ * Keeps one solid YT accent color for the current app process and advances the
+ * persisted palette index on the next cold app launch.
+ */
+private object KirinHomeBrandPalette {
+    private const val PREFERENCES_NAME = "kirin_home_brand"
+    private const val NEXT_COLOR_KEY = "next_yt_accent_index"
+
+    private val colors = listOf(
+        Color(0xFF2196F3), // Blue
+        Color(0xFFE53935), // Red
+        Color(0xFF43A047), // Green
+        Color(0xFFFB8C00), // Orange
+        Color(0xFF8E24AA), // Purple
+        Color(0xFF00ACC1), // Cyan
+        Color(0xFFD81B60), // Pink
+        Color(0xFFB08A00)  // Gold
+    )
+
+    @Volatile
+    private var activeColor: Color? = null
+
+    fun current(context: Context): Color {
+        activeColor?.let { return it }
+
+        return synchronized(this) {
+            activeColor ?: run {
+                val preferences = context.applicationContext.getSharedPreferences(
+                    PREFERENCES_NAME,
+                    Context.MODE_PRIVATE
+                )
+                val index = Math.floorMod(
+                    preferences.getInt(NEXT_COLOR_KEY, 0),
+                    colors.size
+                )
+                val selectedColor = colors[index]
+                preferences.edit()
+                    .putInt(NEXT_COLOR_KEY, (index + 1) % colors.size)
+                    .apply()
+                activeColor = selectedColor
+                selectedColor
+            }
+        }
+    }
+}
+
 /** Compose replacement for the former MaterialToolbar on the Home screen. */
 @Composable
 fun KirinHomeHeader(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val ytAccent = remember(context.applicationContext) {
+        KirinHomeBrandPalette.current(context.applicationContext)
+    }
+    val appName = androidx.compose.ui.res.stringResource(
+        id = com.kirinyt.app.R.string.app_name
+    )
+    val ytStart = appName.lastIndexOf("YT")
+    val styledAppName = buildAnnotatedString {
+        if (ytStart >= 0) {
+            append(appName.substring(0, ytStart))
+            withStyle(SpanStyle(color = ytAccent)) {
+                append(appName.substring(ytStart, ytStart + 2))
+            }
+            append(appName.substring(ytStart + 2))
+        } else {
+            append(appName)
+        }
+    }
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -338,9 +410,7 @@ fun KirinHomeHeader(
             modifier = Modifier.size(32.dp)
         )
         Text(
-            text = androidx.compose.ui.res.stringResource(
-                id = com.kirinyt.app.R.string.app_name
-            ),
+            text = styledAppName,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
