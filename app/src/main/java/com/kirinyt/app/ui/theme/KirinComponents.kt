@@ -1,7 +1,9 @@
 package com.kirinyt.app.ui.theme
 
 import android.content.Context
+import android.content.res.Configuration
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -48,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -109,7 +110,9 @@ fun KirinHeroPanel(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
-    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val configuration = LocalConfiguration.current
+    val isDarkTheme = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
     val heroGradient = if (isDarkTheme) {
         listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
     } else {
@@ -123,11 +126,23 @@ fun KirinHeroPanel(
     val heroTitleColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
     val heroSubtitleColor = if (isDarkTheme) Color(0xFFD2D9DE) else MaterialTheme.colorScheme.onSurfaceVariant
 
+    val heroContainerColor = if (isDarkTheme) {
+        Color.Transparent
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val heroBorder = if (isDarkTheme) {
+        null
+    } else {
+        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    }
+
     Card(
         modifier = modifier.fillMaxWidth().animateContentSize(),
         shape = RoundedCornerShape(22.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+        colors = CardDefaults.cardColors(containerColor = heroContainerColor),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = heroBorder
     ) {
         Row(
             modifier = Modifier
