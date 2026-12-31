@@ -82,11 +82,15 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
         _searchQuery.value = query
     }
 
-    suspend fun backup(items: List<String> = listOf(), format: String = "json") : Result<String> {
+    suspend fun backup(items: List<String> = listOf(), format: String? = null) : Result<String> {
         var list = items
         if (list.isEmpty()) {
             list = listOf("settings", "downloads", "queued", "scheduled", "cancelled", "errored", "saved", "cookies", "templates", "shortcuts", "searchHistory", "observeSources")
         }
+
+        val selectedFormat = format
+            ?: preferences.getString("backup_format", "kyt")
+            ?: "kyt"
 
         val json = JsonObject()
         json.addProperty("app", "KirinYT_backup")
@@ -116,12 +120,12 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
         val dir = File(FileUtil.getBackupPath(application))
         dir.mkdirs()
 
-        val extension = BackupFormatUtil.fileExtension(format)
+        val extension = BackupFormatUtil.fileExtension(selectedFormat)
         val saveFile = File(
             "${dir.absolutePath}/KirinYT_Backup_${BuildConfig.VERSION_NAME}_${currentTime.get(Calendar.YEAR)}-${currentTime.get(Calendar.MONTH) + 1}-${currentTime.get(Calendar.DAY_OF_MONTH)}_${currentTime.get(Calendar.HOUR)}-${currentTime.get(Calendar.MINUTE)}-${currentTime.get(Calendar.SECOND)}.${extension}"
         )
         val backupJson = GsonBuilder().setPrettyPrinting().create().toJson(json)
-        val encodedBackup = BackupFormatUtil.encode(backupJson, format)
+        val encodedBackup = BackupFormatUtil.encode(backupJson, selectedFormat)
 
         withContext(Dispatchers.IO) {
             if (saveFile.exists()) saveFile.delete()
