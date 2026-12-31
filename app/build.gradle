@@ -17,7 +17,7 @@ secrets {
 def properties = new Properties()
 def versionMajor = 1
 def versionMinor = 9
-def versionPatch = 7
+def versionPatch = 8
 def versionBuild = 0
 // The same APK is first published as a GitHub Pre-release and then promoted in place.
 def isBeta = false
