@@ -821,31 +821,38 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
     }
 
     private fun startSearch() {
-        lifecycleScope.launch(Dispatchers.IO){
-            resultViewModel.deleteAll()
-            if(sharedPreferences!!.getBoolean("quick_download", false) || sharedPreferences!!.getString("preferred_download_type", "video") == "command"){
-                if (queryList.size == 1 && Patterns.WEB_URL.matcher(queryList.first()).matches()){
-                    if (sharedPreferences!!.getBoolean("download_card", true)) {
-                        withContext(Dispatchers.Main){
-                            showSingleDownloadSheet(
-                                resultItem = downloadViewModel.createEmptyResultItem(queryList.first()),
-                                type = DownloadType.valueOf(sharedPreferences!!.getString("preferred_download_type", "video")!!)
-                            )
-                        }
-                    } else {
+        val preferredDownloadType = sharedPreferences!!.getString("preferred_download_type", "video")!!
+        val shouldQuickDownload = sharedPreferences!!.getBoolean("quick_download", false) ||
+            preferredDownloadType == "command"
+        val singleUrl = queryList.singleOrNull()
+            ?.takeIf { Patterns.WEB_URL.matcher(it).matches() }
+
+        if (shouldQuickDownload && singleUrl != null) {
+            lifecycleScope.launch(Dispatchers.Main.immediate) {
+                resultViewModel.deleteAll()
+                val downloadType = DownloadType.valueOf(preferredDownloadType)
+
+                if (sharedPreferences!!.getBoolean("download_card", true)) {
+                    showSingleDownloadSheet(
+                        resultItem = downloadViewModel.createEmptyResultItem(singleUrl),
+                        type = downloadType
+                    )
+                } else {
+                    withContext(Dispatchers.IO) {
                         val downloadItem = downloadViewModel.createDownloadItemFromResult(
-                            result = downloadViewModel.createEmptyResultItem(queryList.first()),
-                            givenType = DownloadType.valueOf(sharedPreferences!!.getString("preferred_download_type", "video")!!)
+                            result = downloadViewModel.createEmptyResultItem(singleUrl),
+                            givenType = downloadType
                         )
                         downloadViewModel.queueDownloads(listOf(downloadItem))
                     }
-
-                }else{
-                    resultViewModel.parseQueries(queryList){}
                 }
-            }else{
-                resultViewModel.parseQueries(queryList){}
             }
+            return
+        }
+
+        lifecycleScope.launch(Dispatchers.IO) {
+            resultViewModel.deleteAll()
+            resultViewModel.parseQueries(queryList) {}
         }
     }
 
