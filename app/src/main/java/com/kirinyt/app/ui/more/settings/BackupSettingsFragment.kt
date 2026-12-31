@@ -253,7 +253,7 @@ class BackupSettingsFragment : BaseSettingsFragment() {
                     }
                     if (json.has("observe_sources")) {
                         restoredData.observeSources = json.getAsJsonArray("observe_sources").map {
-                            Gson().fromJson(it, ObserveSourcesItem::class.java)
+                            Gson().fromJson(it, ObserveSourcesItem::class.java).apply { id = 0L }
                         }
                         parsedDataMessage.appendLine("${getString(R.string.observe_sources)}: ${restoredData.observeSources!!.size}")
                     }

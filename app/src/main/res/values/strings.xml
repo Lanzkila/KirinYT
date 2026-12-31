@@ -262,6 +262,7 @@
     <string name="appearance">Appearance</string>
     <string name="backup_restore">Backup and restore</string>
     <string name="backup_restore_summary">Export and restore app settings, downloads and saved data</string>
+    <string name="backup_action_summary">Choose which data categories to include in this backup</string>
     <string name="backup_format">Backup format</string>
     <string name="backup_format_summary">Choose JSON, readable text, or the compact KirinYT format</string>
     <string name="backup_format_json">JSON</string>

@@ -7,7 +7,7 @@
             android:key="backup"
             app:icon="@drawable/baseline_save_alt_24"
             app:title="@string/backup"
-            app:summary="@string/backup_created_successfully" />
+            app:summary="@string/backup_action_summary" />
 
         <ListPreference
             android:key="backup_format"
