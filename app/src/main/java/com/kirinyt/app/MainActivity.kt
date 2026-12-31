@@ -40,6 +40,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import com.afollestad.materialdialogs.utils.MDUtil.getStringArray
@@ -179,6 +180,16 @@ class MainActivity : BaseActivity() {
             val showingDownloadQueue = NavbarUtil.getNavBarItems(this@MainActivity).any { n -> n.itemId == R.id.downloadQueueMainFragment && n.isVisible }
 
             setupWithNavController(navController)
+            setOnItemSelectedListener { item ->
+                val currentItem = menu.findItem(navController.currentDestination?.id ?: 0)
+                item.isChecked = true
+
+                val handled = NavigationUI.onNavDestinationSelected(item, navController)
+                if (!handled) {
+                    currentItem?.isChecked = true
+                }
+                handled
+            }
             setOnItemReselectedListener {
                 when (it.itemId) {
                     R.id.homeFragment -> {
