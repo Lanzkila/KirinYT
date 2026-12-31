@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
@@ -79,6 +80,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /** SealPlus-style Material 3 page structure, with KirinYT keeping its own brand. */
@@ -347,55 +350,70 @@ fun KirinSegmentedTabs(
     var indicatorInitialized = remember { androidx.compose.runtime.mutableStateOf(false) }
     val selectedPosition = tabPositions[selectedIndex]
 
-    LaunchedEffect(selectedIndex, selectedPosition) {
-        val target = selectedPosition ?: return@LaunchedEffect
+    LaunchedEffect(selectedIndex) {
+        val target = snapshotFlow { tabPositions[selectedIndex] }
+            .filterNotNull()
+            .first()
+
         if (!indicatorInitialized.value) {
             indicatorLeft.snapTo(target.left)
             indicatorWidth.snapTo(target.width)
             indicatorInitialized.value = true
-        } else {
-            // Stretch the line around its centre while it travels, then spring
-            // it back to the destination tab width for the worm effect.
-            val stretchedWidth = maxOf(indicatorWidth.value, target.width) * 1.28f
-            val stretchedLeft = target.left + (target.width - stretchedWidth) / 2f
+            return@LaunchedEffect
+        }
+
+        val startLeft = indicatorLeft.value
+        val startRight = startLeft + indicatorWidth.value
+        val targetRight = target.left + target.width
+        val easing = FastOutSlowInEasing
+
+        if (target.left >= startLeft) {
+            // Moving right: extend the leading edge first, keeping the tail in place.
+            indicatorWidth.animateTo(
+                targetRight - startLeft,
+                animationSpec = tween(durationMillis = 220, easing = easing)
+            )
+            // Then let the trailing edge catch up and restore the exact tab width.
             coroutineScope {
-                launch {
-                    indicatorWidth.animateTo(
-                        stretchedWidth,
-                        animationSpec = tween(durationMillis = 110)
-                    )
-                }
-                launch {
-                    indicatorLeft.animateTo(
-                        stretchedLeft,
-                        animationSpec = tween(
-                            durationMillis = 250,
-                            easing = FastOutSlowInEasing
-                        )
-                    )
-                }
-            }
-            coroutineScope {
-                launch {
-                    indicatorWidth.animateTo(
-                        target.width,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
-                    )
-                }
                 launch {
                     indicatorLeft.animateTo(
                         target.left,
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioMediumBouncy,
-                            stiffness = Spring.StiffnessMedium
-                        )
+                        animationSpec = tween(durationMillis = 180, easing = easing)
+                    )
+                }
+                launch {
+                    indicatorWidth.animateTo(
+                        target.width,
+                        animationSpec = tween(durationMillis = 180, easing = easing)
                     )
                 }
             }
+        } else {
+            // Moving left: extend the leading edge to the left while the right tail stays put.
+            coroutineScope {
+                launch {
+                    indicatorLeft.animateTo(
+                        target.left,
+                        animationSpec = tween(durationMillis = 220, easing = easing)
+                    )
+                }
+                launch {
+                    indicatorWidth.animateTo(
+                        startRight - target.left,
+                        animationSpec = tween(durationMillis = 220, easing = easing)
+                    )
+                }
+            }
+            // Contract the trailing edge to the destination tab's exact width.
+            indicatorWidth.animateTo(
+                target.width,
+                animationSpec = tween(durationMillis = 180, easing = easing)
+            )
         }
+
+        // Prevent accumulated spring overshoot or interrupted intermediate widths.
+        indicatorLeft.snapTo(target.left)
+        indicatorWidth.snapTo(target.width)
     }
 
     val indicatorColor = MaterialTheme.colorScheme.primary
