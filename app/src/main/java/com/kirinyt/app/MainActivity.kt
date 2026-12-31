@@ -64,7 +64,6 @@ import com.kirinyt.app.util.ApkInstallUtil
 import com.kirinyt.app.util.CrashListener
 import com.kirinyt.app.util.NavbarUtil
 import com.kirinyt.app.util.NavbarUtil.applyNavBarStyle
-import com.kirinyt.app.util.ThemeUtil
 import com.kirinyt.app.util.UiUtil
 import com.kirinyt.app.util.UpdateUtil
 import com.kirinyt.app.work.background.UpdateCheckWorker
@@ -119,7 +118,6 @@ class MainActivity : BaseActivity() {
         super.onCreate(savedInstanceState)
         KirinHomeBrandPalette.beginLaunch(this, restoredInstance = savedInstanceState != null)
         CrashListener(this).registerExceptionHandler()
-        ThemeUtil.updateTheme(this)
         window.navigationBarColor = SurfaceColors.SURFACE_2.getColor(this)
         setContentView(R.layout.activity_main)
         context = baseContext

@@ -98,8 +98,16 @@ object ThemeUtil {
     fun updateTheme(activity: Activity) {
         val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(activity)
 
-        //update accent
-        when (sharedPreferences.getString("theme_accent","blue")) {
+        val theme = sharedPreferences.getString("kirinyt_theme", "System")!!
+        val nightMode = when (theme) {
+            "Light" -> AppCompatDelegate.MODE_NIGHT_NO
+            "Dark" -> AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+        // Resolve the selected mode before reading accent resources from values/values-night.
+        AppCompatDelegate.setDefaultNightMode(nightMode)
+
+        when (sharedPreferences.getString("theme_accent", "blue")) {
             "Default" -> {
                 DynamicColors.applyToActivityIfAvailable(activity)
                 activity.setTheme(R.style.BaseTheme)
@@ -113,23 +121,8 @@ object ThemeUtil {
             "monochrome" -> activity.setTheme(R.style.Theme_Monochrome)
         }
 
-        //high contrast theme
-        if (sharedPreferences.getBoolean("high_contrast",false)) {
+        if (sharedPreferences.getBoolean("high_contrast", false)) {
             activity.theme.applyStyle(R.style.Pure, true)
-        }
-
-        val theme = sharedPreferences.getString("kirinyt_theme", "System")!!
-        when (theme) {
-            "Light" -> {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-            }
-            "Dark" -> {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
-            }
-            // or "System"
-            else -> {
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-            }
         }
 
 

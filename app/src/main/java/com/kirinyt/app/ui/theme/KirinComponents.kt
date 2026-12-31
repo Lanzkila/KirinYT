@@ -8,6 +8,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +48,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -107,6 +109,20 @@ fun KirinHeroPanel(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val heroGradient = if (isDarkTheme) {
+        listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
+    } else {
+        listOf(
+            MaterialTheme.colorScheme.primaryContainer,
+            MaterialTheme.colorScheme.surfaceContainerHigh,
+            MaterialTheme.colorScheme.surface
+        )
+    }
+    val heroEyebrowColor = if (isDarkTheme) KirinBrand.Jade else MaterialTheme.colorScheme.primary
+    val heroTitleColor = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onSurface
+    val heroSubtitleColor = if (isDarkTheme) Color(0xFFD2D9DE) else MaterialTheme.colorScheme.onSurfaceVariant
+
     Card(
         modifier = modifier.fillMaxWidth().animateContentSize(),
         shape = RoundedCornerShape(22.dp),
@@ -117,7 +133,7 @@ fun KirinHeroPanel(
             modifier = Modifier
                 .background(
                     Brush.linearGradient(
-                        listOf(KirinBrand.Night, KirinBrand.Slate, Color(0xFF3C2927))
+                        heroGradient
                     )
                 )
                 .padding(horizontal = 18.dp, vertical = 18.dp),
@@ -126,20 +142,20 @@ fun KirinHeroPanel(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "MEDIA WORKSPACE",
-                    color = KirinBrand.Jade,
+                    color = heroEyebrowColor,
                     style = MaterialTheme.typography.labelLarge,
                     letterSpacing = 1.2.sp
                 )
                 Spacer(Modifier.height(7.dp))
                 Text(
                     text = title,
-                    color = Color.White,
+                    color = heroTitleColor,
                     style = MaterialTheme.typography.headlineMedium
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    color = Color(0xFFD2D9DE),
+                    color = heroSubtitleColor,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -198,7 +214,7 @@ fun KirinActionCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = CardDefaults.outlinedCardBorder()
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 13.dp),

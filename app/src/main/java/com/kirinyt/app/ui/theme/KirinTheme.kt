@@ -147,6 +147,12 @@ fun KirinTheme(content: @Composable () -> Unit) {
                 onSurface = onSurface,
                 onSurfaceVariant = onSurfaceVariant,
                 outline = outline,
+                outlineVariant = Color(0xFFC7D0D8),
+                surfaceContainerLowest = surface,
+                surfaceContainerLow = surface,
+                surfaceContainer = Color(0xFFF2F5F8),
+                surfaceContainerHigh = Color(0xFFE7EDF2),
+                surfaceContainerHighest = Color(0xFFDDE5EB),
                 error = error,
             )
         }
