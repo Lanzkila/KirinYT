@@ -3,14 +3,21 @@ package com.kirinyt.app.ui.theme
 import android.content.Context
 import android.content.res.Configuration
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +36,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.LazyColumn
@@ -46,6 +54,12 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
@@ -56,6 +70,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /** SealPlus-style Material 3 page structure, with KirinYT keeping its own brand. */
@@ -295,13 +311,21 @@ fun KirinActionCard(
     }
 }
 
-/** Data for the compact, scrollable segmented navigation used by download queues. */
+/** Data for the compact, scrollable navigation used by download queues. */
 data class KirinTabItem(
     val title: String,
     val badgeCount: Int? = null
 )
 
-/** Material 3 segmented navigation with optional live count badges. */
+private data class KirinTabIndicatorPosition(
+    val left: Float,
+    val width: Float
+)
+
+/**
+ * Scrollable queue tabs with a springy worm underline and count badges that pop
+ * when they first appear or their value changes.
+ */
 @Composable
 fun KirinSegmentedTabs(
     items: List<KirinTabItem>,
@@ -309,64 +333,177 @@ fun KirinSegmentedTabs(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-             .clip(MaterialTheme.shapes.medium)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .horizontalScroll(rememberScrollState())
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        items.forEachIndexed { index, item ->
-            val selected = index == selectedIndex
-            val tabContainerColor = animateColorAsState(
-                targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                label = "kirin-tab-selection"
-            ).value
-            Row(
-                modifier = Modifier
-                    .clip(MaterialTheme.shapes.small)
-                    .background(tabContainerColor)
-                    .selectable(
-                        selected = selected,
-                        role = Role.Tab,
-                        onClick = { if (!selected) onSelect(index) }
+    val scrollState = rememberScrollState()
+    val tabPositions = remember { mutableStateMapOf<Int, KirinTabIndicatorPosition>() }
+    val indicatorLeft = remember { Animatable(0f) }
+    val indicatorWidth = remember { Animatable(0f) }
+    var indicatorInitialized = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val selectedPosition = tabPositions[selectedIndex]
+
+    LaunchedEffect(selectedIndex, selectedPosition) {
+        val target = selectedPosition ?: return@LaunchedEffect
+        if (!indicatorInitialized.value) {
+            indicatorLeft.snapTo(target.left)
+            indicatorWidth.snapTo(target.width)
+            indicatorInitialized.value = true
+        } else {
+            // Stretch the line around its centre while it travels, then spring
+            // it back to the destination tab width for the worm effect.
+            val stretchedWidth = maxOf(indicatorWidth.value, target.width) * 1.28f
+            val stretchedLeft = target.left + (target.width - stretchedWidth) / 2f
+            coroutineScope {
+                launch {
+                    indicatorWidth.animateTo(
+                        stretchedWidth,
+                        animationSpec = tween(durationMillis = 110)
                     )
-                    .padding(horizontal = 13.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = item.title,
-                    color = if (selected) MaterialTheme.colorScheme.onPrimary
-                    else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1
-                )
-                item.badgeCount?.takeIf { it > 0 }?.let { count ->
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.18f)
-                                else MaterialTheme.colorScheme.surfaceContainerHighest
-                            )
-                            .padding(horizontal = 6.dp, vertical = 2.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = count.toString(),
-                            color = if (selected) MaterialTheme.colorScheme.onPrimary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.labelSmall,
-                            maxLines = 1
+                }
+                launch {
+                    indicatorLeft.animateTo(
+                        stretchedLeft,
+                        animationSpec = tween(
+                            durationMillis = 250,
+                            easing = FastOutSlowInEasing
                         )
-                    }
+                    )
+                }
+            }
+            coroutineScope {
+                launch {
+                    indicatorWidth.animateTo(
+                        target.width,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )
+                }
+                launch {
+                    indicatorLeft.animateTo(
+                        target.left,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMedium
+                        )
+                    )
                 }
             }
         }
+    }
+
+    val indicatorColor = MaterialTheme.colorScheme.primary
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState)
+            .padding(horizontal = 4.dp, vertical = 2.dp)
+    ) {
+        Box(modifier = Modifier.wrapContentWidth()) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                items.forEachIndexed { index, item ->
+                    val selected = index == selectedIndex
+                    Row(
+                        modifier = Modifier
+                            .onGloballyPositioned { coordinates ->
+                                val position = KirinTabIndicatorPosition(
+                                    left = coordinates.positionInParent().x,
+                                    width = coordinates.size.width.toFloat()
+                                )
+                                if (tabPositions[index] != position) {
+                                    tabPositions[index] = position
+                                }
+                            }
+                            .clip(RoundedCornerShape(50))
+                            .selectable(
+                                selected = selected,
+                                role = Role.Tab,
+                                onClick = { if (!selected) onSelect(index) }
+                            )
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = item.title,
+                            color = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge,
+                            maxLines = 1
+                        )
+                        item.badgeCount?.takeIf { it > 0 }?.let { count ->
+                            KirinTabCountBadge(
+                                count = count,
+                                selected = selected
+                            )
+                        }
+                    }
+                }
+            }
+
+            Canvas(modifier = Modifier.matchParentSize()) {
+                if (indicatorWidth.value > 0f) {
+                    val underlineHeight = 3.dp.toPx()
+                    drawRoundRect(
+                        color = indicatorColor,
+                        topLeft = Offset(
+                            x = indicatorLeft.value,
+                            y = size.height - underlineHeight
+                        ),
+                        size = Size(
+                            width = indicatorWidth.value,
+                            height = underlineHeight
+                        ),
+                        cornerRadius = CornerRadius(underlineHeight / 2f)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun KirinTabCountBadge(
+    count: Int,
+    selected: Boolean
+) {
+    val scale = remember { Animatable(0.72f) }
+
+    LaunchedEffect(count) {
+        scale.snapTo(0.72f)
+        scale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = 0.38f,
+                stiffness = Spring.StiffnessMedium
+            )
+        )
+    }
+
+    Box(
+        modifier = Modifier
+            .graphicsLayer {
+                scaleX = scale.value
+                scaleY = scale.value
+            }
+            .clip(CircleShape)
+            .background(
+                if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                else MaterialTheme.colorScheme.surfaceContainerHighest
+            )
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = count.toString(),
+            color = if (selected) MaterialTheme.colorScheme.primary
+            else MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1
+        )
     }
 }
 
