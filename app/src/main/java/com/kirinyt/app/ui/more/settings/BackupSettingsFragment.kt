@@ -182,85 +182,85 @@ class BackupSettingsFragment : BaseSettingsFragment() {
                         "This backup was created by a newer KirinYT version."
                     }
 
-                    val restoreData = RestoreAppDataItem()
+                    val restoredData = RestoreAppDataItem()
                     val parsedDataMessage = StringBuilder()
 
                     if (json.has("settings")) {
-                        restoreData.settings = json.getAsJsonArray("settings").map {
+                        restoredData.settings = json.getAsJsonArray("settings").map {
                             Gson().fromJson(it, BackupSettingsItem::class.java)
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.settings)}: ${restoreData.settings!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.settings)}: ${restoredData.settings!!.size}")
                     }
                     if (json.has("downloads")) {
-                        restoreData.downloads = json.getAsJsonArray("downloads").map {
+                        restoredData.downloads = json.getAsJsonArray("downloads").map {
                             Gson().fromJson(it, HistoryItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.downloads)}: ${restoreData.downloads!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.downloads)}: ${restoredData.downloads!!.size}")
                     }
                     if (json.has("queued")) {
-                        restoreData.queued = json.getAsJsonArray("queued").map {
+                        restoredData.queued = json.getAsJsonArray("queued").map {
                             Gson().fromJson(it, DownloadItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.queue)}: ${restoreData.queued!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.queue)}: ${restoredData.queued!!.size}")
                     }
                     if (json.has("scheduled")) {
-                        restoreData.scheduled = json.getAsJsonArray("scheduled").map {
+                        restoredData.scheduled = json.getAsJsonArray("scheduled").map {
                             Gson().fromJson(it, DownloadItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.scheduled)}: ${restoreData.scheduled!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.scheduled)}: ${restoredData.scheduled!!.size}")
                     }
                     if (json.has("cancelled")) {
-                        restoreData.cancelled = json.getAsJsonArray("cancelled").map {
+                        restoredData.cancelled = json.getAsJsonArray("cancelled").map {
                             Gson().fromJson(it, DownloadItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.cancelled)}: ${restoreData.cancelled!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.cancelled)}: ${restoredData.cancelled!!.size}")
                     }
                     if (json.has("errored")) {
-                        restoreData.errored = json.getAsJsonArray("errored").map {
+                        restoredData.errored = json.getAsJsonArray("errored").map {
                             Gson().fromJson(it, DownloadItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.errored)}: ${restoreData.errored!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.errored)}: ${restoredData.errored!!.size}")
                     }
                     if (json.has("saved")) {
-                        restoreData.saved = json.getAsJsonArray("saved").map {
+                        restoredData.saved = json.getAsJsonArray("saved").map {
                             Gson().fromJson(it, DownloadItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.saved)}: ${restoreData.saved!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.saved)}: ${restoredData.saved!!.size}")
                     }
                     if (json.has("cookies")) {
-                        restoreData.cookies = json.getAsJsonArray("cookies").map {
+                        restoredData.cookies = json.getAsJsonArray("cookies").map {
                             Gson().fromJson(it, CookieItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.cookies)}: ${restoreData.cookies!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.cookies)}: ${restoredData.cookies!!.size}")
                     }
                     if (json.has("templates")) {
-                        restoreData.templates = json.getAsJsonArray("templates").map {
+                        restoredData.templates = json.getAsJsonArray("templates").map {
                             Gson().fromJson(it, CommandTemplate::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.command_templates)}: ${restoreData.templates!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.command_templates)}: ${restoredData.templates!!.size}")
                     }
                     if (json.has("shortcuts")) {
-                        restoreData.shortcuts = json.getAsJsonArray("shortcuts").map {
+                        restoredData.shortcuts = json.getAsJsonArray("shortcuts").map {
                             Gson().fromJson(it, TemplateShortcut::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.shortcuts)}: ${restoreData.shortcuts!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.shortcuts)}: ${restoredData.shortcuts!!.size}")
                     }
                     if (json.has("search_history")) {
-                        restoreData.searchHistory = json.getAsJsonArray("search_history").map {
+                        restoredData.searchHistory = json.getAsJsonArray("search_history").map {
                             Gson().fromJson(it, SearchHistoryItem::class.java).apply { id = 0L }
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.search_history)}: ${restoreData.searchHistory!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.search_history)}: ${restoredData.searchHistory!!.size}")
                     }
                     if (json.has("observe_sources")) {
-                        restoreData.observeSources = json.getAsJsonArray("observe_sources").map {
+                        restoredData.observeSources = json.getAsJsonArray("observe_sources").map {
                             Gson().fromJson(it, ObserveSourcesItem::class.java)
                         }
-                        parsedDataMessage.appendLine("${getString(R.string.observe_sources)}: ${restoreData.observeSources!!.size}")
+                        parsedDataMessage.appendLine("${getString(R.string.observe_sources)}: ${restoredData.observeSources!!.size}")
                     }
 
                     showAppRestoreInfoDialog(
-                        onMerge = { restoreData(restoreData, parsedDataMessage.toString(), reset = false) },
-                        onReset = { restoreData(restoreData, parsedDataMessage.toString(), reset = true) }
+                        onMerge = { restoreData(restoredData, parsedDataMessage.toString(), reset = false) },
+                        onReset = { restoreData(restoredData, parsedDataMessage.toString(), reset = true) }
                     )
                 }.onFailure {
                     showError(it)

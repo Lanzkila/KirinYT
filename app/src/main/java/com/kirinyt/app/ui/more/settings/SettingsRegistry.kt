@@ -7,7 +7,6 @@ import androidx.preference.PreferenceManager
 import com.kirinyt.app.R
 import com.kirinyt.app.database.models.SearchSettingsItem
 import com.kirinyt.app.ui.more.settings.advanced.AdvancedSettingsModule
-import com.kirinyt.app.ui.more.settings.BackupSettingsModule
 import com.kirinyt.app.ui.more.settings.downloading.DownloadSettingsModule
 import com.kirinyt.app.ui.more.settings.folder.FolderSettingsModule
 import com.kirinyt.app.ui.more.settings.general.GeneralSettingsModule
