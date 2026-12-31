@@ -53,4 +53,4 @@ Five signed APK variants (Universal, ARM64-v8a, ARMv7, x86 and x86_64) plus `SHA
 - Existing tags and release assets are never overwritten by a new build.
 - Promotion is allowed only when the configured three-part version matches the latest exact Pre-release tag.
 - Promotion and demotion skip signing, tests, APK assembly and asset upload.
-- A normal push to `main` does not publish a release; use the Run workflow menu.
+- A normal push to `main` does not publish a release. Push-based release triggers must change exactly one of `.github/trigger/.kirin-prerelease-trigger` or `.github/trigger/.kirin-stable-trigger`; the filename determines the channel.

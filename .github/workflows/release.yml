@@ -85,7 +85,6 @@ jobs:
           import subprocess
 
           event_name = os.environ.get("GITHUB_EVENT_NAME", "")
-          channel = (os.environ.get("INPUT_RELEASE_CHANNEL") or "stable").strip().lower()
 
           if event_name == "push":
               changed = set(
@@ -102,6 +101,13 @@ jobs:
                   ".github/trigger/.kirin-prerelease-trigger" in changed
                   or ".github/triggers/prerelease.trigger" in changed
               )
+              if stable_trigger == prerelease_trigger:
+                  raise SystemExit(
+                      "A push release run must change exactly one Stable or Pre-release trigger file."
+                  )
+              channel = "prerelease" if prerelease_trigger else "stable"
+          else:
+              channel = (os.environ.get("INPUT_RELEASE_CHANNEL") or "stable").strip().lower()
 
           if channel not in {"stable", "prerelease"}:
               raise SystemExit(f"Unsupported release channel: {channel}")
