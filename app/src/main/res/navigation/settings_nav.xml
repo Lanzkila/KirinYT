@@ -51,7 +51,14 @@
         <action
             android:id="@+id/action_mainSettingsFragment_to_advancedSettingsFragment"
             app:destination="@id/advancedSettingsFragment" />
+        <action
+            android:id="@+id/action_mainSettingsFragment_to_backupSettingsFragment"
+            app:destination="@id/backupSettingsFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/backupSettingsFragment"
+        android:name="com.kirinyt.app.ui.more.settings.BackupSettingsFragment"
+        android:label="BackupSettingsFragment" />
     <fragment
         android:id="@+id/advancedSettingsFragment"
         android:name="com.kirinyt.app.ui.more.settings.advanced.AdvancedSettingsFragment"

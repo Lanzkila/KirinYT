@@ -21,9 +21,11 @@ import com.kirinyt.app.database.repository.ObserveSourcesRepository
 import com.kirinyt.app.database.repository.SearchHistoryRepository
 import com.kirinyt.app.ui.more.settings.SettingsRegistry
 import com.kirinyt.app.util.BackupSettingsUtil
+import com.kirinyt.app.util.BackupFormatUtil
 import com.kirinyt.app.util.FileUtil
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -80,7 +82,7 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
         _searchQuery.value = query
     }
 
-    suspend fun backup(items: List<String> = listOf()) : Result<String> {
+    suspend fun backup(items: List<String> = listOf(), format: String = "json") : Result<String> {
         var list = items
         if (list.isEmpty()) {
             list = listOf("settings", "downloads", "queued", "scheduled", "cancelled", "errored", "saved", "cookies", "templates", "shortcuts", "searchHistory", "observeSources")
@@ -88,6 +90,7 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
 
         val json = JsonObject()
         json.addProperty("app", "KirinYT_backup")
+        json.addProperty("backup_schema_version", 1)
         list.forEach {
             runCatching {
                 when(it){
@@ -113,14 +116,16 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
         val dir = File(FileUtil.getBackupPath(application))
         dir.mkdirs()
 
-        val saveFile = File("${dir.absolutePath}/KirinYT_Backup_${BuildConfig.VERSION_NAME}_${currentTime.get(
-            Calendar.YEAR)}-${currentTime.get(Calendar.MONTH) + 1}-${currentTime.get(
-            Calendar.DAY_OF_MONTH)}_${currentTime.get(Calendar.HOUR)}-${currentTime.get(Calendar.MINUTE)}-${currentTime.get(Calendar.SECOND)}.json")
+        val extension = BackupFormatUtil.fileExtension(format)
+        val saveFile = File(
+            "${dir.absolutePath}/KirinYT_Backup_${BuildConfig.VERSION_NAME}_${currentTime.get(Calendar.YEAR)}-${currentTime.get(Calendar.MONTH) + 1}-${currentTime.get(Calendar.DAY_OF_MONTH)}_${currentTime.get(Calendar.HOUR)}-${currentTime.get(Calendar.MINUTE)}-${currentTime.get(Calendar.SECOND)}.${extension}"
+        )
+        val backupJson = GsonBuilder().setPrettyPrinting().create().toJson(json)
+        val encodedBackup = BackupFormatUtil.encode(backupJson, format)
 
         withContext(Dispatchers.IO) {
             if (saveFile.exists()) saveFile.delete()
-            saveFile.createNewFile()
-            saveFile.writeText(GsonBuilder().setPrettyPrinting().create().toJson(json))
+            saveFile.writeBytes(encodedBackup)
             FileUtil.scanMedia(listOf(saveFile.absolutePath), application)
         }
 
@@ -132,7 +137,7 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
             data.settings?.apply {
                 val prefs = this
                 PreferenceManager.getDefaultSharedPreferences(context).edit(commit = true){
-                    clear()
+                    if (resetData) clear()
                     prefs.forEach {
                         val key = it.key
                         when(it.type){
@@ -144,6 +149,12 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
                             }
                             "Int" -> {
                                 putInt(key, it.value.toInt())
+                            }
+                            "Long" -> putLong(key, it.value.toLong())
+                            "Float" -> putFloat(key, it.value.toFloat())
+                            "StringSetJson" -> {
+                                val values = JsonParser.parseString(it.value).asJsonArray.map { value -> value.asString }
+                                putStringSet(key, values.toSet())
                             }
                             "HashSet" -> {
                                 val value = it.value.replace("(\")|(\\[)|(])|([ \\t])".toRegex(), "").split(",")
@@ -171,6 +182,18 @@ class SettingsViewModel(private val application: Application) : AndroidViewModel
                         downloadRepository.insert(it)
                     }
                     downloadRepository.startDownloadWorker(listOf(), application)
+                }
+            }
+
+            data.scheduled?.apply {
+                withContext(Dispatchers.IO) {
+                    if (resetData) downloadRepository.deleteScheduled()
+                    data.scheduled!!.forEach {
+                        downloadRepository.insert(it)
+                    }
+                    if (data.scheduled!!.isNotEmpty()) {
+                        downloadRepository.startDownloadWorker(data.scheduled!!, application)
+                    }
                 }
             }
 

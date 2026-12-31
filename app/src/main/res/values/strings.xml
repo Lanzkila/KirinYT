@@ -261,6 +261,14 @@
     <string name="backup_created_successfully">Backup file saved successfully</string>
     <string name="appearance">Appearance</string>
     <string name="backup_restore">Backup and restore</string>
+    <string name="backup_restore_summary">Export and restore app settings, downloads and saved data</string>
+    <string name="backup_format">Backup format</string>
+    <string name="backup_format_summary">Choose JSON, readable text, or the compact KirinYT format</string>
+    <string name="backup_format_json">JSON</string>
+    <string name="backup_format_txt">Plain text (.txt)</string>
+    <string name="backup_format_kyt">KirinYT backup (.kyt)</string>
+    <string name="backup_privacy">Backup privacy</string>
+    <string name="backup_privacy_summary">Backups may contain browser cookies. KYT compresses the data but does not encrypt it. Keep backup files private.</string>
     <string name="socks5_proxy_summary">Use the specified HTTP/HTTPS/SOCKS proxy</string>
     <string name="socks5_proxy">SOCKS5 proxy URL</string>
     <string name="search_suggestions">Search suggestions</string>
