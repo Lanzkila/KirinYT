@@ -75,7 +75,7 @@ class MoreFragment : Fragment() {
 //                     }
 //                 )
 //             ),
-//            KirinMoreSection(
+            KirinMoreSection(
                 title = getString(R.string.downloads),
                 subtitle = "Manage your media tasks and completed files.",
                 actions = buildList {
