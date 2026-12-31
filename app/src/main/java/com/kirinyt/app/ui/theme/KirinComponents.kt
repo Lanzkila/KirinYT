@@ -327,7 +327,7 @@ fun KirinSegmentedTabs(
  * Keeps one solid YT accent color for the current app process and advances the
  * persisted palette index on the next cold app launch.
  */
-private object KirinHomeBrandPalette {
+internal object KirinHomeBrandPalette {
     private const val PREFERENCES_NAME = "kirin_home_brand"
     private const val NEXT_COLOR_KEY = "next_yt_accent_index"
 
@@ -344,6 +344,20 @@ private object KirinHomeBrandPalette {
 
     @Volatile
     private var activeColor: Color? = null
+
+    /**
+     * Advance only for a fresh MainActivity launch. Configuration recreation
+     * keeps the current color; a newly opened app task advances the palette.
+     */
+    @Synchronized
+    fun beginLaunch(context: Context, restoredInstance: Boolean) {
+        if (restoredInstance) {
+            if (activeColor == null) current(context)
+        } else {
+            activeColor = null
+            current(context)
+        }
+    }
 
     fun current(context: Context): Color {
         activeColor?.let { return it }

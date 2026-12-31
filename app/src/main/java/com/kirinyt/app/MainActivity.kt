@@ -59,6 +59,7 @@ import com.kirinyt.app.ui.HomeFragment
 import com.kirinyt.app.ui.downloads.DownloadQueueMainFragment
 import com.kirinyt.app.ui.downloads.HistoryFragment
 import com.kirinyt.app.ui.more.settings.SettingsActivity
+import com.kirinyt.app.ui.theme.KirinHomeBrandPalette
 import com.kirinyt.app.util.ApkInstallUtil
 import com.kirinyt.app.util.CrashListener
 import com.kirinyt.app.util.NavbarUtil
@@ -116,6 +117,7 @@ class MainActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        KirinHomeBrandPalette.beginLaunch(this, restoredInstance = savedInstanceState != null)
         CrashListener(this).registerExceptionHandler()
         ThemeUtil.updateTheme(this)
         window.navigationBarColor = SurfaceColors.SURFACE_2.getColor(this)
