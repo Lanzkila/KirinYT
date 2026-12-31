@@ -110,6 +110,22 @@ fun KirinHeroPanel(
     logoResource: Int,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val ytAccent = remember(context.applicationContext) {
+        KirinHomeBrandPalette.current(context.applicationContext)
+    }
+    val ytStart = title.lastIndexOf("YT")
+    val styledTitle = buildAnnotatedString {
+        if (ytStart >= 0) {
+            append(title.substring(0, ytStart))
+            withStyle(SpanStyle(color = ytAccent)) {
+                append(title.substring(ytStart, ytStart + 2))
+            }
+            append(title.substring(ytStart + 2))
+        } else {
+            append(title)
+        }
+    }
     val configuration = LocalConfiguration.current
     val isDarkTheme = (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
         Configuration.UI_MODE_NIGHT_YES
@@ -163,7 +179,7 @@ fun KirinHeroPanel(
                 )
                 Spacer(Modifier.height(7.dp))
                 Text(
-                    text = title,
+                    text = styledTitle,
                     color = heroTitleColor,
                     style = MaterialTheme.typography.headlineMedium
                 )
