@@ -1,11 +1,12 @@
 KirinYT Pre-release build trigger
 1 January 2027
 
-Build a new KirinYT APK release from the latest merged main branch after PR #18.
+Build KirinYT v2.0.0 from the latest main branch after merging PR #19.
 
-- Use .github/workflows/release.yml and its automatic release-version resolver. The latest published release is v1.9.9; do not hard-code the next version.
-- Do not edit app/build.gradle or any release-notes files manually.
-- Run the release workflow's unit tests, build and sign all five GitHub APK variants, and verify the package ID, three-part version, APK signatures, bundled runtime dependencies and SHA-256 checksums.
-- Publish this build as a GitHub Pre-release only.
-- Keep the Pre-release release body empty. Do not attach release notes or modify the release-notes directory.
-- Do not promote this release to Stable. Stable promotion requires device testing and a separate explicit Stable trigger.
+- Use .github/workflows/release.yml and its automatic version resolver. app/build.gradle is explicitly set to 2.0.0; do not override the resolver or manually hard-code a tag in the workflow.
+- Build and sign all five GitHub APK variants: Universal, ARM64-v8a, ARMv7, x86 and x86_64.
+- Run the unit tests and all release-time APK, package ID, three-part version, signing, runtime dependency and SHA-256 checksum validations.
+- Publish v2.0.0 as a GitHub Pre-release only.
+- Keep the Pre-release release body empty. The consolidated release notes are in release-notes/v2.0.0.md and will be used when this tested release is explicitly promoted to Stable.
+- Do not promote to Stable in this run. Stable promotion must use the separate .github/trigger/.kirin-stable-trigger after device testing.
+- Do not edit or remove either trigger control file or modify any other release-notes file.
